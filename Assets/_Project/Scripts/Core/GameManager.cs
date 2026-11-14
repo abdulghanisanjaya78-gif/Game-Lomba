@@ -27,6 +27,9 @@ namespace ApiDiBawahTanah.Core
         public bool HasWon { get; private set; }
         public bool HasLost { get; private set; }
 
+        public FireGrid Grid => _grid;
+        public FireSimulator Simulator => simulator;
+
         private FireGrid _grid;
 
         private void Awake()

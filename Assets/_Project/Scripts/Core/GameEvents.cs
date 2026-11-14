@@ -22,6 +22,12 @@ namespace ApiDiBawahTanah.Core
         // Level & Goal events
         public static event Action<bool, string> OnLevelEnded;
 
+        // Wildlife events (GDD 7.5 Organic Clues)
+        public static event Action<Wildlife.WildlifeAgent, string> OnWildlifeAgitated;
+        public static event Action<Wildlife.WildlifeAgent> OnWildlifeFleeing;
+        public static event Action<Wildlife.WildlifeAgent> OnWildlifeLost;
+        public static event Action<Wildlife.WildlifeAgent> OnWildlifeSaved;
+
         // Trigger dispatchers
         public static void TriggerCellIgnitedVisible(GridCoord coord) => OnCellIgnitedVisible?.Invoke(coord);
         public static void TriggerCellHeatRevealed(GridCoord coord, ProbeHeatTier tier, float duration) => OnCellHeatRevealed?.Invoke(coord, tier, duration);
@@ -36,5 +42,10 @@ namespace ApiDiBawahTanah.Core
         public static void TriggerTrenchesLeftChanged(int remaining) => OnTrenchesLeftChanged?.Invoke(remaining);
 
         public static void TriggerLevelEnded(bool won, string reason) => OnLevelEnded?.Invoke(won, reason);
+
+        public static void TriggerWildlifeAgitated(Wildlife.WildlifeAgent agent, string reason) => OnWildlifeAgitated?.Invoke(agent, reason);
+        public static void TriggerWildlifeFleeing(Wildlife.WildlifeAgent agent) => OnWildlifeFleeing?.Invoke(agent);
+        public static void TriggerWildlifeLost(Wildlife.WildlifeAgent agent) => OnWildlifeLost?.Invoke(agent);
+        public static void TriggerWildlifeSaved(Wildlife.WildlifeAgent agent) => OnWildlifeSaved?.Invoke(agent);
     }
 }

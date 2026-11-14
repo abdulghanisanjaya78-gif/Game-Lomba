@@ -253,13 +253,14 @@ namespace ApiDiBawahTanah.Editor
             }
 
             // 6. Setup Satwa Liar (Quaternius CC0 Realistic Low-Poly Animals)
-            var wildlifeRoot = new GameObject("Wildlife_Preview");
+            var wildlifeRoot = new GameObject("Wildlife_Sanctuary");
             wildlifeRoot.transform.SetParent(rootEnv.transform);
+            var wm = wildlifeRoot.AddComponent<ApiDiBawahTanah.Wildlife.WildlifeManager>();
 
-            SpawnAnimal("Assets/ThirdParty/Quaternius/Animals/Stag.fbx", "Wildlife_Stag", new Vector3(30f, 0.05f, 34f), wildlifeRoot.transform, 0.27f, 195f);
-            SpawnAnimal("Assets/ThirdParty/Quaternius/Animals/Deer.fbx", "Wildlife_Deer", new Vector3(26f, 0.05f, 32f), wildlifeRoot.transform, 0.24f, 140f);
-            SpawnAnimal("Assets/ThirdParty/Quaternius/Animals/Deer.fbx", "Wildlife_Deer_Young", new Vector3(28f, 0.05f, 36f), wildlifeRoot.transform, 0.17f, 160f);
-            SpawnAnimal("Assets/ThirdParty/Quaternius/Animals/Fox.fbx", "Wildlife_Fox", new Vector3(23f, 0.05f, 30f), wildlifeRoot.transform, 0.17f, 75f);
+            SpawnAnimal("Assets/ThirdParty/Quaternius/Animals/Stag.fbx", "Wildlife_Stag", new Vector3(30f, 0.05f, 34f), wildlifeRoot.transform, 0.27f, 195f, "Assets/_Project/Data/AC_Wildlife_Stag.controller", "Rusa Jantan (Stag)");
+            SpawnAnimal("Assets/ThirdParty/Quaternius/Animals/Deer.fbx", "Wildlife_Deer", new Vector3(26f, 0.05f, 32f), wildlifeRoot.transform, 0.24f, 140f, "Assets/_Project/Data/AC_Wildlife_Deer.controller", "Rusa Betina (Deer)");
+            SpawnAnimal("Assets/ThirdParty/Quaternius/Animals/Deer.fbx", "Wildlife_Deer_Young", new Vector3(28f, 0.05f, 36f), wildlifeRoot.transform, 0.17f, 160f, "Assets/_Project/Data/AC_Wildlife_Deer.controller", "Anak Rusa (Fawn)");
+            SpawnAnimal("Assets/ThirdParty/Quaternius/Animals/Fox.fbx", "Wildlife_Fox", new Vector3(23f, 0.05f, 30f), wildlifeRoot.transform, 0.17f, 75f, "Assets/_Project/Data/AC_Wildlife_Fox.controller", "Rubah Rawa (Fox)");
 
             // 7. Setup Rintangan Alami (Batu besar / Obstacles di tengah lapangan)
             var obstacleRoot = new GameObject("Obstacles");
@@ -344,7 +345,7 @@ namespace ApiDiBawahTanah.Editor
             Debug.Log("<color=green>[Api di Bawah Tanah] Environment Prototype successfully generated!</color>");
         }
 
-        private static void SpawnAnimal(string path, string name, Vector3 pos, Transform parent, float scale = 1.2f, float yaw = 0f)
+        private static void SpawnAnimal(string path, string name, Vector3 pos, Transform parent, float scale = 1.2f, float yaw = 0f, string controllerPath = null, string speciesName = "Rusa")
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if (asset != null)
@@ -355,6 +356,23 @@ namespace ApiDiBawahTanah.Editor
                 instance.transform.position = pos;
                 instance.transform.localScale = Vector3.one * scale;
                 instance.transform.rotation = Quaternion.Euler(0, yaw != 0f ? yaw : Random.Range(0, 360), 0);
+
+                // Add Animator & Assign Controller
+                var anim = instance.GetComponent<Animator>();
+                if (anim == null) anim = instance.AddComponent<Animator>();
+                if (!string.IsNullOrEmpty(controllerPath))
+                {
+                    var ctrl = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(controllerPath);
+                    if (ctrl != null) anim.runtimeAnimatorController = ctrl;
+                }
+
+                // Add WildlifeAgent Component
+                var agent = instance.GetComponent<ApiDiBawahTanah.Wildlife.WildlifeAgent>();
+                if (agent == null) agent = instance.AddComponent<ApiDiBawahTanah.Wildlife.WildlifeAgent>();
+                var so = new SerializedObject(agent);
+                var prop = so.FindProperty("speciesName");
+                if (prop != null) prop.stringValue = speciesName;
+                so.ApplyModifiedProperties();
             }
         }
 

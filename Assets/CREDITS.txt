@@ -9,6 +9,11 @@ Semua aset pihak ketiga berlisensi bebas/CC0 dan bebas AI generatif.
   License: CC0 1.0 Universal
   Source: https://kenney.nl/assets/nature-kit
 
+[3D Models - Village Houses]
+- Asset: Rumah Panggung Bugis Saoraja (Rumah_Bugis_Saoraja.fbx)
+  Creator: Buatan Sendiri (Blender) - Original Work
+  License: Internal Team Asset
+
 [3D Models - Characters]
 - Asset: Mini Characters (termasuk Character Worker)
   Creator: Kenney (kenney.nl)

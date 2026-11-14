@@ -28,6 +28,7 @@ namespace ApiDiBawahTanah.Player
         private GridCoord _hoveredCoord;
         private bool _isHoveringGrid;
         private Material _highlightMaterial;
+        private float _footstepTimer = 0.35f;
 
         public GridCoord CurrentGridCoord => new GridCoord(
             Mathf.RoundToInt(transform.position.x / cellSize),
@@ -95,11 +96,19 @@ namespace ApiDiBawahTanah.Player
                     _animator.SetFloat("Speed", inputDir.magnitude);
                 }
 
+                _footstepTimer += Time.deltaTime;
+                if (_footstepTimer >= 0.36f)
+                {
+                    _footstepTimer = 0f;
+                    Audio.AudioManager.Instance?.PlayFootstep();
+                }
+
                 transform.forward = Vector3.Slerp(transform.forward, inputDir, Time.deltaTime * 12f);
                 _characterController.Move(inputDir * (moveSpeed * Time.deltaTime));
             }
             else
             {
+                _footstepTimer = 0.30f;
                 if (_animator != null)
                 {
                     _animator.SetBool("IsMoving", false);

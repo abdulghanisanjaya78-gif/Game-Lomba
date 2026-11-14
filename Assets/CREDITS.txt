@@ -41,15 +41,23 @@ Semua aset pihak ketiga berlisensi bebas/CC0 dan bebas AI generatif.
   Source: https://kenney.nl/assets/ui-pack
 
 [Audio & SFX]
-- Asset: Interface Sounds & Impact Sounds
+- Asset: Procedural Synthesized Audio (Assets/_Project/Audio/)
+  - ambience_peat_swamp.wav: Angin kemarau lahan gambut & derik serangga rawa (seamless 10s loop)
+  - sfx_water_spray.wav: Suara semburan air nosel pemadam bertekanan tinggi
+  - sfx_steam_sizzle.wav: Suara mendesis uap air saat menyiram bara gambut panas
+  - sfx_canal_refill_loop.wav: Suara gemericik gelembung air mengisi tangki saat di kanal
+  - sfx_trench_dig.wav: Suara cangkul menyekat tanah gambut
+  - sfx_probe_strike.wav: Suara ketukan tongkat penusuk ke dalam tanah
+  Creator: Buatan Sendiri (Matematika Gelombang PCM / Python Synthesizer) - Original Work
+  License: Internal Team Asset / Public Domain (100% Bebas AI Generatif)
+- Asset: Interface Sounds & Impact Sounds (switch, error, question, footstep_grass)
   Creator: Kenney (kenney.nl)
   License: CC0 1.0 Universal
-  Source: https://kenney.nl/assets/interface-sounds
-- Asset: Music Jingles
+  Source: https://kenney.nl/assets/interface-sounds & https://kenney.nl/assets/impact-sounds
+- Asset: Music Jingles (jingles_STEEL00 victory & jingles_STEEL16 defeat)
   Creator: Kenney (kenney.nl)
   License: CC0 1.0 Universal
   Source: https://kenney.nl/assets/music-jingles
-- Procedural SFX: jsfxr (sfxr.me) - Public Domain
 
 [Textures & Materials - Peatland Ground]
 - Asset: Brown Mud, Brown Mud Dry, Burned Ground PBR Textures

@@ -43,6 +43,10 @@ ExportedObj/
 *.unitypackage
 *.app
 
+# Plastic SCM
+.plastic/
+ignore.conf
+
 # IDE & Editor folders
 .vs/
 .idea/

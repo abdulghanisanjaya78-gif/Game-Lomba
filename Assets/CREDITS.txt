@@ -9,20 +9,20 @@ Semua aset pihak ketiga berlisensi bebas/CC0 dan bebas AI generatif.
   License: CC0 1.0 Universal
   Source: https://kenney.nl/assets/nature-kit
 
-[3D Models - Character]
-- Asset: KayKit - Character Pack: Adventurers
-  Creator: Kay Lousberg (kaylousberg.itch.io)
+[3D Models - Characters]
+- Asset: Mini Characters (termasuk Character Worker)
+  Creator: Kenney (kenney.nl)
   License: CC0 1.0 Universal
-  Source: https://kaylousberg.itch.io/kaykit-character-pack
+  Source: https://kenney.nl/assets/mini-characters
 
-[3D Models - Wildlife]
-- Asset: LowPoly Animated Animals
-  Creator: Quaternius (quaternius.com)
+[3D Models - Wildlife Animals]
+- Asset: Cube Pets (Satwa Liar: Deer, Fox, Monkey, Hog, Bunny, dll.)
+  Creator: Kenney (kenney.nl)
   License: CC0 1.0 Universal
-  Source: https://quaternius.com/packs/animals.html
+  Source: https://kenney.nl/assets/cube-pets
 
 [2D UI & Icons]
-- Asset: UI Pack & Crosshair Pack
+- Asset: UI Pack & Vector UI
   Creator: Kenney (kenney.nl)
   License: CC0 1.0 Universal
   Source: https://kenney.nl/assets/ui-pack
@@ -32,4 +32,8 @@ Semua aset pihak ketiga berlisensi bebas/CC0 dan bebas AI generatif.
   Creator: Kenney (kenney.nl)
   License: CC0 1.0 Universal
   Source: https://kenney.nl/assets/interface-sounds
+- Asset: Music Jingles
+  Creator: Kenney (kenney.nl)
+  License: CC0 1.0 Universal
+  Source: https://kenney.nl/assets/music-jingles
 - Procedural SFX: jsfxr (sfxr.me) - Public Domain

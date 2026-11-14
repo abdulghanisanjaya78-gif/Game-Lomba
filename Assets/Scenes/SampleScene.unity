@@ -5544,6 +5544,7 @@ GameObject:
   - component: {fileID: 217709321}
   - component: {fileID: 217709320}
   - component: {fileID: 217709319}
+  - component: {fileID: 217709322}
   m_Layer: 0
   m_Name: '[GameSystems]'
   m_TagString: Untagged
@@ -5670,6 +5671,19 @@ MonoBehaviour:
   flameMaterial: {fileID: 2100000, guid: 71fb2f77458cfaf4e93d05a7eb32e59c, type: 2}
   smokeProbabilityMultiplier: 0.6
   checkInterval: 0.25
+--- !u!114 &217709322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 217709314}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed42c6ea9e3bc3f42ab2ac8a2990066c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ApiDiBawahTanah.Clues.WaterSprayEffect
+  waterMaterial: {fileID: 2100000, guid: 5ad6f7c8dc809e540a8d3ecd44c4c758, type: 2}
 --- !u!1 &225907762
 GameObject:
   m_ObjectHideFlags: 0

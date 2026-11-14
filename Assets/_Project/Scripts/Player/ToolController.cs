@@ -17,7 +17,7 @@ namespace ApiDiBawahTanah.Player
         [SerializeField] private FireTuning tuning;
         [SerializeField] private WaterTank waterTank;
 
-        public ToolType CurrentTool { get; private set; } = ToolType.Probe;
+        public ToolType CurrentTool { get; private set; } = ToolType.Water;
         public int RemainingTrenches { get; private set; }
 
         public bool IsActionInProgress { get; private set; }
@@ -33,7 +33,7 @@ namespace ApiDiBawahTanah.Player
             tuning = fireTuning;
             waterTank = tank;
             RemainingTrenches = tuning != null ? tuning.defaultMaxTrenches : 6;
-            CurrentTool = ToolType.Probe;
+            CurrentTool = ToolType.Water;
 
             GameEvents.TriggerToolChanged((int)CurrentTool);
             GameEvents.TriggerTrenchesLeftChanged(RemainingTrenches);
@@ -100,7 +100,7 @@ namespace ApiDiBawahTanah.Player
                     return true;
 
                 case ToolType.Water:
-                    return TryDouse(targetCoord, grid);
+                    return TryDouse(targetCoord, grid, playerWorldPos, cellSize);
 
                 case ToolType.Trench:
                     if (RemainingTrenches <= 0) return false;
@@ -165,12 +165,16 @@ namespace ApiDiBawahTanah.Player
             }
         }
 
-        private bool TryDouse(GridCoord targetCoord, FireGrid grid)
+        private bool TryDouse(GridCoord targetCoord, FireGrid grid, Vector3 playerWorldPos, float cellSize)
         {
             if (_douseCooldownTimer > 0f) return false;
             if (waterTank == null || !waterTank.ConsumeWater(tuning.waterCostPerDouse)) return false;
 
             _douseCooldownTimer = tuning.douseCooldown;
+
+            // Efek semburan air dari pemain ke petak sasaran
+            Vector3 targetWorldPos = new Vector3(targetCoord.x * cellSize, 0.1f, targetCoord.z * cellSize);
+            GameEvents.TriggerWaterSprayed(playerWorldPos, targetWorldPos);
 
             // Sel target: heat -= 0.5, moisture += 0.4 (GDD 7.3)
             float currentHeat = grid.GetHeat(targetCoord);

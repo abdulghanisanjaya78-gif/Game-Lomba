@@ -27,6 +27,7 @@ namespace ApiDiBawahTanah.Player
         private Camera _mainCamera;
         private GridCoord _hoveredCoord;
         private bool _isHoveringGrid;
+        private Material _highlightMaterial;
 
         public GridCoord CurrentGridCoord => new GridCoord(
             Mathf.RoundToInt(transform.position.x / cellSize),
@@ -173,6 +174,32 @@ namespace ApiDiBawahTanah.Player
                     if (_isHoveringGrid)
                     {
                         highlightIndicator.transform.position = new Vector3(_hoveredCoord.x * cellSize, 0.08f, _hoveredCoord.z * cellSize);
+
+                        int toolRange = (simulator != null && simulator.Tuning != null) ? simulator.Tuning.toolRange : 3;
+                        bool inRange = CurrentGridCoord.DistanceTo(_hoveredCoord) <= toolRange;
+
+                        Color cursorCol;
+                        if (!inRange)
+                        {
+                            cursorCol = new Color(0.85f, 0.2f, 0.2f, 0.35f); // Merah jika di luar jangkauan
+                        }
+                        else if (toolController != null && toolController.CurrentTool == ToolController.ToolType.Water)
+                        {
+                            cursorCol = new Color(0.20f, 0.85f, 1.0f, 0.65f); // Biru terang untuk Siram
+                        }
+                        else if (toolController != null && toolController.CurrentTool == ToolController.ToolType.Trench)
+                        {
+                            cursorCol = new Color(0.85f, 0.45f, 0.2f, 0.65f); // Oranye coklat untuk Parit
+                        }
+                        else
+                        {
+                            cursorCol = new Color(1.0f, 0.85f, 0.2f, 0.65f); // Kuning emas untuk Tusuk
+                        }
+
+                        if (_highlightMaterial != null)
+                        {
+                            _highlightMaterial.color = cursorCol;
+                        }
                     }
                 }
             }
@@ -185,19 +212,36 @@ namespace ApiDiBawahTanah.Player
 
         private void HandleToolActionInput()
         {
-            bool clickPressed = false;
+            bool clickDown = false;
+            bool clickHeld = false;
 
 #if ENABLE_INPUT_SYSTEM
             if (Mouse.current != null)
             {
-                clickPressed = Mouse.current.leftButton.wasPressedThisFrame;
+                clickDown = Mouse.current.leftButton.wasPressedThisFrame;
+                clickHeld = Mouse.current.leftButton.isPressed;
             }
 #else
-            clickPressed = Input.GetMouseButtonDown(0);
+            clickDown = Input.GetMouseButtonDown(0);
+            clickHeld = Input.GetMouseButton(0);
 #endif
 
-            if (clickPressed && _isHoveringGrid && toolController != null && simulator != null)
+            if (toolController == null || simulator == null) return;
+
+            // Untuk Siram (Water), pemain bisa tahan klik untuk terus menyiram sesuai cooldown!
+            // Untuk Probe & Trench, dipicu saat pertama kali ditekan (clickDown)
+            bool shouldTrigger = (toolController.CurrentTool == ToolController.ToolType.Water) ? clickHeld : clickDown;
+
+            if (shouldTrigger && _isHoveringGrid)
             {
+                // Arahkan badan pemain ke arah petak sasaran
+                Vector3 targetWorld = new Vector3(_hoveredCoord.x * cellSize, transform.position.y, _hoveredCoord.z * cellSize);
+                Vector3 lookDir = (targetWorld - transform.position).normalized;
+                if (lookDir.sqrMagnitude > 0.01f)
+                {
+                    transform.forward = lookDir;
+                }
+
                 toolController.TryUseTool(_hoveredCoord, simulator.Grid, transform.position, cellSize);
             }
         }
@@ -244,12 +288,62 @@ namespace ApiDiBawahTanah.Player
             var rend = highlightIndicator.GetComponent<Renderer>();
             var shader = Shader.Find("Universal Render Pipeline/Unlit");
             if (shader == null) shader = Shader.Find("Unlit/Color");
-            var mat = new Material(shader);
-            mat.color = new Color(1f, 1f, 0.4f, 0.45f); // Kuning semi transparan
-            mat.SetFloat("_Surface", 1);
-            rend.sharedMaterial = mat;
+            _highlightMaterial = new Material(shader);
+            _highlightMaterial.color = new Color(0.20f, 0.85f, 1.0f, 0.65f);
+            _highlightMaterial.SetFloat("_Surface", 1);
+            rend.sharedMaterial = _highlightMaterial;
 
             highlightIndicator.SetActive(false);
+        }
+
+        private void OnGUI()
+        {
+            float w = 340f;
+            float h = 135f;
+            Rect panelRect = new Rect(20, Screen.height - h - 20, w, h);
+
+            GUI.Box(panelRect, "");
+
+            GUILayout.BeginArea(new Rect(panelRect.x + 12, panelRect.y + 8, w - 24, h - 16));
+
+            // 1. Tool Aktif
+            string toolName = toolController != null ? toolController.CurrentTool switch
+            {
+                ToolController.ToolType.Water => "<color=#4deeea><b>[2] Siram Air 💧</b></color>",
+                ToolController.ToolType.Trench => "<color=#ffaa4d><b>[3] Gali Parit ⛏️</b></color>",
+                _ => "<color=#ffd700><b>[1] Tusuk Panas 🔍</b></color>"
+            } : "-";
+
+            GUIStyle titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 16, richText = true };
+            GUILayout.Label(toolName, titleStyle);
+
+            // 2. Bar Kapasitas Air
+            float water = waterTank != null ? waterTank.CurrentWater : 0f;
+            float maxWater = waterTank != null ? waterTank.MaxWater : 100f;
+            bool isRefilling = waterTank != null && waterTank.IsNearCanal;
+
+            string refillText = isRefilling ? " <color=#00ffff><b>(MENGISI DARI KANAL...)</b></color>" : "";
+            GUIStyle subStyle = new GUIStyle(GUI.skin.label) { fontSize = 13, richText = true };
+            GUILayout.Label($"Air Tangki: <b>{Mathf.CeilToInt(water)} / {Mathf.CeilToInt(maxWater)}</b>{refillText}", subStyle);
+
+            // 3. Sisa Parit & Petunjuk
+            int trenches = toolController != null ? toolController.RemainingTrenches : 0;
+            GUILayout.Label($"Sisa Kuota Parit: <b>{trenches}</b> | Jangkauan: <b>3 Sel</b>", subStyle);
+
+            // 4. Petunjuk Tombol
+            GUIStyle hintStyle = new GUIStyle(GUI.skin.label) { fontSize = 11, fontStyle = FontStyle.Italic };
+            GUILayout.Label("Pilih: [1] Tusuk  [2] Siram  [3] Parit | Tahan Klik Kiri untuk Siram", hintStyle);
+
+            GUILayout.EndArea();
+
+            // Progress bar jika sedang menusuk/menggali
+            if (toolController != null && toolController.IsActionInProgress)
+            {
+                float barW = 260f;
+                float barH = 28f;
+                Rect barRect = new Rect((Screen.width - barW) / 2f, Screen.height / 2f + 80f, barW, barH);
+                GUI.Box(barRect, $"Melakukan Aksi... {Mathf.RoundToInt(toolController.ActionProgress * 100)}%");
+            }
         }
     }
 }

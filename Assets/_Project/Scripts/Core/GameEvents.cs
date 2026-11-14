@@ -12,6 +12,7 @@ namespace ApiDiBawahTanah.Core
         public static event Action<GridCoord, CellType> OnProtectedCellLost;
         public static event Action<GridCoord> OnTrenchCreated;
         public static event Action<GridCoord, float> OnCellDoused;
+        public static event Action<UnityEngine.Vector3, UnityEngine.Vector3> OnWaterSprayed;
 
         // Player & Resource events
         public static event Action<float, float> OnWaterChanged;
@@ -26,6 +27,7 @@ namespace ApiDiBawahTanah.Core
         public static void TriggerCellHeatRevealed(GridCoord coord, ProbeHeatTier tier, float duration) => OnCellHeatRevealed?.Invoke(coord, tier, duration);
         public static void TriggerCellExtinguished(GridCoord coord) => OnCellExtinguished?.Invoke(coord);
         public static void TriggerCellDoused(GridCoord coord, float preHeat) => OnCellDoused?.Invoke(coord, preHeat);
+        public static void TriggerWaterSprayed(UnityEngine.Vector3 fromPos, UnityEngine.Vector3 toPos) => OnWaterSprayed?.Invoke(fromPos, toPos);
         public static void TriggerProtectedCellLost(GridCoord coord, CellType type) => OnProtectedCellLost?.Invoke(coord, type);
         public static void TriggerTrenchCreated(GridCoord coord) => OnTrenchCreated?.Invoke(coord);
 

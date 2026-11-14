@@ -256,10 +256,10 @@ namespace ApiDiBawahTanah.Editor
             var wildlifeRoot = new GameObject("Wildlife_Preview");
             wildlifeRoot.transform.SetParent(rootEnv.transform);
 
-            SpawnAnimal("Assets/ThirdParty/Quaternius/Animals/Stag.fbx", "Wildlife_Stag", new Vector3(34f, 0.05f, 38f), wildlifeRoot.transform, 1.3f, 210f);
-            SpawnAnimal("Assets/ThirdParty/Quaternius/Animals/Deer.fbx", "Wildlife_Deer", new Vector3(29f, 0.05f, 35f), wildlifeRoot.transform, 1.2f, 130f);
-            SpawnAnimal("Assets/ThirdParty/Quaternius/Animals/Deer.fbx", "Wildlife_Deer_Young", new Vector3(38f, 0.05f, 41f), wildlifeRoot.transform, 0.9f, 160f);
-            SpawnAnimal("Assets/ThirdParty/Quaternius/Animals/Fox.fbx", "Wildlife_Fox", new Vector3(25f, 0.05f, 33f), wildlifeRoot.transform, 1.1f, 85f);
+            SpawnAnimal("Assets/ThirdParty/Quaternius/Animals/Stag.fbx", "Wildlife_Stag", new Vector3(30f, 0.05f, 34f), wildlifeRoot.transform, 0.27f, 195f);
+            SpawnAnimal("Assets/ThirdParty/Quaternius/Animals/Deer.fbx", "Wildlife_Deer", new Vector3(26f, 0.05f, 32f), wildlifeRoot.transform, 0.24f, 140f);
+            SpawnAnimal("Assets/ThirdParty/Quaternius/Animals/Deer.fbx", "Wildlife_Deer_Young", new Vector3(28f, 0.05f, 36f), wildlifeRoot.transform, 0.17f, 160f);
+            SpawnAnimal("Assets/ThirdParty/Quaternius/Animals/Fox.fbx", "Wildlife_Fox", new Vector3(23f, 0.05f, 30f), wildlifeRoot.transform, 0.17f, 75f);
 
             // 7. Setup Rintangan Alami (Batu besar / Obstacles di tengah lapangan)
             var obstacleRoot = new GameObject("Obstacles");

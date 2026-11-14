@@ -165,10 +165,20 @@ namespace ApiDiBawahTanah.Editor
 
             string[] treePaths = new string[]
             {
-                "Assets/ThirdParty/Kenney/NatureKit/tree_pineTallA.fbx",
                 "Assets/ThirdParty/Kenney/NatureKit/tree_detailed.fbx",
-                "Assets/ThirdParty/Kenney/NatureKit/tree_palmShort.fbx"
+                "Assets/ThirdParty/Kenney/NatureKit/tree_plateau.fbx",
+                "Assets/ThirdParty/Kenney/NatureKit/tree_fat.fbx",
+                "Assets/ThirdParty/Kenney/NatureKit/tree_palmTall.fbx",
+                "Assets/ThirdParty/Kenney/NatureKit/tree_palmDetailedTall.fbx",
+                "Assets/ThirdParty/Kenney/NatureKit/tree_palmBend.fbx",
+                "Assets/ThirdParty/Kenney/NatureKit/tree_oak.fbx"
             };
+
+            var matCanopyDark = GetOrCreateMaterial("Assets/_Project/Data/Mat_TropicalCanopyDark.mat", new Color(0.10f, 0.24f, 0.11f));
+            var matCanopyMed = GetOrCreateMaterial("Assets/_Project/Data/Mat_TropicalCanopyMed.mat", new Color(0.16f, 0.35f, 0.15f));
+            var matCanopyBright = GetOrCreateMaterial("Assets/_Project/Data/Mat_TropicalCanopyBright.mat", new Color(0.22f, 0.44f, 0.18f));
+            var matBarkDark = GetOrCreateMaterial("Assets/_Project/Data/Mat_TropicalBarkDark.mat", new Color(0.18f, 0.12f, 0.08f));
+            var matBarkMed = GetOrCreateMaterial("Assets/_Project/Data/Mat_TropicalBarkMed.mat", new Color(0.28f, 0.18f, 0.12f));
 
             var loadedTrees = new List<GameObject>();
             foreach (var tp in treePaths)
@@ -177,47 +187,79 @@ namespace ApiDiBawahTanah.Editor
                 if (t != null) loadedTrees.Add(t);
             }
 
-            Random.InitState(42);
+            Random.InitState(777);
             if (loadedTrees.Count > 0)
             {
-                for (int i = 0; i < 30; i++)
+                for (int i = 0; i < 45; i++)
                 {
                     var treePrefab = loadedTrees[Random.Range(0, loadedTrees.Count)];
                     var treeInstance = (GameObject)PrefabUtility.InstantiatePrefab(treePrefab);
-                    treeInstance.name = $"Forest_Tree_{i}";
+                    treeInstance.name = $"Tropical_Tree_{i}";
                     treeInstance.transform.SetParent(forestRoot.transform);
 
-                    float tx = Random.Range(20f, 46f);
-                    float tz = Random.Range(32f, 46f);
+                    float tx = Random.Range(16f, 46f);
+                    float tz = Random.Range(28f, 46f);
+                    if (tx > 32f && tz < 20f) continue; // Buffer desa
+
                     treeInstance.transform.position = new Vector3(tx, 0.05f, tz);
                     treeInstance.transform.rotation = Quaternion.Euler(0, Random.Range(0, 360), 0);
-                    float scale = Random.Range(1.8f, 2.8f);
+                    float scale = Random.Range(2.4f, 4.2f);
                     treeInstance.transform.localScale = Vector3.one * scale;
+
+                    // Berikan palet warna kanopi hutan tropis
+                    foreach (var r in treeInstance.GetComponentsInChildren<Renderer>())
+                    {
+                        var mats = r.sharedMaterials;
+                        for (int m = 0; m < mats.Length; m++)
+                        {
+                            if (mats[m] == null) continue;
+                            string mName = mats[m].name.ToLower();
+                            if (mName.Contains("leaf") || mName.Contains("leaves"))
+                            {
+                                mats[m] = treePrefab.name.Contains("palm") ? matCanopyBright : (Random.value < 0.5f ? matCanopyDark : matCanopyMed);
+                            }
+                            else if (mName.Contains("wood") || mName.Contains("bark"))
+                            {
+                                mats[m] = (Random.value < 0.5f) ? matBarkDark : matBarkMed;
+                            }
+                        }
+                        r.sharedMaterials = mats;
+                    }
                 }
             }
 
-            // Semak-semak hutan
-            var bushAsset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ThirdParty/Kenney/NatureKit/plant_bush.fbx");
-            if (bushAsset != null)
+            // Semak-semak lebat hutan rawa tropis
+            var bushAsset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ThirdParty/Kenney/NatureKit/plant_bushLarge.fbx");
+            var fernAsset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ThirdParty/Kenney/NatureKit/plant_flatTall.fbx");
+            for (int b = 0; b < 28; b++)
             {
-                for (int b = 0; b < 16; b++)
+                var bp = (Random.value < 0.6f && bushAsset != null) ? bushAsset : fernAsset;
+                if (bp == null) continue;
+                var bush = (GameObject)PrefabUtility.InstantiatePrefab(bp);
+                bush.name = $"Forest_Undergrowth_{b}";
+                bush.transform.SetParent(forestRoot.transform);
+                bush.transform.position = new Vector3(Random.Range(18f, 46f), 0.05f, Random.Range(28f, 46f));
+                bush.transform.rotation = Quaternion.Euler(0, Random.Range(0, 360), 0);
+                bush.transform.localScale = Vector3.one * Random.Range(1.8f, 2.6f);
+                foreach (var r in bush.GetComponentsInChildren<Renderer>())
                 {
-                    var bush = (GameObject)PrefabUtility.InstantiatePrefab(bushAsset);
-                    bush.name = $"Forest_Bush_{b}";
-                    bush.transform.SetParent(forestRoot.transform);
-                    bush.transform.position = new Vector3(Random.Range(22f, 45f), 0.05f, Random.Range(30f, 45f));
-                    bush.transform.localScale = Vector3.one * Random.Range(1.5f, 2.2f);
+                    var mats = r.sharedMaterials;
+                    for (int m = 0; m < mats.Length; m++)
+                    {
+                        mats[m] = (Random.value < 0.5f) ? matCanopyMed : matCanopyBright;
+                    }
+                    r.sharedMaterials = mats;
                 }
             }
 
-            // 6. Setup Satwa Liar (Wildlife Preview di Hutan)
+            // 6. Setup Satwa Liar (Quaternius CC0 Realistic Low-Poly Animals)
             var wildlifeRoot = new GameObject("Wildlife_Preview");
             wildlifeRoot.transform.SetParent(rootEnv.transform);
 
-            SpawnAnimal("Assets/ThirdParty/Kenney/Animals/animal-deer.fbx", "Wildlife_Deer", new Vector3(28f, 0.1f, 38f), wildlifeRoot.transform);
-            SpawnAnimal("Assets/ThirdParty/Kenney/Animals/animal-fox.fbx", "Wildlife_Fox", new Vector3(34f, 0.1f, 40f), wildlifeRoot.transform);
-            SpawnAnimal("Assets/ThirdParty/Kenney/Animals/animal-monkey.fbx", "Wildlife_Monkey", new Vector3(40f, 0.1f, 36f), wildlifeRoot.transform);
-            SpawnAnimal("Assets/ThirdParty/Kenney/Animals/animal-hog.fbx", "Wildlife_Hog", new Vector3(25f, 0.1f, 35f), wildlifeRoot.transform);
+            SpawnAnimal("Assets/ThirdParty/Quaternius/Animals/Stag.fbx", "Wildlife_Stag", new Vector3(34f, 0.05f, 38f), wildlifeRoot.transform, 1.3f, 210f);
+            SpawnAnimal("Assets/ThirdParty/Quaternius/Animals/Deer.fbx", "Wildlife_Deer", new Vector3(29f, 0.05f, 35f), wildlifeRoot.transform, 1.2f, 130f);
+            SpawnAnimal("Assets/ThirdParty/Quaternius/Animals/Deer.fbx", "Wildlife_Deer_Young", new Vector3(38f, 0.05f, 41f), wildlifeRoot.transform, 0.9f, 160f);
+            SpawnAnimal("Assets/ThirdParty/Quaternius/Animals/Fox.fbx", "Wildlife_Fox", new Vector3(25f, 0.05f, 33f), wildlifeRoot.transform, 1.1f, 85f);
 
             // 7. Setup Rintangan Alami (Batu besar / Obstacles di tengah lapangan)
             var obstacleRoot = new GameObject("Obstacles");
@@ -234,6 +276,9 @@ namespace ApiDiBawahTanah.Editor
                     new Vector3(30f, 0f, 24f)
                 };
 
+                var matBoulder = GetOrCreateMaterial("Assets/_Project/Data/Mat_SwampBoulder.mat", new Color(0.24f, 0.22f, 0.20f));
+                var matMoss = GetOrCreateMaterial("Assets/_Project/Data/Mat_SwampMoss.mat", new Color(0.18f, 0.32f, 0.14f));
+
                 for (int r = 0; r < rockPos.Length; r++)
                 {
                     var rock = (GameObject)PrefabUtility.InstantiatePrefab(rockAsset);
@@ -242,6 +287,17 @@ namespace ApiDiBawahTanah.Editor
                     rock.transform.position = rockPos[r];
                     rock.transform.rotation = Quaternion.Euler(0, r * 72f, 0);
                     rock.transform.localScale = Vector3.one * 2.2f;
+
+                    foreach (var rend in rock.GetComponentsInChildren<Renderer>())
+                    {
+                        var mats = rend.sharedMaterials;
+                        for (int m = 0; m < mats.Length; m++)
+                        {
+                            if (mats[m] != null && mats[m].name.ToLower().Contains("grass")) mats[m] = matMoss;
+                            else mats[m] = matBoulder;
+                        }
+                        rend.sharedMaterials = mats;
+                    }
                 }
             }
 
@@ -288,7 +344,7 @@ namespace ApiDiBawahTanah.Editor
             Debug.Log("<color=green>[Api di Bawah Tanah] Environment Prototype successfully generated!</color>");
         }
 
-        private static void SpawnAnimal(string path, string name, Vector3 pos, Transform parent)
+        private static void SpawnAnimal(string path, string name, Vector3 pos, Transform parent, float scale = 1.2f, float yaw = 0f)
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if (asset != null)
@@ -297,8 +353,8 @@ namespace ApiDiBawahTanah.Editor
                 instance.name = name;
                 instance.transform.SetParent(parent);
                 instance.transform.position = pos;
-                instance.transform.localScale = Vector3.one * 1.4f;
-                instance.transform.rotation = Quaternion.Euler(0, Random.Range(0, 360), 0);
+                instance.transform.localScale = Vector3.one * scale;
+                instance.transform.rotation = Quaternion.Euler(0, yaw != 0f ? yaw : Random.Range(0, 360), 0);
             }
         }
 

@@ -21,7 +21,11 @@ Semua aset pihak ketiga berlisensi bebas/CC0 dan bebas AI generatif.
   Source: https://kenney.nl/assets/mini-characters
 
 [3D Models - Wildlife Animals]
-- Asset: Cube Pets (Satwa Liar: Deer, Fox, Monkey, Hog, Bunny, dll.)
+- Asset: Ultimate Animated Animal Pack (Stag, Deer, Fox, Wolf)
+  Creator: Quaternius (quaternius.com)
+  License: CC0 1.0 Universal (Public Domain)
+  Source: https://quaternius.com/packs/ultimateanimatedanimals.html
+- Asset: Cube Pets (Secondary / Legacy reference)
   Creator: Kenney (kenney.nl)
   License: CC0 1.0 Universal
   Source: https://kenney.nl/assets/cube-pets

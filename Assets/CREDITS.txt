@@ -1,0 +1,35 @@
+===================================================================
+CREDITS & THIRD-PARTY ASSETS — API DI BAWAH TANAH
+Semua aset pihak ketiga berlisensi bebas/CC0 dan bebas AI generatif.
+===================================================================
+
+[3D Models - Nature & Props]
+- Asset: Nature Kit
+  Creator: Kenney (kenney.nl)
+  License: CC0 1.0 Universal
+  Source: https://kenney.nl/assets/nature-kit
+
+[3D Models - Character]
+- Asset: KayKit - Character Pack: Adventurers
+  Creator: Kay Lousberg (kaylousberg.itch.io)
+  License: CC0 1.0 Universal
+  Source: https://kaylousberg.itch.io/kaykit-character-pack
+
+[3D Models - Wildlife]
+- Asset: LowPoly Animated Animals
+  Creator: Quaternius (quaternius.com)
+  License: CC0 1.0 Universal
+  Source: https://quaternius.com/packs/animals.html
+
+[2D UI & Icons]
+- Asset: UI Pack & Crosshair Pack
+  Creator: Kenney (kenney.nl)
+  License: CC0 1.0 Universal
+  Source: https://kenney.nl/assets/ui-pack
+
+[Audio & SFX]
+- Asset: Interface Sounds & Impact Sounds
+  Creator: Kenney (kenney.nl)
+  License: CC0 1.0 Universal
+  Source: https://kenney.nl/assets/interface-sounds
+- Procedural SFX: jsfxr (sfxr.me) - Public Domain

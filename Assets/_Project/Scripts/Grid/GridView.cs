@@ -13,10 +13,10 @@ namespace ApiDiBawahTanah.Grid
         [SerializeField] private float cellSize = 2.0f;
 
         [Header("Tile Color Palette (GDD Section 10)")]
-        [SerializeField] private Color wetSoilColor = new Color(0.20f, 0.13f, 0.08f);    // Coklat gelap
-        [SerializeField] private Color drySoilColor = new Color(0.42f, 0.28f, 0.17f);    // Coklat muda
+        [SerializeField] private Color wetSoilColor = new Color(0.68f, 0.62f, 0.56f);    // Coklat gambut lembap (mempertahankan detail tekstur PBR)
+        [SerializeField] private Color drySoilColor = new Color(1.0f, 0.98f, 0.95f);     // Gambut kering alami
         [SerializeField] private Color burningColor = new Color(0.95f, 0.35f, 0.08f);    // Oranye api menyala
-        [SerializeField] private Color scorchedColor = new Color(0.10f, 0.09f, 0.08f);   // Hitam hangus
+        [SerializeField] private Color scorchedColor = new Color(0.18f, 0.16f, 0.15f);   // Hitam hangus terbakar
         [SerializeField] private Color trenchColor = new Color(0.18f, 0.28f, 0.26f);     // Parit sekat
         [SerializeField] private Color canalColor = new Color(0.12f, 0.38f, 0.44f);      // Kanal air
 

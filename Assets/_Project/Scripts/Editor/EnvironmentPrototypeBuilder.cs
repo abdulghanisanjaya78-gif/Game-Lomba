@@ -71,13 +71,10 @@ namespace ApiDiBawahTanah.Editor
                     {
                         rend.sharedMaterial = villageMat; // Area Desa
                     }
-                    else if ((x + z) % 5 == 0)
-                    {
-                        rend.sharedMaterial = dryPeatMat; // Gambut kering
-                    }
                     else
                     {
-                        rend.sharedMaterial = peatMat; // Gambut normal
+                        float p = Mathf.PerlinNoise(x * 0.18f + 12.3f, z * 0.18f + 45.6f);
+                        rend.sharedMaterial = (p > 0.62f) ? dryPeatMat : peatMat; // Kluster gambut kering vs lembap alami
                     }
                 }
             }

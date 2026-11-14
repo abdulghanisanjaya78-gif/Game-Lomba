@@ -1,0 +1,211 @@
+using UnityEngine;
+using ApiDiBawahTanah.Fire;
+using ApiDiBawahTanah.Grid;
+using ApiDiBawahTanah.Core;
+
+namespace ApiDiBawahTanah.Player
+{
+    public class ToolController : MonoBehaviour
+    {
+        public enum ToolType
+        {
+            Probe = 0,   // 1. Tusuk
+            Water = 1,   // 2. Siram
+            Trench = 2   // 3. Gali Parit
+        }
+
+        [SerializeField] private FireTuning tuning;
+        [SerializeField] private WaterTank waterTank;
+
+        public ToolType CurrentTool { get; private set; } = ToolType.Probe;
+        public int RemainingTrenches { get; private set; }
+
+        public bool IsActionInProgress { get; private set; }
+        public float ActionProgress { get; private set; } // 0 to 1
+
+        private float _actionTimer = 0f;
+        private float _requiredActionTime = 0f;
+        private GridCoord _actionTargetCoord;
+        private float _douseCooldownTimer = 0f;
+
+        public void Initialize(FireTuning fireTuning, WaterTank tank)
+        {
+            tuning = fireTuning;
+            waterTank = tank;
+            RemainingTrenches = tuning != null ? tuning.defaultMaxTrenches : 6;
+            CurrentTool = ToolType.Probe;
+
+            GameEvents.TriggerToolChanged((int)CurrentTool);
+            GameEvents.TriggerTrenchesLeftChanged(RemainingTrenches);
+        }
+
+        private void Update()
+        {
+            if (_douseCooldownTimer > 0f)
+            {
+                _douseCooldownTimer -= Time.deltaTime;
+            }
+
+            // Handle ongoing timed actions (Probe & Trench)
+            if (IsActionInProgress)
+            {
+                _actionTimer += Time.deltaTime;
+                ActionProgress = Mathf.Clamp01(_actionTimer / _requiredActionTime);
+
+                if (_actionTimer >= _requiredActionTime)
+                {
+                    CompleteAction();
+                }
+            }
+        }
+
+        public void SelectTool(ToolType newTool)
+        {
+            if (IsActionInProgress) CancelAction();
+
+            CurrentTool = newTool;
+            GameEvents.TriggerToolChanged((int)CurrentTool);
+        }
+
+        public void CycleTool(int direction)
+        {
+            int toolCount = 3;
+            int nextIndex = ((int)CurrentTool + direction) % toolCount;
+            if (nextIndex < 0) nextIndex += toolCount;
+            SelectTool((ToolType)nextIndex);
+        }
+
+        public bool TryUseTool(GridCoord targetCoord, FireGrid grid, Vector3 playerWorldPos, float cellSize)
+        {
+            if (tuning == null || grid == null || !grid.IsValidCoord(targetCoord)) return false;
+
+            // Jangkauan alat (toolRange sel dari posisi pemain)
+            GridCoord playerCoord = new GridCoord(
+                Mathf.RoundToInt(playerWorldPos.x / cellSize),
+                Mathf.RoundToInt(playerWorldPos.z / cellSize)
+            );
+
+            if (playerCoord.DistanceTo(targetCoord) > tuning.toolRange)
+            {
+                return false; // Di luar jangkauan
+            }
+
+            CellType cellType = grid.GetCellType(targetCoord);
+            if (cellType == CellType.Canal) return false; // Kanal tidak bisa diinteraksi dengan alat
+
+            switch (CurrentTool)
+            {
+                case ToolType.Probe:
+                    StartTimedAction(targetCoord, tuning.probeCastTime);
+                    return true;
+
+                case ToolType.Water:
+                    return TryDouse(targetCoord, grid);
+
+                case ToolType.Trench:
+                    if (RemainingTrenches <= 0) return false;
+                    if (cellType == CellType.Trench) return false;
+
+                    // Parit tidak bisa dibuat pada sel yang sedang terbakar atau hangus (GDD 7.3)
+                    float heat = grid.GetHeat(targetCoord);
+                    if (heat >= tuning.burningThreshold) return false;
+
+                    StartTimedAction(targetCoord, tuning.trenchDigTime);
+                    return true;
+            }
+
+            return false;
+        }
+
+        public void CancelAction()
+        {
+            IsActionInProgress = false;
+            _actionTimer = 0f;
+            ActionProgress = 0f;
+        }
+
+        private void StartTimedAction(GridCoord targetCoord, float duration)
+        {
+            _actionTargetCoord = targetCoord;
+            _requiredActionTime = duration;
+            _actionTimer = 0f;
+            ActionProgress = 0f;
+            IsActionInProgress = true;
+        }
+
+        private void CompleteAction()
+        {
+            IsActionInProgress = false;
+            _actionTimer = 0f;
+            ActionProgress = 0f;
+
+            var sim = Object.FindAnyObjectByType<FireSimulator>();
+            if (sim == null || sim.Grid == null) return;
+            var grid = sim.Grid;
+
+            if (CurrentTool == ToolType.Probe)
+            {
+                // 1. Probe (Tusuk) -> Memeriksa tingkat panas selama 8 detik
+                ProbeHeatTier tier = grid.GetProbeTier(_actionTargetCoord);
+                grid.SetProbeTimer(_actionTargetCoord, tuning.probeRevealDuration);
+                GameEvents.TriggerCellHeatRevealed(_actionTargetCoord, tier, tuning.probeRevealDuration);
+            }
+            else if (CurrentTool == ToolType.Trench)
+            {
+                // 3. Gali Parit -> Mengubah sel menjadi Parit permanen
+                if (RemainingTrenches > 0)
+                {
+                    grid.SetCellType(_actionTargetCoord, CellType.Trench);
+                    grid.SetHeat(_actionTargetCoord, 0f); // Parit memadamkan dan tidak meneruskan api
+                    RemainingTrenches--;
+
+                    GameEvents.TriggerTrenchCreated(_actionTargetCoord);
+                    GameEvents.TriggerTrenchesLeftChanged(RemainingTrenches);
+                }
+            }
+        }
+
+        private bool TryDouse(GridCoord targetCoord, FireGrid grid)
+        {
+            if (_douseCooldownTimer > 0f) return false;
+            if (waterTank == null || !waterTank.ConsumeWater(tuning.waterCostPerDouse)) return false;
+
+            _douseCooldownTimer = tuning.douseCooldown;
+
+            // Sel target: heat -= 0.5, moisture += 0.4 (GDD 7.3)
+            float currentHeat = grid.GetHeat(targetCoord);
+            float newHeat = Mathf.Max(0f, currentHeat - tuning.centerDouseHeat);
+            grid.SetHeat(targetCoord, newHeat);
+
+            float currentMoisture = grid.GetMoisture(targetCoord);
+            grid.SetMoisture(targetCoord, Mathf.Min(1.0f, currentMoisture + tuning.centerAddMoisture));
+
+            if (currentHeat >= tuning.smolderingThreshold && newHeat < tuning.smolderingThreshold)
+            {
+                GameEvents.TriggerCellExtinguished(targetCoord);
+            }
+
+            // 4 tetangga: heat -= 0.25, moisture += 0.2
+            for (int i = 0; i < GridCoord.Cardinals.Length; i++)
+            {
+                GridCoord neighbor = targetCoord + GridCoord.Cardinals[i];
+                if (grid.IsValidCoord(neighbor) && grid.GetCellType(neighbor) != CellType.Canal)
+                {
+                    float nHeat = grid.GetHeat(neighbor);
+                    float nNewHeat = Mathf.Max(0f, nHeat - tuning.neighborDouseHeat);
+                    grid.SetHeat(neighbor, nNewHeat);
+
+                    float nMoisture = grid.GetMoisture(neighbor);
+                    grid.SetMoisture(neighbor, Mathf.Min(1.0f, nMoisture + tuning.neighborAddMoisture));
+
+                    if (nHeat >= tuning.smolderingThreshold && nNewHeat < tuning.smolderingThreshold)
+                    {
+                        GameEvents.TriggerCellExtinguished(neighbor);
+                    }
+                }
+            }
+
+            return true;
+        }
+    }
+}

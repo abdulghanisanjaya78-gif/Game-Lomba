@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26511a4eee4d69f4da740b634dd2f38f, type: 3}
+  m_Name: DefaultFireTuning
+  m_EditorClassIdentifier: Assembly-CSharp::ApiDiBawahTanah.Fire.FireTuning
+  tickInterval: 0.5
+  selfGrowth: 0.04
+  spreadRate: 0.1
+  dryRate: 0.004
+  minMoisture: 0.05
+  smolderingThreshold: 0.2
+  burningThreshold: 0.7
+  scorchedThreshold: 1
+  toolRange: 3
+  probeCastTime: 1
+  probeRevealDuration: 8
+  waterCostPerDouse: 15
+  douseCooldown: 0.3
+  centerDouseHeat: 0.5
+  centerAddMoisture: 0.4
+  neighborDouseHeat: 0.25
+  neighborAddMoisture: 0.2
+  trenchDigTime: 2
+  defaultMaxTrenches: 6
+  maxWaterCapacity: 100
+  waterRefillRate: 30

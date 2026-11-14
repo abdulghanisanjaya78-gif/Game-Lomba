@@ -23,6 +23,7 @@ namespace ApiDiBawahTanah.Player
         [SerializeField] private GameObject highlightIndicator;
 
         private CharacterController _characterController;
+        private Animator _animator;
         private Camera _mainCamera;
         private GridCoord _hoveredCoord;
         private bool _isHoveringGrid;
@@ -35,6 +36,7 @@ namespace ApiDiBawahTanah.Player
         private void Awake()
         {
             _characterController = GetComponent<CharacterController>();
+            _animator = GetComponentInChildren<Animator>();
             _mainCamera = Camera.main;
 
             if (toolController == null) toolController = GetComponent<ToolController>();
@@ -86,8 +88,22 @@ namespace ApiDiBawahTanah.Player
                     toolController.CancelAction();
                 }
 
+                if (_animator != null)
+                {
+                    _animator.SetBool("IsMoving", true);
+                    _animator.SetFloat("Speed", inputDir.magnitude);
+                }
+
                 transform.forward = Vector3.Slerp(transform.forward, inputDir, Time.deltaTime * 12f);
                 _characterController.Move(inputDir * (moveSpeed * Time.deltaTime));
+            }
+            else
+            {
+                if (_animator != null)
+                {
+                    _animator.SetBool("IsMoving", false);
+                    _animator.SetFloat("Speed", 0f);
+                }
             }
         }
 

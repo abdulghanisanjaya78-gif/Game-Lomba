@@ -9,7 +9,10 @@
 [Ll]ogs/
 [Uu]ser[Ss]ettings/
 [Mm]emoryCaptures/
+# Recordings & Screenshots
 [Rr]ecordings/
+Assets/Screenshots/
+Assets/Screenshots.meta
 
 # Asset origin tracking
 sysinfo.txt

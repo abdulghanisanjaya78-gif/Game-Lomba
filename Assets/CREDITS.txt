@@ -42,3 +42,9 @@ Semua aset pihak ketiga berlisensi bebas/CC0 dan bebas AI generatif.
   License: CC0 1.0 Universal
   Source: https://kenney.nl/assets/music-jingles
 - Procedural SFX: jsfxr (sfxr.me) - Public Domain
+
+[Textures & Materials - Peatland Ground]
+- Asset: Brown Mud, Brown Mud Dry, Burned Ground PBR Textures
+  Creator: Poly Haven (polyhaven.com)
+  License: CC0 1.0 Universal
+  Source: https://polyhaven.com/textures

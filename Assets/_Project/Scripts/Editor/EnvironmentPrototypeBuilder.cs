@@ -119,21 +119,21 @@ namespace ApiDiBawahTanah.Editor
             var houseAsset = AssetDatabase.LoadAssetAtPath<GameObject>(housePath);
             if (houseAsset != null)
             {
-                // Rumah 1 (Besar - Balai Desa)
+                // Rumah 1 (Besar - Balai Desa) - Rotasi tegak lurus X=-90, hadap barat Y=90
                 var house1 = (GameObject)PrefabUtility.InstantiatePrefab(houseAsset);
                 house1.name = "Rumah_Panggung_1";
                 house1.transform.SetParent(villageRoot.transform);
-                house1.transform.position = new Vector3(39f, 0.05f, 7f);
-                house1.transform.rotation = Quaternion.Euler(0, 0, 0);
+                house1.transform.position = new Vector3(38f, 2.52f, 7f);
+                house1.transform.rotation = Quaternion.Euler(-90f, 90f, 0f);
                 house1.transform.localScale = Vector3.one * 0.72f;
 
                 // Rumah 2 (Warga)
                 var house2 = (GameObject)PrefabUtility.InstantiatePrefab(houseAsset);
                 house2.name = "Rumah_Panggung_2";
                 house2.transform.SetParent(villageRoot.transform);
-                house2.transform.position = new Vector3(40f, 0.05f, 15f);
-                house2.transform.rotation = Quaternion.Euler(0, 0, 0);
-                house2.transform.localScale = Vector3.one * 0.58f;
+                house2.transform.position = new Vector3(39f, 2.52f, 15f);
+                house2.transform.rotation = Quaternion.Euler(-90f, 90f, 0f);
+                house2.transform.localScale = Vector3.one * 0.60f;
             }
 
             // Pagar dan dekorasi desa

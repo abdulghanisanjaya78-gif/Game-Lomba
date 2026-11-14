@@ -28,6 +28,14 @@ namespace ApiDiBawahTanah.Core
         public static event Action<Wildlife.WildlifeAgent> OnWildlifeLost;
         public static event Action<Wildlife.WildlifeAgent> OnWildlifeSaved;
 
+        // Action Feedback & Cast Bar events (GDD Bagian 9)
+        public static event Action<string, float> OnActionStarted; // actionName, duration
+        public static event Action<float> OnActionProgress;       // 0 to 1
+        public static event Action OnActionCompleted;
+        public static event Action OnActionCancelled;
+        public static event Action<string> OnActionFailed;        // failure reason message
+        public static event Action<bool> OnCanalRefillStatusChanged;
+
         // Trigger dispatchers
         public static void TriggerCellIgnitedVisible(GridCoord coord) => OnCellIgnitedVisible?.Invoke(coord);
         public static void TriggerCellHeatRevealed(GridCoord coord, ProbeHeatTier tier, float duration) => OnCellHeatRevealed?.Invoke(coord, tier, duration);
@@ -47,5 +55,12 @@ namespace ApiDiBawahTanah.Core
         public static void TriggerWildlifeFleeing(Wildlife.WildlifeAgent agent) => OnWildlifeFleeing?.Invoke(agent);
         public static void TriggerWildlifeLost(Wildlife.WildlifeAgent agent) => OnWildlifeLost?.Invoke(agent);
         public static void TriggerWildlifeSaved(Wildlife.WildlifeAgent agent) => OnWildlifeSaved?.Invoke(agent);
+
+        public static void TriggerActionStarted(string actionName, float duration) => OnActionStarted?.Invoke(actionName, duration);
+        public static void TriggerActionProgress(float progress) => OnActionProgress?.Invoke(progress);
+        public static void TriggerActionCompleted() => OnActionCompleted?.Invoke();
+        public static void TriggerActionCancelled() => OnActionCancelled?.Invoke();
+        public static void TriggerActionFailed(string reason) => OnActionFailed?.Invoke(reason);
+        public static void TriggerCanalRefillStatusChanged(bool isRefilling) => OnCanalRefillStatusChanged?.Invoke(isRefilling);
     }
 }

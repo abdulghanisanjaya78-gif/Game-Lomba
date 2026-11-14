@@ -31,7 +31,11 @@ namespace ApiDiBawahTanah.Player
 
         public void UpdateWaterRefill(bool nearCanal, float dt)
         {
-            IsNearCanal = nearCanal;
+            if (IsNearCanal != nearCanal)
+            {
+                IsNearCanal = nearCanal;
+                GameEvents.TriggerCanalRefillStatusChanged(IsNearCanal);
+            }
 
             if (IsNearCanal && CurrentWater < MaxWater)
             {

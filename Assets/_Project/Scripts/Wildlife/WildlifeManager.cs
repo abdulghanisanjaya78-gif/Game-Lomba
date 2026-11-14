@@ -47,7 +47,7 @@ namespace ApiDiBawahTanah.Wildlife
         public void RefreshAnimals()
         {
             trackedAnimals.Clear();
-            var found = Object.FindObjectsByType<WildlifeAgent>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            var found = Object.FindObjectsByType<WildlifeAgent>();
             trackedAnimals.AddRange(found);
             _initialTotalCount = trackedAnimals.Count;
             AliveCount = _initialTotalCount;

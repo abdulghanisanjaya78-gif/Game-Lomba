@@ -296,8 +296,13 @@ namespace ApiDiBawahTanah.Player
             highlightIndicator.SetActive(false);
         }
 
+        [Header("Debug UI")]
+        [SerializeField] private bool showDebugGui = false;
+
         private void OnGUI()
         {
+            if (!showDebugGui) return;
+
             float w = 340f;
             float h = 135f;
             Rect panelRect = new Rect(20, Screen.height - h - 20, w, h);

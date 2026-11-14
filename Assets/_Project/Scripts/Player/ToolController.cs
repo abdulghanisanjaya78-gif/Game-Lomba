@@ -51,6 +51,7 @@ namespace ApiDiBawahTanah.Player
             {
                 _actionTimer += Time.deltaTime;
                 ActionProgress = Mathf.Clamp01(_actionTimer / _requiredActionTime);
+                GameEvents.TriggerActionProgress(ActionProgress);
 
                 if (_actionTimer >= _requiredActionTime)
                 {
@@ -87,30 +88,47 @@ namespace ApiDiBawahTanah.Player
 
             if (playerCoord.DistanceTo(targetCoord) > tuning.toolRange)
             {
+                GameEvents.TriggerActionFailed("Terlalu jauh! (Maks 3 Petak)");
                 return false; // Di luar jangkauan
             }
 
             CellType cellType = grid.GetCellType(targetCoord);
-            if (cellType == CellType.Canal) return false; // Kanal tidak bisa diinteraksi dengan alat
+            if (cellType == CellType.Canal)
+            {
+                GameEvents.TriggerActionFailed("Kanal air tidak bisa diubah!");
+                return false; // Kanal tidak bisa diinteraksi dengan alat
+            }
 
             switch (CurrentTool)
             {
                 case ToolType.Probe:
-                    StartTimedAction(targetCoord, tuning.probeCastTime);
+                    StartTimedAction("Menusuk Tanah...", targetCoord, tuning.probeCastTime);
                     return true;
 
                 case ToolType.Water:
                     return TryDouse(targetCoord, grid, playerWorldPos, cellSize);
 
                 case ToolType.Trench:
-                    if (RemainingTrenches <= 0) return false;
-                    if (cellType == CellType.Trench) return false;
+                    if (RemainingTrenches <= 0)
+                    {
+                        GameEvents.TriggerActionFailed("Batas kuota parit habis! (0/6)");
+                        return false;
+                    }
+                    if (cellType == CellType.Trench)
+                    {
+                        GameEvents.TriggerActionFailed("Petak ini sudah menjadi parit!");
+                        return false;
+                    }
 
                     // Parit tidak bisa dibuat pada sel yang sedang terbakar atau hangus (GDD 7.3)
                     float heat = grid.GetHeat(targetCoord);
-                    if (heat >= tuning.burningThreshold) return false;
+                    if (heat >= tuning.burningThreshold)
+                    {
+                        GameEvents.TriggerActionFailed("Terlalu panas untuk digali!");
+                        return false;
+                    }
 
-                    StartTimedAction(targetCoord, tuning.trenchDigTime);
+                    StartTimedAction("Menggali Parit...", targetCoord, tuning.trenchDigTime);
                     return true;
             }
 
@@ -119,18 +137,23 @@ namespace ApiDiBawahTanah.Player
 
         public void CancelAction()
         {
-            IsActionInProgress = false;
-            _actionTimer = 0f;
-            ActionProgress = 0f;
+            if (IsActionInProgress)
+            {
+                IsActionInProgress = false;
+                _actionTimer = 0f;
+                ActionProgress = 0f;
+                GameEvents.TriggerActionCancelled();
+            }
         }
 
-        private void StartTimedAction(GridCoord targetCoord, float duration)
+        private void StartTimedAction(string actionName, GridCoord targetCoord, float duration)
         {
             _actionTargetCoord = targetCoord;
             _requiredActionTime = duration;
             _actionTimer = 0f;
             ActionProgress = 0f;
             IsActionInProgress = true;
+            GameEvents.TriggerActionStarted(actionName, duration);
         }
 
         private void CompleteAction()
@@ -138,6 +161,7 @@ namespace ApiDiBawahTanah.Player
             IsActionInProgress = false;
             _actionTimer = 0f;
             ActionProgress = 0f;
+            GameEvents.TriggerActionCompleted();
 
             var sim = Object.FindAnyObjectByType<FireSimulator>();
             if (sim == null || sim.Grid == null) return;
@@ -168,7 +192,11 @@ namespace ApiDiBawahTanah.Player
         private bool TryDouse(GridCoord targetCoord, FireGrid grid, Vector3 playerWorldPos, float cellSize)
         {
             if (_douseCooldownTimer > 0f) return false;
-            if (waterTank == null || !waterTank.ConsumeWater(tuning.waterCostPerDouse)) return false;
+            if (waterTank == null || !waterTank.ConsumeWater(tuning.waterCostPerDouse))
+            {
+                GameEvents.TriggerActionFailed("Air tangki habis! Isi ulang di kanal.");
+                return false;
+            }
 
             _douseCooldownTimer = tuning.douseCooldown;
 

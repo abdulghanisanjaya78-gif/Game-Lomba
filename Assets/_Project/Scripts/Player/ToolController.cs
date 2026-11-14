@@ -180,6 +180,8 @@ namespace ApiDiBawahTanah.Player
             float currentMoisture = grid.GetMoisture(targetCoord);
             grid.SetMoisture(targetCoord, Mathf.Min(1.0f, currentMoisture + tuning.centerAddMoisture));
 
+            GameEvents.TriggerCellDoused(targetCoord, currentHeat);
+
             if (currentHeat >= tuning.smolderingThreshold && newHeat < tuning.smolderingThreshold)
             {
                 GameEvents.TriggerCellExtinguished(targetCoord);

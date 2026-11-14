@@ -10,7 +10,11 @@ Semua aset pihak ketiga berlisensi bebas/CC0 dan bebas AI generatif.
   Source: https://kenney.nl/assets/nature-kit
 
 [3D Models - Village Houses]
-- Asset: Rumah Panggung Bugis Saoraja (Rumah_Bugis_Saoraja.fbx)
+- Asset: Rumah Panggung Adat Kalimantan (Rumah_Adat_Kalimantan.fbx / .blend)
+  Creator: Buatan Sendiri (Blender 3D Procedural Modeling) - Original Jam Asset
+  License: Internal Team Asset / CC0 1.0 Universal (100% Bebas AI Generatif)
+  Architecture: Rumah Panggung Gambut Kalimantan (Tiang Ulin, Selasar Depan, Tangga Hejan, Atap Sirap Ulin, Ornamen Sungkul Tanduk Dayak, Tempayan Air)
+- Asset: Rumah Panggung Bugis Saoraja (Rumah_Bugis_Saoraja.fbx - Legacy reference)
   Creator: Buatan Sendiri (Blender) - Original Work
   License: Internal Team Asset
 

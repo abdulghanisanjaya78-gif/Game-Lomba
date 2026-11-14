@@ -13,8 +13,8 @@ namespace ApiDiBawahTanah.Editor
         [MenuItem("Api di Bawah Tanah/Generate Environment Prototype")]
         public static void GenerateEnvironment()
         {
-            // Set house importer scale to 1.0f
-            var housePath = "Assets/_Project/Models/Rumah_Bugis_Saoraja.fbx";
+            // Set house model path
+            var housePath = "Assets/_Project/Models/Rumah_Adat_Kalimantan.fbx";
             var importer = AssetDatabase.LoadAssetAtPath<GameObject>(housePath);
             var mi = ModelImporter.GetAtPath(housePath) as ModelImporter;
             if (mi != null && Mathf.Abs(mi.globalScale - 1f) > 0.01f)
@@ -109,28 +109,28 @@ namespace ApiDiBawahTanah.Editor
                 bridge2.transform.rotation = Quaternion.Euler(0, 90, 0);
             }
 
-            // 4. Setup Desa / Pemukiman (Rumah Panggung Bugis Saoraja)
+            // 4. Setup Desa / Pemukiman (Rumah Panggung Adat Kalimantan)
             var villageRoot = new GameObject("Village_Area");
             villageRoot.transform.SetParent(rootEnv.transform);
 
             var houseAsset = AssetDatabase.LoadAssetAtPath<GameObject>(housePath);
             if (houseAsset != null)
             {
-                // Rumah 1 (Besar - Balai Desa) - Rotasi tegak lurus X=-90, hadap barat Y=90
+                // Rumah 1 (Besar - Balai Desa) - Hadap barat (ke arah jalan & lapangan gambut)
                 var house1 = (GameObject)PrefabUtility.InstantiatePrefab(houseAsset);
                 house1.name = "Rumah_Panggung_1";
                 house1.transform.SetParent(villageRoot.transform);
-                house1.transform.position = new Vector3(38f, 2.52f, 7f);
-                house1.transform.rotation = Quaternion.Euler(-90f, 90f, 0f);
-                house1.transform.localScale = Vector3.one * 0.72f;
+                house1.transform.position = new Vector3(38f, 0.05f, 7f);
+                house1.transform.rotation = Quaternion.Euler(0f, -90f, 0f);
+                house1.transform.localScale = Vector3.one * 1.0f;
 
                 // Rumah 2 (Warga)
                 var house2 = (GameObject)PrefabUtility.InstantiatePrefab(houseAsset);
                 house2.name = "Rumah_Panggung_2";
                 house2.transform.SetParent(villageRoot.transform);
-                house2.transform.position = new Vector3(39f, 2.52f, 15f);
-                house2.transform.rotation = Quaternion.Euler(-90f, 90f, 0f);
-                house2.transform.localScale = Vector3.one * 0.60f;
+                house2.transform.position = new Vector3(39f, 0.05f, 15f);
+                house2.transform.rotation = Quaternion.Euler(0f, -90f, 0f);
+                house2.transform.localScale = Vector3.one * 0.85f;
             }
 
             // Pagar dan dekorasi desa

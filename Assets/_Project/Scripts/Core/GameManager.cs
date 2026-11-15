@@ -14,6 +14,9 @@ namespace ApiDiBawahTanah.Core
         [SerializeField] private LevelData levelData;
         [SerializeField] private FireTuning fireTuning;
 
+        public LevelData CurrentLevelData => levelData;
+        public FireTuning CurrentFireTuning => fireTuning;
+
         [Header("Systems")]
         [SerializeField] private FireSimulator simulator;
         [SerializeField] private GridView gridView;

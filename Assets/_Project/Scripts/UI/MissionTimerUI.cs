@@ -105,7 +105,7 @@ namespace ApiDiBawahTanah.UI
 
         private void HandleProtectedCellLost(GridCoord coord, CellType type)
         {
-            if (type == CellType.Village)
+            if (type == CellType.Village && !_isVillageLost)
             {
                 _isVillageLost = true;
                 UpdateVillageDisplay("TERBAKAR!", new Color(1f, 0.2f, 0.2f, 1f));

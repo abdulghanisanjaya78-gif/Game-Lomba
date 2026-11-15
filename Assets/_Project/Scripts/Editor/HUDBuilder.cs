@@ -24,7 +24,9 @@ namespace ApiDiBawahTanah.Editor
                 "Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_rectangle_depth_flat.png",
                 "Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_border.png",
                 "Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_rectangle_border.png",
-                "Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_rectangle_border.png"
+                "Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_rectangle_border.png",
+                "Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/star.png",
+                "Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/star_outline.png"
             };
 
             foreach (var path in requiredSprites)
@@ -79,14 +81,12 @@ namespace ApiDiBawahTanah.Editor
             waterBg.type = Image.Type.Sliced;
             waterBg.color = new Color(0.10f, 0.12f, 0.18f, 0.90f);
 
-            // Water Title
             var waterTitle = CreateTMPText("Title_Text", waterPanelObj.transform,
                 new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
                 new Vector2(16f, -14f), new Vector2(-32f, 28f),
                 "TANGKI AIR PEMADAM", 17f, FontStyles.Bold, new Color(0.9f, 0.95f, 1.0f, 1.0f), tmpFont);
             waterTitle.alignment = TextAlignmentOptions.Left;
 
-            // Bar Background
             var barBgObj = CreateUIPanel("Bar_Background", waterPanelObj.transform,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0f, -4f), new Vector2(310f, 28f));
@@ -95,7 +95,6 @@ namespace ApiDiBawahTanah.Editor
             barBgImg.type = Image.Type.Sliced;
             barBgImg.color = new Color(0.18f, 0.20f, 0.25f, 1.0f);
 
-            // Fill Bar
             var barFillObj = CreateUIPanel("Bar_Fill", barBgObj.transform,
                 new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, Vector2.zero);
@@ -106,251 +105,683 @@ namespace ApiDiBawahTanah.Editor
             barFillImg.fillAmount = 1.0f;
             barFillImg.color = new Color(0.0f, 0.90f, 1.0f, 1.0f);
 
-            // Readout Text
             var readoutText = CreateTMPText("Readout_Text", barBgObj.transform,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, new Vector2(280f, 26f),
                 "100 / 100 L", 16f, FontStyles.Bold, Color.white, tmpFont);
             readoutText.alignment = TextAlignmentOptions.Center;
 
-            // Refilling Badge
             var refillBadge = CreateUIPanel("Refill_Badge", waterPanelObj.transform,
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0f, 16f), new Vector2(300f, 22f));
             var refillText = CreateTMPText("Refill_Text", refillBadge.transform,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, new Vector2(300f, 22f),
-                "⚡ MENGISI AIR DARI KANAL...", 14f, FontStyles.Bold, new Color(0.2f, 1.0f, 0.9f, 1.0f), tmpFont);
+                "[ ! ] MENGISI AIR DARI KANAL...", 13f, FontStyles.Bold, new Color(0.2f, 1.0f, 0.7f, 1.0f), tmpFont);
             refillText.alignment = TextAlignmentOptions.Center;
 
             var waterGaugeUI = waterPanelObj.AddComponent<WaterGaugeUI>();
-            SetSerializedField(waterGaugeUI, "fillBarImage", barFillImg);
-            SetSerializedField(waterGaugeUI, "readoutText", readoutText);
-            SetSerializedField(waterGaugeUI, "refillBadgeObject", refillBadge);
+            SetSerializedField(waterGaugeUI, "waterFillImage", barFillImg);
+            SetSerializedField(waterGaugeUI, "waterText", readoutText);
+            SetSerializedField(waterGaugeUI, "refillBadge", refillBadge);
             SetSerializedField(waterGaugeUI, "refillText", refillText);
 
-            // ─── 5. Bottom-Center: Tool Selector Panel ───
+            // ─── 5. Bottom-Center: Tool Selector ───
             var toolPanelObj = CreateUIPanel("Tool_Selector_Panel", canvasObj.transform,
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 32f), new Vector2(620f, 100f));
+                new Vector2(0f, 28f), new Vector2(490f, 96f));
 
             var toolBg = toolPanelObj.AddComponent<Image>();
             toolBg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/panel_grey.png");
             toolBg.type = Image.Type.Sliced;
-            toolBg.color = new Color(0.12f, 0.14f, 0.18f, 0.88f);
+            toolBg.color = new Color(0.12f, 0.14f, 0.18f, 0.92f);
 
             var toolSelectorUI = toolPanelObj.AddComponent<ToolSelectorUI>();
 
-            // Create 3 Slots
-            var slots = new ToolSelectorUI.ToolSlot[3];
-            string[] toolTitles = { "Tusuk Panas", "Siram Air", "Gali Parit" };
-            string[] toolHotkeys = { "[1]", "[2]", "[3]" };
-            ToolController.ToolType[] types = { ToolController.ToolType.Probe, ToolController.ToolType.Water, ToolController.ToolType.Trench };
+            string[] toolNames = { "[1] Tusuk Panas", "[2] Siram Air", "[3] Gali Parit" };
+            float slotW = 145f;
+            float slotSpacing = 155f;
+            float startX = -slotSpacing;
 
-            float slotWidth = 180f;
-            float slotHeight = 74f;
-            float spacing = 14f;
-            float startX = -((slotWidth * 3 + spacing * 2) * 0.5f) + slotWidth * 0.5f;
+            Button[] slotButtons = new Button[3];
+            GameObject[] frameOverlays = new GameObject[3];
+            TextMeshProUGUI trenchBadgeText = null;
 
             for (int i = 0; i < 3; i++)
             {
-                var slotObj = CreateUIPanel($"Slot_{i}_{types[i]}", toolPanelObj.transform,
+                var slotObj = CreateUIPanel($"Tool_Slot_{i}", toolPanelObj.transform,
                     new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    new Vector2(startX + i * (slotWidth + spacing), 0f), new Vector2(slotWidth, slotHeight));
+                    new Vector2(startX + (i * slotSpacing), 0f), new Vector2(slotW, 68f));
 
-                var btnImg = slotObj.AddComponent<Image>();
-                btnImg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_depth_flat.png");
-                btnImg.type = Image.Type.Sliced;
-                btnImg.color = new Color(0.20f, 0.22f, 0.28f, 1.0f);
+                var slotImg = slotObj.AddComponent<Image>();
+                slotImg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_depth_flat.png");
+                slotImg.type = Image.Type.Sliced;
+                slotImg.color = new Color(0.24f, 0.26f, 0.32f, 1.0f);
 
-                var btn = slotObj.AddComponent<Button>();
-                int capturedIndex = i;
-                btn.onClick.AddListener(() => toolSelectorUI.OnSlotClicked(capturedIndex));
+                var slotBtn = slotObj.AddComponent<Button>();
+                slotButtons[i] = slotBtn;
 
-                // Hotkey badge
-                var hk = CreateTMPText("Hotkey_Text", slotObj.transform,
-                    new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
-                    new Vector2(8f, -6f), new Vector2(40f, 24f),
-                    toolHotkeys[i], 16f, FontStyles.Bold, new Color(1f, 0.8f, 0.2f, 1f), tmpFont);
-                hk.alignment = TextAlignmentOptions.TopLeft;
-
-                // Tool name
-                var nameTxt = CreateTMPText("Name_Text", slotObj.transform,
+                var lbl = CreateTMPText("Slot_Label", slotObj.transform,
                     new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    new Vector2(10f, 2f), new Vector2(120f, 28f),
-                    toolTitles[i], 17f, FontStyles.Bold, Color.white, tmpFont);
-                nameTxt.alignment = TextAlignmentOptions.Left;
+                    new Vector2(0f, -2f), new Vector2(slotW - 12f, 40f),
+                    toolNames[i], 15f, FontStyles.Bold, Color.white, tmpFont);
+                lbl.alignment = TextAlignmentOptions.Center;
 
-                // Subtitle / Badge
-                TextMeshProUGUI badgeTxt = null;
+                var frameObj = CreateUIPanel("Highlight_Frame", slotObj.transform,
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    Vector2.zero, new Vector2(slotW + 8f, 76f));
+                var frameImg = frameObj.AddComponent<Image>();
+                frameImg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_rectangle_border.png");
+                frameImg.type = Image.Type.Sliced;
+                frameImg.color = new Color(1.0f, 0.85f, 0.2f, 1.0f);
+                frameObj.SetActive(i == 0);
+                frameOverlays[i] = frameObj;
+
                 if (i == 2)
                 {
-                    badgeTxt = CreateTMPText("Badge_Text", slotObj.transform,
-                        new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f),
-                        new Vector2(-8f, 6f), new Vector2(60f, 20f),
-                        "6/6", 14f, FontStyles.Bold, new Color(0.4f, 1f, 0.4f, 1f), tmpFont);
-                    badgeTxt.alignment = TextAlignmentOptions.BottomRight;
-                }
+                    var badgeObj = CreateUIPanel("Trench_Badge", slotObj.transform,
+                        new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 0.5f),
+                        new Vector2(-6f, -6f), new Vector2(48f, 24f));
+                    var badgeImg = badgeObj.AddComponent<Image>();
+                    badgeImg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_rectangle_depth_flat.png");
+                    badgeImg.type = Image.Type.Sliced;
+                    badgeImg.color = new Color(0.9f, 0.6f, 0.1f, 1.0f);
 
-                slots[i] = new ToolSelectorUI.ToolSlot
-                {
-                    toolType = types[i],
-                    rootObject = slotObj,
-                    backgroundBorder = btnImg,
-                    hotkeyText = hk,
-                    nameText = nameTxt,
-                    badgeText = badgeTxt,
-                    normalColor = new Color(0.20f, 0.22f, 0.28f, 1.0f),
-                    selectedColor = new Color(0.95f, 0.70f, 0.15f, 1.0f)
-                };
+                    trenchBadgeText = CreateTMPText("Count_Text", badgeObj.transform,
+                        new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                        Vector2.zero, new Vector2(44f, 20f),
+                        "6/6", 13f, FontStyles.Bold, Color.white, tmpFont);
+                    trenchBadgeText.alignment = TextAlignmentOptions.Center;
+                }
             }
 
-            SetSerializedField(toolSelectorUI, "slots", slots);
-            toolSelectorUI.Initialize(1, 6);
+            SetSerializedField(toolSelectorUI, "toolButtons", slotButtons);
+            SetSerializedField(toolSelectorUI, "activeFrames", frameOverlays);
+            SetSerializedField(toolSelectorUI, "trenchCountText", trenchBadgeText);
 
-            // ─── 6. Top-Center: Mission Header & Timer Panel ───
-            var missionPanelObj = CreateUIPanel("Mission_Header_Panel", canvasObj.transform,
+            // ─── 6. Top-Center: Mission Timer Banner ───
+            var timerBannerObj = CreateUIPanel("Mission_Timer_Banner", canvasObj.transform,
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -24f), new Vector2(460f, 90f));
+                new Vector2(0f, -24f), new Vector2(340f, 74f));
 
-            var missionBg = missionPanelObj.AddComponent<Image>();
-            missionBg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/panel_blue.png");
-            missionBg.type = Image.Type.Sliced;
-            missionBg.color = new Color(0.12f, 0.14f, 0.20f, 0.90f);
+            var timerBg = timerBannerObj.AddComponent<Image>();
+            timerBg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/panel_grey.png");
+            timerBg.type = Image.Type.Sliced;
+            timerBg.color = new Color(0.10f, 0.12f, 0.16f, 0.90f);
 
-            var objTitle = CreateTMPText("Objective_Title", missionPanelObj.transform,
+            var timerHeader = CreateTMPText("Header_Label", timerBannerObj.transform,
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -10f), new Vector2(420f, 24f),
-                "MISI: PADAMKAN API BAWAH TANAH", 14f, FontStyles.Bold, new Color(0.75f, 0.85f, 0.95f, 1f), tmpFont);
-            objTitle.alignment = TextAlignmentOptions.Center;
+                new Vector2(0f, -8f), new Vector2(300f, 20f),
+                "SISA WAKTU MISI", 12f, FontStyles.Bold, new Color(0.7f, 0.75f, 0.85f, 1.0f), tmpFont);
+            timerHeader.alignment = TextAlignmentOptions.Center;
 
-            var timerText = CreateTMPText("Timer_Text", missionPanelObj.transform,
+            var timerReadout = CreateTMPText("Timer_Text", timerBannerObj.transform,
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 10f), new Vector2(260f, 48f),
-                "03:00", 38f, FontStyles.Bold, Color.white, tmpFont);
-            timerText.alignment = TextAlignmentOptions.Center;
+                new Vector2(0f, 10f), new Vector2(300f, 38f),
+                "03:00", 32f, FontStyles.Bold, Color.white, tmpFont);
+            timerReadout.alignment = TextAlignmentOptions.Center;
 
-            // ─── 7. Top-Right: Protected Zones Status Panel ───
-            var protectedPanelObj = CreateUIPanel("Protected_Zones_Panel", canvasObj.transform,
+            // ─── 7. Top-Right: Protected Zones Panel & Pause Button ───
+            var zonePanelObj = CreateUIPanel("Protected_Zones_Panel", canvasObj.transform,
                 new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(-36f, -24f), new Vector2(340f, 90f));
+                new Vector2(-36f, -24f), new Vector2(300f, 84f));
 
-            var protectedBg = protectedPanelObj.AddComponent<Image>();
-            protectedBg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/panel_grey.png");
-            protectedBg.type = Image.Type.Sliced;
-            protectedBg.color = new Color(0.10f, 0.12f, 0.16f, 0.88f);
+            var zoneBg = zonePanelObj.AddComponent<Image>();
+            zoneBg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/panel_blue.png");
+            zoneBg.type = Image.Type.Sliced;
+            zoneBg.color = new Color(0.12f, 0.14f, 0.20f, 0.90f);
 
-            var villageText = CreateTMPText("Village_Status_Text", protectedPanelObj.transform,
-                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -14f), new Vector2(-28f, 28f),
-                "Desa: <color=#4ef289>Aman</color>", 17f, FontStyles.Bold, Color.white, tmpFont);
-            villageText.alignment = TextAlignmentOptions.Left;
+            var villageStatus = CreateTMPText("Village_Status_Text", zonePanelObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -14f), new Vector2(270f, 26f),
+                "Desa Warga: <color=#4deeea><b>Aman</b></color>", 15f, FontStyles.Normal, Color.white, tmpFont);
+            villageStatus.alignment = TextAlignmentOptions.Left;
 
-            var sanctuaryText = CreateTMPText("Sanctuary_Status_Text", protectedPanelObj.transform,
-                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 14f), new Vector2(-28f, 28f),
-                "Cagar Alam: <color=#4ef289>4/4 Aman</color>", 17f, FontStyles.Bold, Color.white, tmpFont);
-            sanctuaryText.alignment = TextAlignmentOptions.Left;
+            var sanctuaryStatus = CreateTMPText("Sanctuary_Status_Text", zonePanelObj.transform,
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 14f), new Vector2(270f, 26f),
+                "Cagar Alam: <color=#55ff77><b>4/4 Aman</b></color>", 15f, FontStyles.Normal, Color.white, tmpFont);
+            sanctuaryStatus.alignment = TextAlignmentOptions.Left;
 
-            var missionTimerUI = missionPanelObj.AddComponent<MissionTimerUI>();
-            SetSerializedField(missionTimerUI, "timerText", timerText);
-            SetSerializedField(missionTimerUI, "objectiveTitleText", objTitle);
-            SetSerializedField(missionTimerUI, "villageStatusText", villageText);
-            SetSerializedField(missionTimerUI, "sanctuaryStatusText", sanctuaryText);
+            var missionTimerUI = timerBannerObj.AddComponent<MissionTimerUI>();
+            SetSerializedField(missionTimerUI, "timerText", timerReadout);
+            SetSerializedField(missionTimerUI, "villageStatusText", villageStatus);
+            SetSerializedField(missionTimerUI, "sanctuaryStatusText", sanctuaryStatus);
 
-            // ─── 8. Center Toast Panel ───
-            var toastPanelObj = CreateUIPanel("Floating_Toast_Panel", canvasObj.transform,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, -80f), new Vector2(460f, 54f));
+            // Pause Button [ || ] on HUD next to zone panel
+            var pauseBtn = CreateUIButton("HUD_Pause_Button", canvasObj.transform,
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
+                new Vector2(-346f, -24f), new Vector2(56f, 56f),
+                "||", 22f, "Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_depth_flat.png", tmpFont);
+
+            // ─── 8. Center-Top: Floating Toast Warning Banner ───
+            var toastPanelObj = CreateUIPanel("Floating_Toast_Banner", canvasObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -115f), new Vector2(460f, 48f));
 
             var toastBg = toastPanelObj.AddComponent<Image>();
-            toastBg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_depth_flat.png");
+            toastBg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_rectangle_depth_flat.png");
             toastBg.type = Image.Type.Sliced;
-            toastBg.color = new Color(0.85f, 0.20f, 0.15f, 0.95f);
+            toastBg.color = new Color(0.95f, 0.25f, 0.20f, 0.95f);
 
-            var toastCg = toastPanelObj.AddComponent<CanvasGroup>();
-            toastCg.alpha = 0f;
-
-            var toastText = CreateTMPText("Toast_Message_Text", toastPanelObj.transform,
+            var toastText = CreateTMPText("Toast_Text", toastPanelObj.transform,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(440f, 44f),
-                "⚠️ Pesan Peringatan", 18f, FontStyles.Bold, Color.white, tmpFont);
+                Vector2.zero, new Vector2(430f, 38f),
+                "Pesan Peringatan", 16f, FontStyles.Bold, Color.white, tmpFont);
             toastText.alignment = TextAlignmentOptions.Center;
 
+            var toastCanvasGroup = toastPanelObj.AddComponent<CanvasGroup>();
             var floatingToastUI = toastPanelObj.AddComponent<FloatingToastUI>();
-            SetSerializedField(floatingToastUI, "toastRoot", toastPanelObj);
-            SetSerializedField(floatingToastUI, "messageText", toastText);
-            SetSerializedField(floatingToastUI, "canvasGroup", toastCg);
-            toastPanelObj.SetActive(false);
+            SetSerializedField(floatingToastUI, "toastGroup", toastCanvasGroup);
+            SetSerializedField(floatingToastUI, "toastText", toastText);
 
-            // ─── 9. World-Space Action Cast Bar ───
-            var castBarCanvasObj = new GameObject("Action_Cast_Bar_Canvas");
-            Undo.RegisterCreatedObjectUndo(castBarCanvasObj, "Create Cast Bar Canvas");
+            // ─── 9. World-Space Billboard: Action Cast Bar ───
+            var castBarObj = new GameObject("Action_Cast_Bar_Canvas");
+            Undo.RegisterCreatedObjectUndo(castBarObj, "Create Action Cast Bar Canvas");
 
-            var castCanvas = castBarCanvasObj.AddComponent<Canvas>();
+            var castCanvas = castBarObj.AddComponent<Canvas>();
             castCanvas.renderMode = RenderMode.WorldSpace;
-            castCanvas.sortingOrder = 90;
+            castCanvas.sortingOrder = 50;
 
-            var castRect = castBarCanvasObj.GetComponent<RectTransform>();
-            castRect.sizeDelta = new Vector2(2f, 1f);
-            castRect.localScale = Vector3.one * 0.01f;
+            var castRt = castBarObj.GetComponent<RectTransform>();
+            castRt.sizeDelta = new Vector2(200f, 40f);
+            castRt.localScale = Vector3.one * 0.012f;
 
-            var castRoot = CreateUIPanel("Cast_Bar_Root", castBarCanvasObj.transform,
+            var castBarBgObj = CreateUIPanel("Bar_Background", castBarObj.transform,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(180f, 38f));
+                Vector2.zero, new Vector2(180f, 22f));
+            var castBarBgImg = castBarBgObj.AddComponent<Image>();
+            castBarBgImg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/slide_horizontal_grey.png");
+            castBarBgImg.type = Image.Type.Sliced;
+            castBarBgImg.color = new Color(0.12f, 0.14f, 0.18f, 0.95f);
 
-            var castBgImg = castRoot.AddComponent<Image>();
-            castBgImg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/slide_horizontal_grey.png");
-            castBgImg.type = Image.Type.Sliced;
-            castBgImg.color = new Color(0.15f, 0.15f, 0.18f, 0.90f);
-
-            var castFill = CreateUIPanel("Cast_Fill", castRoot.transform,
+            var castFillObj = CreateUIPanel("Bar_Fill", castBarBgObj.transform,
                 new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 0f), new Vector2(-4f, -4f));
-            var castFillImg = castFill.AddComponent<Image>();
-            castFillImg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/slide_horizontal_color.png");
+                Vector2.zero, Vector2.zero);
+            var castFillImg = castFillObj.AddComponent<Image>();
+            castFillImg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_rectangle_depth_flat.png");
             castFillImg.type = Image.Type.Filled;
             castFillImg.fillMethod = Image.FillMethod.Horizontal;
             castFillImg.fillAmount = 0.5f;
             castFillImg.color = new Color(1.0f, 0.75f, 0.15f, 1.0f);
 
-            var castTitle = CreateTMPText("Cast_Title", castRoot.transform,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(170f, 32f),
-                "Menusuk Tanah...", 16f, FontStyles.Bold, Color.white, tmpFont);
-            castTitle.alignment = TextAlignmentOptions.Center;
+            var actionLabel = CreateTMPText("Action_Label", castBarObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 8f), new Vector2(220f, 24f),
+                "Menusuk Tanah...", 14f, FontStyles.Bold, Color.white, tmpFont);
+            actionLabel.alignment = TextAlignmentOptions.Center;
 
-            // Probe Result Popup
-            var probeResultRoot = CreateUIPanel("Probe_Result_Root", castBarCanvasObj.transform,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, 40f), new Vector2(180f, 36f));
+            var popupLabel = CreateTMPText("Popup_Feedback_Text", castBarObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 32f), new Vector2(260f, 32f),
+                "HANGAT (Bawah Tanah)", 18f, FontStyles.Bold, Color.yellow, tmpFont);
+            popupLabel.alignment = TextAlignmentOptions.Center;
+            popupLabel.gameObject.SetActive(false);
 
-            var probeResultText = CreateTMPText("Probe_Result_Text", probeResultRoot.transform,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(180f, 36f),
-                "❄️ DINGIN", 24f, FontStyles.Bold, new Color(0.3f, 0.9f, 0.5f, 1f), tmpFont);
-            probeResultText.alignment = TextAlignmentOptions.Center;
-            probeResultRoot.SetActive(false);
+            var actionCastBarUI = castBarObj.AddComponent<ActionCastBarUI>();
+            SetSerializedField(actionCastBarUI, "actionLabelText", actionLabel);
+            SetSerializedField(actionCastBarUI, "fillImage", castFillImg);
+            SetSerializedField(actionCastBarUI, "barRoot", castBarBgObj);
+            SetSerializedField(actionCastBarUI, "popupResultText", popupLabel);
 
-            var actionCastBarUI = castBarCanvasObj.AddComponent<ActionCastBarUI>();
-            SetSerializedField(actionCastBarUI, "castBarRoot", castRoot);
-            SetSerializedField(actionCastBarUI, "fillBarImage", castFillImg);
-            SetSerializedField(actionCastBarUI, "actionNameText", castTitle);
-            SetSerializedField(actionCastBarUI, "probeResultRoot", probeResultRoot);
-            SetSerializedField(actionCastBarUI, "probeResultText", probeResultText);
-            castRoot.SetActive(false);
+            var playerGo = GameObject.Find("Firefighter_Player");
+            if (playerGo != null)
+            {
+                SetSerializedField(actionCastBarUI, "playerTransform", playerGo.transform);
+            }
 
-            // Wire HUDManager references
+            // ─── 10. FASE 5: Result Screen (Victory / Defeat Popup) ───
+            var resultScreenUI = BuildResultScreen(canvasObj.transform, tmpFont);
+
+            // ─── 11. FASE 5: Pause Menu Modal ───
+            var pauseMenuUI = BuildPauseMenu(canvasObj.transform, tmpFont, pauseBtn);
+
+            // ─── 12. FASE 5: Tutorial Modal ───
+            var tutorialModalUI = BuildTutorialModal(canvasObj.transform, tmpFont);
+
+            // ─── 13. FASE 5: Credits Modal ───
+            var creditsModalUI = BuildCreditsModal(canvasObj.transform, tmpFont);
+
+            // ─── 14. FASE 5: Main Menu Screen ───
+            var mainMenuUI = BuildMainMenu(canvasObj.transform, tmpFont);
+
+            // Wire all references to HUDManager
             SetSerializedField(hudManager, "toolSelector", toolSelectorUI);
             SetSerializedField(hudManager, "waterGauge", waterGaugeUI);
             SetSerializedField(hudManager, "missionTimer", missionTimerUI);
             SetSerializedField(hudManager, "floatingToast", floatingToastUI);
             SetSerializedField(hudManager, "castBar", actionCastBarUI);
+            SetSerializedField(hudManager, "resultScreen", resultScreenUI);
+            SetSerializedField(hudManager, "pauseMenu", pauseMenuUI);
+            SetSerializedField(hudManager, "mainMenu", mainMenuUI);
+            SetSerializedField(hudManager, "tutorialModal", tutorialModalUI);
+            SetSerializedField(hudManager, "creditsModal", creditsModalUI);
 
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene());
             UnityEditor.SceneManagement.EditorSceneManager.SaveOpenScenes();
 
-            Debug.Log("<color=green>[HUDBuilder] HUD Canvas and Action Cast Bar successfully built and saved!</color>");
+            Debug.Log("<color=green>[HUDBuilder] Full HUD Canvas with Result Screen, Pause Menu, Main Menu, and Modals successfully built and saved!</color>");
+        }
+
+        private static ResultScreenUI BuildResultScreen(Transform parent, TMP_FontAsset font)
+        {
+            // Dark Backdrop
+            var rootObj = CreateUIPanel("Result_Screen_Overlay", parent,
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var overlayImg = rootObj.AddComponent<Image>();
+            overlayImg.color = new Color(0.04f, 0.05f, 0.08f, 0.88f);
+
+            // Dialog Frame
+            var dialogObj = CreateUIPanel("Dialog_Panel", rootObj.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 15f), new Vector2(660f, 540f));
+            var dialogImg = dialogObj.AddComponent<Image>();
+            dialogImg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/panel_grey.png");
+            dialogImg.type = Image.Type.Sliced;
+            dialogImg.color = new Color(0.12f, 0.14f, 0.19f, 0.98f);
+
+            // Title
+            var titleTxt = CreateTMPText("Result_Title", dialogObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -24f), new Vector2(600f, 50f),
+                "MISI BERHASIL!", 36f, FontStyles.Bold, new Color(0.31f, 0.78f, 0.44f), font);
+            titleTxt.alignment = TextAlignmentOptions.Center;
+
+            // Reason Subtitle
+            var reasonTxt = CreateTMPText("Result_Reason", dialogObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -76f), new Vector2(600f, 32f),
+                "Semua bara api bawah tanah berhasil dipadamkan!", 16f, FontStyles.Normal, new Color(0.8f, 0.85f, 0.9f), font);
+            reasonTxt.alignment = TextAlignmentOptions.Center;
+
+            // 3 Stars Row
+            var starsRow = CreateUIPanel("Stars_Row", dialogObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -120f), new Vector2(260f, 64f));
+
+            var starGold = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/star.png");
+            var starEmpty = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/star_outline.png");
+
+            Image[] starImgs = new Image[3];
+            float[] starX = { -80f, 0f, 80f };
+            for (int s = 0; s < 3; s++)
+            {
+                var sObj = CreateUIPanel($"Star_{s}", starsRow.transform,
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    new Vector2(starX[s], 0f), new Vector2(58f, 58f));
+                var sImg = sObj.AddComponent<Image>();
+                sImg.sprite = starGold;
+                sImg.preserveAspect = true;
+                starImgs[s] = sImg;
+            }
+
+            // Stats Inner Box
+            var statsBox = CreateUIPanel("Stats_Box", dialogObj.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -22f), new Vector2(580f, 175f));
+            var statsBg = statsBox.AddComponent<Image>();
+            statsBg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/panel_blue.png");
+            statsBg.type = Image.Type.Sliced;
+            statsBg.color = new Color(0.08f, 0.10f, 0.15f, 0.95f);
+
+            var landTxt = CreateTMPText("Land_Saved_Text", statsBox.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -14f), new Vector2(540f, 32f),
+                "Lahan Gambut: <b>94%</b> (502/528 petak)", 18f, FontStyles.Normal, Color.white, font);
+            landTxt.alignment = TextAlignmentOptions.Left;
+
+            var wildTxt = CreateTMPText("Wildlife_Saved_Text", statsBox.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -50f), new Vector2(540f, 32f),
+                "Satwa Terlindungi: <b>100%</b> (4/4 ekor)", 18f, FontStyles.Normal, Color.white, font);
+            wildTxt.alignment = TextAlignmentOptions.Left;
+
+            var timeTxt = CreateTMPText("Time_Remaining_Text", statsBox.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -86f), new Vector2(540f, 32f),
+                "Sisa Waktu: <b>01:42</b> (56%)", 18f, FontStyles.Normal, Color.white, font);
+            timeTxt.alignment = TextAlignmentOptions.Left;
+
+            var recordTxt = CreateTMPText("Best_Record_Text", statsBox.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -126f), new Vector2(540f, 32f),
+                "Rekor Terbaik: <b>[ ★ ★ ★ ]</b>", 17f, FontStyles.Normal, new Color(1.0f, 0.85f, 0.3f), font);
+            recordTxt.alignment = TextAlignmentOptions.Left;
+
+            // Buttons Container
+            var btnContainer = CreateUIPanel("Buttons_Container", dialogObj.transform,
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 40f), new Vector2(580f, 60f));
+
+            var retryBtn = CreateUIButton("Retry_Button", btnContainer.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(-195f, 0f), new Vector2(175f, 52f),
+                "Ulangi Misi", 16f, "Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_depth_flat.png", font);
+
+            var nextBtn = CreateUIButton("Next_Button", btnContainer.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 0f), new Vector2(175f, 52f),
+                "Lanjut Misi", 16f, "Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_rectangle_depth_flat.png", font);
+
+            var menuBtn = CreateUIButton("Menu_Button", btnContainer.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(195f, 0f), new Vector2(175f, 52f),
+                "Menu Utama", 16f, "Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_rectangle_depth_flat.png", font);
+
+            var resultUI = parent.gameObject.AddComponent<ResultScreenUI>();
+            SetSerializedField(resultUI, "resultPanel", rootObj);
+            SetSerializedField(resultUI, "titleText", titleTxt);
+            SetSerializedField(resultUI, "reasonText", reasonTxt);
+            SetSerializedField(resultUI, "starImages", starImgs);
+            SetSerializedField(resultUI, "starGoldSprite", starGold);
+            SetSerializedField(resultUI, "starEmptySprite", starEmpty);
+            SetSerializedField(resultUI, "landSavedText", landTxt);
+            SetSerializedField(resultUI, "wildlifeSavedText", wildTxt);
+            SetSerializedField(resultUI, "timeRemainingText", timeTxt);
+            SetSerializedField(resultUI, "bestRecordText", recordTxt);
+            SetSerializedField(resultUI, "retryButton", retryBtn);
+            SetSerializedField(resultUI, "nextLevelButton", nextBtn);
+            SetSerializedField(resultUI, "mainMenuButton", menuBtn);
+
+            rootObj.SetActive(false);
+            return resultUI;
+        }
+
+        private static PauseMenuUI BuildPauseMenu(Transform parent, TMP_FontAsset font, Button hudPauseBtn)
+        {
+            var rootObj = CreateUIPanel("Pause_Menu_Overlay", parent,
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var overlayImg = rootObj.AddComponent<Image>();
+            overlayImg.color = new Color(0.04f, 0.05f, 0.08f, 0.80f);
+
+            var dialogObj = CreateUIPanel("Pause_Dialog", rootObj.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(500f, 480f));
+            var dialogImg = dialogObj.AddComponent<Image>();
+            dialogImg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/panel_grey.png");
+            dialogImg.type = Image.Type.Sliced;
+            dialogImg.color = new Color(0.12f, 0.14f, 0.19f, 0.98f);
+
+            var titleTxt = CreateTMPText("Pause_Title", dialogObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -24f), new Vector2(450f, 45f),
+                "PERMAINAN DIJEDA", 30f, FontStyles.Bold, Color.white, font);
+            titleTxt.alignment = TextAlignmentOptions.Center;
+
+            // Volume Slider Box
+            var volBox = CreateUIPanel("Volume_Box", dialogObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -90f), new Vector2(420f, 60f));
+
+            var volLbl = CreateTMPText("Vol_Label", volBox.transform,
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(10f, 0f), new Vector2(140f, 30f),
+                "Volume Suara:", 16f, FontStyles.Bold, Color.white, font);
+            volLbl.alignment = TextAlignmentOptions.Left;
+
+            var sliderObj = CreateUIPanel("Volume_Slider", volBox.transform,
+                new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
+                new Vector2(-10f, 0f), new Vector2(250f, 26f));
+            var slider = sliderObj.AddComponent<Slider>();
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.value = 1f;
+
+            var sliderBg = sliderObj.AddComponent<Image>();
+            sliderBg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/slide_horizontal_grey.png");
+            sliderBg.type = Image.Type.Sliced;
+            sliderBg.color = new Color(0.2f, 0.22f, 0.28f, 1f);
+
+            var fillArea = CreateUIPanel("Fill Area", sliderObj.transform,
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-10f, -6f));
+            var fill = CreateUIPanel("Fill", fillArea.transform,
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var fillImg = fill.AddComponent<Image>();
+            fillImg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/slide_horizontal_color.png");
+            fillImg.type = Image.Type.Sliced;
+            slider.fillRect = fill.GetComponent<RectTransform>();
+
+            // Buttons Stack
+            float btnStartY = -180f;
+            float btnStep = 64f;
+
+            var resumeBtn = CreateUIButton("Resume_Button", dialogObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, btnStartY), new Vector2(360f, 52f),
+                "Lanjutkan Permainan", 17f, "Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_rectangle_depth_flat.png", font);
+
+            var retryBtn = CreateUIButton("Retry_Button", dialogObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, btnStartY - btnStep), new Vector2(360f, 52f),
+                "Ulangi Misi", 17f, "Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_depth_flat.png", font);
+
+            var tutorialBtn = CreateUIButton("Tutorial_Button", dialogObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, btnStartY - (btnStep * 2)), new Vector2(360f, 52f),
+                "Panduan Taktis", 17f, "Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_rectangle_depth_flat.png", font);
+
+            var menuBtn = CreateUIButton("Menu_Button", dialogObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, btnStartY - (btnStep * 3)), new Vector2(360f, 52f),
+                "Menu Utama", 17f, "Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_depth_flat.png", font);
+
+            var pauseUI = parent.gameObject.AddComponent<PauseMenuUI>();
+            SetSerializedField(pauseUI, "pausePanel", rootObj);
+            SetSerializedField(pauseUI, "masterVolumeSlider", slider);
+            SetSerializedField(pauseUI, "resumeButton", resumeBtn);
+            SetSerializedField(pauseUI, "retryButton", retryBtn);
+            SetSerializedField(pauseUI, "tutorialButton", tutorialBtn);
+            SetSerializedField(pauseUI, "mainMenuButton", menuBtn);
+
+            if (hudPauseBtn != null)
+            {
+                hudPauseBtn.onClick.AddListener(pauseUI.PauseGame);
+            }
+
+            rootObj.SetActive(false);
+            return pauseUI;
+        }
+
+        private static TutorialModalUI BuildTutorialModal(Transform parent, TMP_FontAsset font)
+        {
+            var rootObj = CreateUIPanel("Tutorial_Modal_Overlay", parent,
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var overlayImg = rootObj.AddComponent<Image>();
+            overlayImg.color = new Color(0.04f, 0.05f, 0.08f, 0.85f);
+
+            var dialogObj = CreateUIPanel("Tutorial_Dialog", rootObj.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(740f, 580f));
+            var dialogImg = dialogObj.AddComponent<Image>();
+            dialogImg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/panel_blue.png");
+            dialogImg.type = Image.Type.Sliced;
+            dialogImg.color = new Color(0.10f, 0.13f, 0.20f, 0.98f);
+
+            var titleTxt = CreateTMPText("Tutorial_Title", dialogObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -22f), new Vector2(680f, 40f),
+                "PANDUAN TAKTIS: PEMADAM GAMBUT", 26f, FontStyles.Bold, new Color(0.4f, 0.9f, 1.0f), font);
+            titleTxt.alignment = TextAlignmentOptions.Center;
+
+            string guideContent =
+                "<b>TUJUAN MISI:</b>\n" +
+                "Padamkan titik bara api di bawah tanah sebelum merambat membakar Desa atau Cagar Alam!\n\n" +
+                "<b>3 PERKAKAS UTAMA:</b>\n" +
+                "<b>[1] Tusuk Panas:</b> Deteksi suhu bawah tanah (Dingin, Hangat, Panas).\n" +
+                "<b>[2] Siram Air:</b> Padamkan bara dan dinginkan tanah gambut. Isi tangki saat dekat kanal air!\n" +
+                "<b>[3] Gali Parit:</b> Buat parit sekat bakar penahan rambatan api ke pemukiman warga.\n\n" +
+                "<b>PETUNJUK ORGANIK DI LAPANGAN:</b>\n" +
+                "- <b>Asap Tipis:</b> Mengepul di atas cell dengan bara api tersembunyi.\n" +
+                "- <b>Tanah Kering:</b> Retakan tanah muncul saat gambut mengering dan rentan terbakar.\n" +
+                "- <b>Satwa Liar:</b> Rusa dan rubah di Cagar Alam akan gelisah dan kabur menjauhi titik bara.";
+
+            var contentTxt = CreateTMPText("Tutorial_Content", dialogObj.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 10f), new Vector2(660f, 380f),
+                guideContent, 17f, FontStyles.Normal, Color.white, font);
+            contentTxt.alignment = TextAlignmentOptions.TopLeft;
+
+            var closeBtn = CreateUIButton("Close_Button", dialogObj.transform,
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 36f), new Vector2(220f, 50f),
+                "Mengerti / Tutup", 17f, "Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_rectangle_depth_flat.png", font);
+
+            var tutorialUI = parent.gameObject.AddComponent<TutorialModalUI>();
+            SetSerializedField(tutorialUI, "tutorialPanel", rootObj);
+            SetSerializedField(tutorialUI, "closeButton", closeBtn);
+
+            rootObj.SetActive(false);
+            return tutorialUI;
+        }
+
+        private static CreditsModalUI BuildCreditsModal(Transform parent, TMP_FontAsset font)
+        {
+            var rootObj = CreateUIPanel("Credits_Modal_Overlay", parent,
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var overlayImg = rootObj.AddComponent<Image>();
+            overlayImg.color = new Color(0.04f, 0.05f, 0.08f, 0.85f);
+
+            var dialogObj = CreateUIPanel("Credits_Dialog", rootObj.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(700f, 520f));
+            var dialogImg = dialogObj.AddComponent<Image>();
+            dialogImg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/panel_grey.png");
+            dialogImg.type = Image.Type.Sliced;
+            dialogImg.color = new Color(0.12f, 0.14f, 0.19f, 0.98f);
+
+            var titleTxt = CreateTMPText("Credits_Title", dialogObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -22f), new Vector2(640f, 40f),
+                "KREDIT & LISENSI ASET", 26f, FontStyles.Bold, new Color(1f, 0.85f, 0.3f), font);
+            titleTxt.alignment = TextAlignmentOptions.Center;
+
+            string creditContent =
+                "<b>API DI BAWAH TANAH</b>\n" +
+                "Game Jam 20 Hari — Tema: Melestarikan (Solo Game)\n" +
+                "<b>100% Buatan Manusia & CC0 (ZERO GENERATIVE AI)</b>\n\n" +
+                "• <b>Rumah Adat Kalimantan:</b> Model 3D orisinal buatan tim (Blender 3D)\n" +
+                "• <b>Vegetasi & Lingkungan:</b> Nature Kit oleh Kenney (CC0 1.0 Universal)\n" +
+                "• <b>Satwa Liar:</b> Animated Animal Pack oleh Quaternius (CC0)\n" +
+                "• <b>Karakter Pemain:</b> Mini Characters oleh Kenney (CC0)\n" +
+                "• <b>Tekstur Gambut PBR:</b> Poly Haven (CC0 1.0 Universal)\n" +
+                "• <b>Audio & SFX:</b> Synthesizer Waveform & Interface Sounds Kenney (CC0)\n" +
+                "• <b>UI & Ikon:</b> UI Pack oleh Kenney (CC0 1.0 Universal)";
+
+            var contentTxt = CreateTMPText("Credits_Content", dialogObj.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 15f), new Vector2(620f, 320f),
+                creditContent, 16f, FontStyles.Normal, Color.white, font);
+            contentTxt.alignment = TextAlignmentOptions.TopLeft;
+
+            var closeBtn = CreateUIButton("Close_Button", dialogObj.transform,
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 32f), new Vector2(180f, 48f),
+                "Tutup", 16f, "Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_depth_flat.png", font);
+
+            var creditsUI = parent.gameObject.AddComponent<CreditsModalUI>();
+            SetSerializedField(creditsUI, "creditsPanel", rootObj);
+            SetSerializedField(creditsUI, "closeButton", closeBtn);
+
+            rootObj.SetActive(false);
+            return creditsUI;
+        }
+
+        private static MainMenuUI BuildMainMenu(Transform parent, TMP_FontAsset font)
+        {
+            var rootObj = CreateUIPanel("Main_Menu_Overlay", parent,
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var overlayImg = rootObj.AddComponent<Image>();
+            overlayImg.color = new Color(0.05f, 0.06f, 0.09f, 0.94f);
+
+            // Title Banner
+            var titleTxt = CreateTMPText("Main_Title", rootObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -140f), new Vector2(900f, 75f),
+                "API DI BAWAH TANAH", 54f, FontStyles.Bold, new Color(1.0f, 0.65f, 0.15f), font);
+            titleTxt.alignment = TextAlignmentOptions.Center;
+
+            var subTxt = CreateTMPText("Main_Subtitle", rootObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -210f), new Vector2(800f, 34f),
+                "Simulasi Taktis Pemadaman Kebakaran Lahan Gambut", 21f, FontStyles.Normal, new Color(0.85f, 0.9f, 0.95f), font);
+            subTxt.alignment = TextAlignmentOptions.Center;
+
+            var tagTxt = CreateTMPText("Main_Tagline", rootObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -245f), new Vector2(800f, 26f),
+                "Game Jam 20 Hari — Tema: Melestarikan (100% Bebas AI Generatif)", 14f, FontStyles.Italic, new Color(0.55f, 0.60f, 0.70f), font);
+            tagTxt.alignment = TextAlignmentOptions.Center;
+
+            var recordTxt = CreateTMPText("Record_Display", rootObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -290f), new Vector2(500f, 32f),
+                "Rekor Level 1: <b>[ ★ ★ ★ ]</b>", 17f, FontStyles.Normal, new Color(1f, 0.85f, 0.3f), font);
+            recordTxt.alignment = TextAlignmentOptions.Center;
+
+            // Buttons Stack
+            float btnStartY = -370f;
+            float btnStep = 68f;
+
+            var playBtn = CreateUIButton("Play_Button", rootObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, btnStartY), new Vector2(340f, 56f),
+                "MULAI MISI", 20f, "Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_rectangle_depth_flat.png", font);
+
+            var tutorialBtn = CreateUIButton("Tutorial_Button", rootObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, btnStartY - btnStep), new Vector2(340f, 56f),
+                "Panduan Taktis", 18f, "Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_rectangle_depth_flat.png", font);
+
+            var creditsBtn = CreateUIButton("Credits_Button", rootObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, btnStartY - (btnStep * 2)), new Vector2(340f, 56f),
+                "Kredit & Lisensi", 18f, "Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_depth_flat.png", font);
+
+            var quitBtn = CreateUIButton("Quit_Button", rootObj.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, btnStartY - (btnStep * 3)), new Vector2(340f, 56f),
+                "Keluar", 18f, "Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_depth_flat.png", font);
+
+            var menuUI = parent.gameObject.AddComponent<MainMenuUI>();
+            SetSerializedField(menuUI, "menuPanel", rootObj);
+            SetSerializedField(menuUI, "recordText", recordTxt);
+            SetSerializedField(menuUI, "playButton", playBtn);
+            SetSerializedField(menuUI, "tutorialButton", tutorialBtn);
+            SetSerializedField(menuUI, "creditsButton", creditsBtn);
+            SetSerializedField(menuUI, "quitButton", quitBtn);
+
+            rootObj.SetActive(false);
+            return menuUI;
+        }
+
+        private static Button CreateUIButton(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 anchoredPos, Vector2 sizeDelta, string labelText, float fontSize, string spritePath, TMP_FontAsset font)
+        {
+            var go = CreateUIPanel(name, parent, anchorMin, anchorMax, pivot, anchoredPos, sizeDelta);
+            var img = go.AddComponent<Image>();
+            var sprite = LoadSprite(spritePath);
+            img.sprite = sprite;
+            if (sprite != null && sprite.border != Vector4.zero)
+            {
+                img.type = Image.Type.Sliced;
+            }
+
+            var btn = go.AddComponent<Button>();
+            var colors = btn.colors;
+            colors.highlightedColor = new Color(1.15f, 1.15f, 1.15f, 1f);
+            colors.pressedColor = new Color(0.85f, 0.85f, 0.85f, 1f);
+            btn.colors = colors;
+
+            // Contrasting label color based on button theme
+            Color txtColor = Color.white;
+            if (spritePath.Contains("Yellow") || spritePath.Contains("Grey"))
+            {
+                txtColor = new Color(0.12f, 0.15f, 0.22f, 1f); // Dark charcoal navy for light buttons
+            }
+
+            var txt = CreateTMPText("Label", go.transform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(0f, -2f), Vector2.zero, labelText, fontSize, FontStyles.Bold, txtColor, font);
+            txt.alignment = TextAlignmentOptions.Center;
+
+            return btn;
         }
 
         private static GameObject CreateUIPanel(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 anchoredPos, Vector2 sizeDelta)
@@ -387,13 +818,45 @@ namespace ApiDiBawahTanah.Editor
         private static void EnsureSprite(string path)
         {
             var ti = AssetImporter.GetAtPath(path) as TextureImporter;
-            if (ti != null && ti.textureType != TextureImporterType.Sprite)
+            if (ti != null)
             {
-                ti.textureType = TextureImporterType.Sprite;
-                ti.spritePixelsPerUnit = 100f;
-                ti.alphaIsTransparency = true;
-                ti.mipmapEnabled = false;
-                ti.SaveAndReimport();
+                bool dirty = false;
+                if (ti.textureType != TextureImporterType.Sprite)
+                {
+                    ti.textureType = TextureImporterType.Sprite;
+                    dirty = true;
+                }
+                if (ti.spriteImportMode != SpriteImportMode.Single)
+                {
+                    ti.spriteImportMode = SpriteImportMode.Single;
+                    dirty = true;
+                }
+                if (!ti.alphaIsTransparency)
+                {
+                    ti.alphaIsTransparency = true;
+                    dirty = true;
+                }
+                if (ti.mipmapEnabled)
+                {
+                    ti.mipmapEnabled = false;
+                    dirty = true;
+                }
+
+                Vector4 targetBorder = Vector4.zero;
+                if (path.Contains("button")) targetBorder = new Vector4(12, 14, 12, 12);
+                else if (path.Contains("panel")) targetBorder = new Vector4(14, 14, 14, 14);
+                else if (path.Contains("slide")) targetBorder = new Vector4(10, 10, 10, 10);
+
+                if (targetBorder != Vector4.zero && ti.spriteBorder != targetBorder)
+                {
+                    ti.spriteBorder = targetBorder;
+                    dirty = true;
+                }
+
+                if (dirty)
+                {
+                    ti.SaveAndReimport();
+                }
             }
         }
 
@@ -408,6 +871,16 @@ namespace ApiDiBawahTanah.Editor
                 else if (value is float f) prop.floatValue = f;
                 else if (value is int i) prop.intValue = i;
                 else if (value is string s) prop.stringValue = s;
+                else if (value is System.Array arr)
+                {
+                    prop.arraySize = arr.Length;
+                    for (int idx = 0; idx < arr.Length; idx++)
+                    {
+                        var elem = prop.GetArrayElementAtIndex(idx);
+                        var item = arr.GetValue(idx);
+                        if (item is Object o) elem.objectReferenceValue = o;
+                    }
+                }
                 so.ApplyModifiedProperties();
             }
         }

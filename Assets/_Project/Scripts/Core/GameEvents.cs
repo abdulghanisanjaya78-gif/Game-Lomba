@@ -20,6 +20,7 @@ namespace ApiDiBawahTanah.Core
         public static event Action<int> OnTrenchesLeftChanged;
 
         // Level & Goal events
+        public static event Action OnLevelStarted;
         public static event Action<bool, string> OnLevelEnded;
 
         // Wildlife events (GDD 7.5 Organic Clues)
@@ -46,6 +47,7 @@ namespace ApiDiBawahTanah.Core
         public static void TriggerTrenchCreated(GridCoord coord) => OnTrenchCreated?.Invoke(coord);
 
         public static void TriggerWaterChanged(float current, float max) => OnWaterChanged?.Invoke(current, max);
+        public static void TriggerLevelStarted() => OnLevelStarted?.Invoke();
         public static void TriggerToolChanged(int toolIndex) => OnToolChanged?.Invoke(toolIndex);
         public static void TriggerTrenchesLeftChanged(int remaining) => OnTrenchesLeftChanged?.Invoke(remaining);
 
@@ -61,6 +63,7 @@ namespace ApiDiBawahTanah.Core
         public static void TriggerActionCompleted() => OnActionCompleted?.Invoke();
         public static void TriggerActionCancelled() => OnActionCancelled?.Invoke();
         public static void TriggerActionFailed(string reason) => OnActionFailed?.Invoke(reason);
+        public static void TriggerWarningToast(string message) => OnActionFailed?.Invoke(message);
         public static void TriggerCanalRefillStatusChanged(bool isRefilling) => OnCanalRefillStatusChanged?.Invoke(isRefilling);
     }
 }

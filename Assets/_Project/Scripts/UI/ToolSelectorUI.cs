@@ -8,38 +8,55 @@ namespace ApiDiBawahTanah.UI
 {
     public class ToolSelectorUI : MonoBehaviour
     {
-        [System.Serializable]
-        public class ToolSlot
+        [Header("UI References")]
+        [SerializeField] private Button[] toolButtons;
+        [SerializeField] private GameObject[] activeFrames;
+        [SerializeField] private TextMeshProUGUI trenchCountText;
+
+        [Header("Polish")]
+        [SerializeField] private float selectedScale = 1.06f;
+
+        private int _currentToolIndex = 1; // Default slot 1: Siram Air
+
+        private void Awake()
         {
-            public ToolController.ToolType toolType;
-            public GameObject rootObject;
-            public Image backgroundBorder;
-            public Image iconImage;
-            public TextMeshProUGUI hotkeyText;
-            public TextMeshProUGUI nameText;
-            public TextMeshProUGUI badgeText; // Used for trench count
-            public Color normalColor = new Color(0.25f, 0.25f, 0.28f, 0.85f);
-            public Color selectedColor = new Color(1.0f, 0.75f, 0.15f, 1.0f);
+            AutoBindReferencesIfMissing();
         }
-
-        [Header("Slots Setup")]
-        [SerializeField] private ToolSlot[] slots;
-
-        [Header("Audio or Visual Polish")]
-        [SerializeField] private float selectedScaleMultiplier = 1.08f;
-
-        private int _currentToolIndex = 1; // Default water
 
         private void OnEnable()
         {
+            GameEvents.OnLevelStarted += HandleLevelStarted;
             GameEvents.OnToolChanged += HandleToolChanged;
             GameEvents.OnTrenchesLeftChanged += HandleTrenchesLeftChanged;
         }
 
         private void OnDisable()
         {
+            GameEvents.OnLevelStarted -= HandleLevelStarted;
             GameEvents.OnToolChanged -= HandleToolChanged;
             GameEvents.OnTrenchesLeftChanged -= HandleTrenchesLeftChanged;
+        }
+
+        private void Start()
+        {
+            var tc = Object.FindAnyObjectByType<ToolController>();
+            if (tc != null)
+            {
+                _currentToolIndex = (int)tc.CurrentTool;
+                HandleTrenchesLeftChanged(tc.RemainingTrenches);
+            }
+            UpdateSlotsVisual();
+        }
+
+        private void HandleLevelStarted()
+        {
+            var tc = Object.FindAnyObjectByType<ToolController>();
+            if (tc != null)
+            {
+                _currentToolIndex = (int)tc.CurrentTool;
+                HandleTrenchesLeftChanged(tc.RemainingTrenches);
+            }
+            UpdateSlotsVisual();
         }
 
         public void Initialize(int startingTool, int maxTrenches)
@@ -55,50 +72,115 @@ namespace ApiDiBawahTanah.UI
             UpdateSlotsVisual();
         }
 
-        private void HandleTrenchesLeftChanged(int remaining)
+        public void HandleTrenchesLeftChanged(int remaining)
         {
-            // Update trench slot badge (Slot 2 = Trench)
-            if (slots != null && slots.Length > 2 && slots[2].badgeText != null)
+            if (trenchCountText == null) return;
+
+            var gm = GameManager.Instance;
+            if (gm != null && gm.CurrentLevelData != null && !gm.CurrentLevelData.allowTrench)
             {
-                slots[2].badgeText.text = $"{remaining}/6";
-                slots[2].badgeText.color = remaining > 0 ? Color.white : new Color(1f, 0.35f, 0.35f, 1f);
+                trenchCountText.text = "KUNCI";
+                trenchCountText.color = new Color(0.7f, 0.7f, 0.7f, 0.8f);
+            }
+            else
+            {
+                int max = (gm != null && gm.CurrentLevelData != null) ? gm.CurrentLevelData.maxTrenches : 6;
+                trenchCountText.text = $"{remaining}/{max}";
+                trenchCountText.color = remaining > 0 ? Color.white : new Color(1f, 0.35f, 0.35f, 1f);
             }
         }
 
         public void UpdateSlotsVisual()
         {
-            if (slots == null) return;
+            if (toolButtons == null) return;
 
-            for (int i = 0; i < slots.Length; i++)
+            var gm = GameManager.Instance;
+            bool trenchAllowed = (gm == null || gm.CurrentLevelData == null || gm.CurrentLevelData.allowTrench);
+
+            for (int i = 0; i < toolButtons.Length; i++)
             {
-                var slot = slots[i];
-                if (slot.rootObject == null) continue;
+                var btn = toolButtons[i];
+                if (btn == null) continue;
 
-                bool isSelected = (int)slot.toolType == _currentToolIndex;
+                bool isSelected = (i == _currentToolIndex);
+                bool isTrench = (i == 2);
 
-                if (slot.backgroundBorder != null)
+                // Highlight border frame
+                if (activeFrames != null && i < activeFrames.Length && activeFrames[i] != null)
                 {
-                    slot.backgroundBorder.color = isSelected ? slot.selectedColor : slot.normalColor;
+                    activeFrames[i].SetActive(isSelected);
                 }
 
-                // Smooth scale punch
-                slot.rootObject.transform.localScale = isSelected ? Vector3.one * selectedScaleMultiplier : Vector3.one;
+                // Scale punch on selected
+                btn.transform.localScale = isSelected ? Vector3.one * selectedScale : Vector3.one;
 
-                if (slot.nameText != null)
+                // Color tint on button label & image
+                var lbl = btn.GetComponentInChildren<TextMeshProUGUI>();
+                if (lbl != null)
                 {
-                    slot.nameText.color = isSelected ? Color.white : new Color(0.8f, 0.8f, 0.8f, 0.8f);
-                    slot.nameText.fontStyle = isSelected ? FontStyles.Bold : FontStyles.Normal;
+                    if (isTrench && !trenchAllowed)
+                    {
+                        lbl.color = new Color(0.55f, 0.55f, 0.55f, 0.7f);
+                    }
+                    else
+                    {
+                        lbl.color = isSelected ? Color.white : new Color(0.85f, 0.85f, 0.9f, 0.9f);
+                    }
                 }
             }
         }
 
-        // OnClick handler if player clicks a slot with mouse
         public void OnSlotClicked(int toolIndex)
         {
             var tc = Object.FindAnyObjectByType<ToolController>();
             if (tc != null)
             {
                 tc.SelectTool((ToolController.ToolType)toolIndex);
+            }
+        }
+
+        private void AutoBindReferencesIfMissing()
+        {
+            if (toolButtons == null || toolButtons.Length == 0)
+            {
+                toolButtons = new Button[3];
+                activeFrames = new GameObject[3];
+
+                for (int i = 0; i < 3; i++)
+                {
+                    var slotObj = transform.Find($"Tool_Slot_{i}");
+                    if (slotObj != null)
+                    {
+                        toolButtons[i] = slotObj.GetComponent<Button>();
+                        var frame = slotObj.Find("Highlight_Frame");
+                        if (frame != null)
+                        {
+                            activeFrames[i] = frame.gameObject;
+                            var img = frame.GetComponent<Image>();
+                            if (img != null)
+                            {
+                                img.fillCenter = false;
+                                img.raycastTarget = false;
+                            }
+                        }
+
+                        if (i == 2)
+                        {
+                            var badge = slotObj.Find("Trench_Badge");
+                            if (badge != null)
+                            {
+                                trenchCountText = badge.GetComponentInChildren<TextMeshProUGUI>();
+                            }
+                        }
+
+                        int slotIdx = i;
+                        if (toolButtons[i] != null)
+                        {
+                            toolButtons[i].onClick.RemoveAllListeners();
+                            toolButtons[i].onClick.AddListener(() => OnSlotClicked(slotIdx));
+                        }
+                    }
+                }
             }
         }
     }

@@ -173,8 +173,10 @@ namespace ApiDiBawahTanah.Editor
                 var frameImg = frameObj.AddComponent<Image>();
                 frameImg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_rectangle_border.png");
                 frameImg.type = Image.Type.Sliced;
+                frameImg.fillCenter = false;
+                frameImg.raycastTarget = false;
                 frameImg.color = new Color(1.0f, 0.85f, 0.2f, 1.0f);
-                frameObj.SetActive(i == 0);
+                frameObj.SetActive(i == 1); // Slot 1 (Siram) is starting tool
                 frameOverlays[i] = frameObj;
 
                 if (i == 2)
@@ -271,9 +273,12 @@ namespace ApiDiBawahTanah.Editor
             toastText.alignment = TextAlignmentOptions.Center;
 
             var toastCanvasGroup = toastPanelObj.AddComponent<CanvasGroup>();
+            toastCanvasGroup.alpha = 0f;
+            toastCanvasGroup.blocksRaycasts = false;
             var floatingToastUI = toastPanelObj.AddComponent<FloatingToastUI>();
-            SetSerializedField(floatingToastUI, "toastGroup", toastCanvasGroup);
-            SetSerializedField(floatingToastUI, "toastText", toastText);
+            SetSerializedField(floatingToastUI, "toastRoot", toastPanelObj);
+            SetSerializedField(floatingToastUI, "canvasGroup", toastCanvasGroup);
+            SetSerializedField(floatingToastUI, "messageText", toastText);
 
             // ─── 9. World-Space Billboard: Action Cast Bar ───
             var castBarObj = new GameObject("Action_Cast_Bar_Canvas");

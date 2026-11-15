@@ -1859,7 +1859,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -9187,12 +9187,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ApiDiBawahTanah.Core.GameManager
   levelData: {fileID: 11400000, guid: a074f0b73bb7cf146b665f82b3980209, type: 2}
+  allLevels:
+  - {fileID: 11400000, guid: a074f0b73bb7cf146b665f82b3980209, type: 2}
+  - {fileID: 11400000, guid: 9bcd224916b932348aef3d07f419ff43, type: 2}
+  - {fileID: 11400000, guid: 2d1340bf7fc9c5c41bcb3f8f67a086b6, type: 2}
   fireTuning: {fileID: 11400000, guid: 5e3156f8843eb5340984a611c3d1f47b, type: 2}
   simulator: {fileID: 217709317}
   gridView: {fileID: 217709316}
   player: {fileID: 702504178}
   toolController: {fileID: 702504179}
   waterTank: {fileID: 702504180}
+  villageArea: {fileID: 1944691528}
 --- !u!114 &217709316
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18363,7 +18368,7 @@ Canvas:
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
   m_UseReflectionProbes: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 50
@@ -36744,7 +36749,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &934793534
 RectTransform:
   m_ObjectHideFlags: 0
@@ -36778,7 +36783,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.85, b: 0.2, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -36787,7 +36792,7 @@ MonoBehaviour:
   m_Sprite: {fileID: 21300000, guid: dde3effa67006f64ba6ccd48b9954d7f, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
-  m_FillCenter: 1
+  m_FillCenter: 0
   m_FillMethod: 4
   m_FillAmount: 1
   m_FillClockwise: 1
@@ -62056,7 +62061,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.85, b: 0.2, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -62065,7 +62070,7 @@ MonoBehaviour:
   m_Sprite: {fileID: 21300000, guid: dde3effa67006f64ba6ccd48b9954d7f, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
-  m_FillCenter: 1
+  m_FillCenter: 0
   m_FillMethod: 4
   m_FillAmount: 1
   m_FillClockwise: 1
@@ -73054,7 +73059,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1878047340
 RectTransform:
   m_ObjectHideFlags: 0
@@ -73088,7 +73093,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.85, b: 0.2, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -73097,7 +73102,7 @@ MonoBehaviour:
   m_Sprite: {fileID: 21300000, guid: dde3effa67006f64ba6ccd48b9954d7f, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
-  m_FillCenter: 1
+  m_FillCenter: 0
   m_FillMethod: 4
   m_FillAmount: 1
   m_FillClockwise: 1
@@ -78506,9 +78511,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d8d2ef6a813943341aae2b12c68b355f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ApiDiBawahTanah.UI.FloatingToastUI
-  toastRoot: {fileID: 0}
-  messageText: {fileID: 0}
-  canvasGroup: {fileID: 0}
+  toastRoot: {fileID: 2011138914}
+  messageText: {fileID: 1218852089}
+  canvasGroup: {fileID: 2011138916}
   displayDuration: 1.8
 --- !u!225 &2011138916
 CanvasGroup:
@@ -78518,9 +78523,9 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2011138914}
   m_Enabled: 1
-  m_Alpha: 1
+  m_Alpha: 0
   m_Interactable: 1
-  m_BlocksRaycasts: 1
+  m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
 --- !u!114 &2011138917
 MonoBehaviour:

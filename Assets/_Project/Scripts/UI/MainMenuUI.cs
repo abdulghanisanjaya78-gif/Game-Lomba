@@ -101,15 +101,19 @@ namespace ApiDiBawahTanah.UI
         {
             if (recordText != null)
             {
-                int stars = PlayerPrefs.GetInt("Level_1_Stars", 0);
-                string starDisplay = stars switch
+                int s1 = PlayerPrefs.GetInt("Level_1_Stars", 0);
+                int s2 = PlayerPrefs.GetInt("Level_2_Stars", 0);
+                int s3 = PlayerPrefs.GetInt("Level_3_Stars", 0);
+
+                string FormatStars(int s) => s switch
                 {
-                    3 => "[ ★ ★ ★ ] (Sempurna)",
-                    2 => "[ ★ ★ ☆ ] (Bagus)",
-                    1 => "[ ★ ☆ ☆ ] (Lolos)",
-                    _ => "[ ☆ ☆ ☆ ] (Belum Ada)"
+                    3 => "★★★",
+                    2 => "★★☆",
+                    1 => "★☆☆",
+                    _ => "☆☆☆"
                 };
-                recordText.text = $"Rekor Level 1: <b>{starDisplay}</b>";
+
+                recordText.text = $"Lvl 1: <color=#ffcc00>{FormatStars(s1)}</color>   |   Lvl 2: <color=#ffcc00>{FormatStars(s2)}</color>   |   Lvl 3: <color=#ffcc00>{FormatStars(s3)}</color>";
             }
         }
     }

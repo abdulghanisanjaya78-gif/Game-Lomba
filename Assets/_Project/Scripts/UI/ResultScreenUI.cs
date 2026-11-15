@@ -146,7 +146,8 @@ namespace ApiDiBawahTanah.UI
             }
 
             // Save high score to PlayerPrefs
-            string levelKey = "Level_1_Stars";
+            int currentLevel = levelData != null ? levelData.levelIndex : 1;
+            string levelKey = $"Level_{currentLevel}_Stars";
             int previousBest = PlayerPrefs.GetInt(levelKey, 0);
             if (stars > previousBest)
             {
@@ -220,14 +221,29 @@ namespace ApiDiBawahTanah.UI
         private void OnRetryClicked()
         {
             Time.timeScale = 1.0f;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            HideResultScreen();
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.StartLevel();
+            }
+            else
+            {
+                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            }
         }
 
         private void OnNextLevelClicked()
         {
             Time.timeScale = 1.0f;
-            // For now reload scene or advance seed
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            HideResultScreen();
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.LoadNextLevel();
+            }
+            else
+            {
+                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            }
         }
 
         private void OnMainMenuClicked()

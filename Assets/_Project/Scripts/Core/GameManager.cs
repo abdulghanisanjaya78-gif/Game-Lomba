@@ -12,9 +12,11 @@ namespace ApiDiBawahTanah.Core
 
         [Header("Configuration")]
         [SerializeField] private LevelData levelData;
+        [SerializeField] private LevelData[] allLevels;
         [SerializeField] private FireTuning fireTuning;
 
         public LevelData CurrentLevelData => levelData;
+        public LevelData[] AllLevels => allLevels;
         public FireTuning CurrentFireTuning => fireTuning;
 
         [Header("Systems")]
@@ -23,6 +25,7 @@ namespace ApiDiBawahTanah.Core
         [SerializeField] private PlayerController player;
         [SerializeField] private ToolController toolController;
         [SerializeField] private WaterTank waterTank;
+        [SerializeField] private GameObject villageArea;
 
         [Header("Game State")]
         public float TimeRemaining { get; private set; }
@@ -102,7 +105,42 @@ namespace ApiDiBawahTanah.Core
                 toolController.Initialize(fireTuning, waterTank);
             }
 
+            // 5. Toggle Village environment objects
+            if (villageArea == null)
+            {
+                villageArea = GameObject.Find("Village_Area");
+            }
+            if (villageArea != null)
+            {
+                villageArea.SetActive(levelData.hasVillage);
+            }
+
             Debug.Log("<color=green>[GameManager] Level started successfully with seed: " + levelData.seed + "</color>");
+            GameEvents.TriggerLevelStarted();
+        }
+
+        public void LoadLevel(int levelIdx)
+        {
+            if (allLevels != null && allLevels.Length > 0)
+            {
+                foreach (var lvl in allLevels)
+                {
+                    if (lvl != null && lvl.levelIndex == levelIdx)
+                    {
+                        levelData = lvl;
+                        break;
+                    }
+                }
+            }
+            StartLevel();
+        }
+
+        public void LoadNextLevel()
+        {
+            int currentIdx = levelData != null ? levelData.levelIndex : 1;
+            int nextIdx = currentIdx + 1;
+            if (nextIdx > 3) nextIdx = 1;
+            LoadLevel(nextIdx);
         }
 
         private void Update()
@@ -154,14 +192,17 @@ namespace ApiDiBawahTanah.Core
             }
 
             // 3. Village (Protected Cells)
-            for (int x = data.villageMinX; x <= data.villageMaxX; x++)
+            if (data.hasVillage)
             {
-                for (int z = data.villageMinZ; z <= data.villageMaxZ; z++)
+                for (int x = data.villageMinX; x <= data.villageMaxX; x++)
                 {
-                    if (grid.IsValidCoord(x, z))
+                    for (int z = data.villageMinZ; z <= data.villageMaxZ; z++)
                     {
-                        grid.SetCellType(x, z, CellType.Village);
-                        grid.SetProtected(x, z, true);
+                        if (grid.IsValidCoord(x, z))
+                        {
+                            grid.SetCellType(x, z, CellType.Village);
+                            grid.SetProtected(x, z, true);
+                        }
                     }
                 }
             }

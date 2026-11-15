@@ -32,7 +32,17 @@ namespace ApiDiBawahTanah.Player
         {
             tuning = fireTuning;
             waterTank = tank;
-            RemainingTrenches = tuning != null ? tuning.defaultMaxTrenches : 6;
+
+            var gm = Core.GameManager.Instance;
+            if (gm != null && gm.CurrentLevelData != null)
+            {
+                RemainingTrenches = gm.CurrentLevelData.allowTrench ? gm.CurrentLevelData.maxTrenches : 0;
+            }
+            else
+            {
+                RemainingTrenches = tuning != null ? tuning.defaultMaxTrenches : 6;
+            }
+
             CurrentTool = ToolType.Water;
 
             GameEvents.TriggerToolChanged((int)CurrentTool);
@@ -63,6 +73,16 @@ namespace ApiDiBawahTanah.Player
         public void SelectTool(ToolType newTool)
         {
             if (IsActionInProgress) CancelAction();
+
+            if (newTool == ToolType.Trench)
+            {
+                var gm = Core.GameManager.Instance;
+                if (gm != null && gm.CurrentLevelData != null && !gm.CurrentLevelData.allowTrench)
+                {
+                    Core.GameEvents.TriggerWarningToast("Alat Gali Parit belum terbuka di misi latihan!");
+                    return;
+                }
+            }
 
             CurrentTool = newTool;
             GameEvents.TriggerToolChanged((int)CurrentTool);

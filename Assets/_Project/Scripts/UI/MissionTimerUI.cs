@@ -26,6 +26,7 @@ namespace ApiDiBawahTanah.UI
 
         private void OnEnable()
         {
+            GameEvents.OnLevelStarted += RefreshLevelInfo;
             GameEvents.OnWildlifeAgitated += HandleWildlifeAgitated;
             GameEvents.OnWildlifeLost += HandleWildlifeLost;
             GameEvents.OnProtectedCellLost += HandleProtectedCellLost;
@@ -33,6 +34,7 @@ namespace ApiDiBawahTanah.UI
 
         private void OnDisable()
         {
+            GameEvents.OnLevelStarted -= RefreshLevelInfo;
             GameEvents.OnWildlifeAgitated -= HandleWildlifeAgitated;
             GameEvents.OnWildlifeLost -= HandleWildlifeLost;
             GameEvents.OnProtectedCellLost -= HandleProtectedCellLost;
@@ -40,12 +42,38 @@ namespace ApiDiBawahTanah.UI
 
         private void Start()
         {
-            if (objectiveTitleText != null)
+            RefreshLevelInfo();
+        }
+
+        public void RefreshLevelInfo()
+        {
+            _isVillageLost = false;
+            var gm = GameManager.Instance;
+            if (gm != null && gm.CurrentLevelData != null)
             {
-                objectiveTitleText.text = "MISI: PADAMKAN API BAWAH TANAH";
+                if (objectiveTitleText != null)
+                {
+                    objectiveTitleText.text = gm.CurrentLevelData.levelName.ToUpper();
+                }
+
+                if (!gm.CurrentLevelData.hasVillage)
+                {
+                    UpdateVillageDisplay("Tidak Ada (Latihan)", new Color(0.65f, 0.65f, 0.65f, 0.85f));
+                }
+                else
+                {
+                    UpdateVillageDisplay("Aman", new Color(0.3f, 0.9f, 0.4f, 1f));
+                }
+            }
+            else
+            {
+                if (objectiveTitleText != null)
+                {
+                    objectiveTitleText.text = "MISI: PADAMKAN API BAWAH TANAH";
+                }
+                UpdateVillageDisplay("Aman", new Color(0.3f, 0.9f, 0.4f, 1f));
             }
 
-            UpdateVillageDisplay("Aman", new Color(0.3f, 0.9f, 0.4f, 1f));
             UpdateSanctuaryDisplay();
         }
 

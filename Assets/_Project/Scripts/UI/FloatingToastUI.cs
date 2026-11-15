@@ -27,14 +27,29 @@ namespace ApiDiBawahTanah.UI
             GameEvents.OnActionFailed -= ShowToast;
         }
 
+        private void Awake()
+        {
+            if (canvasGroup == null) canvasGroup = GetComponent<CanvasGroup>();
+            if (messageText == null) messageText = GetComponentInChildren<TextMeshProUGUI>(true);
+            if (canvasGroup != null)
+            {
+                canvasGroup.alpha = 0f;
+                canvasGroup.blocksRaycasts = false;
+            }
+        }
+
         private void Start()
         {
-            if (toastRoot != null) toastRoot.SetActive(false);
-            if (canvasGroup != null) canvasGroup.alpha = 0f;
+            if (canvasGroup != null)
+            {
+                canvasGroup.alpha = 0f;
+                canvasGroup.blocksRaycasts = false;
+            }
         }
 
         public void ShowToast(string message)
         {
+            if (!gameObject.activeInHierarchy) return;
             if (_toastCoroutine != null)
             {
                 StopCoroutine(_toastCoroutine);
@@ -44,10 +59,10 @@ namespace ApiDiBawahTanah.UI
 
         private IEnumerator ToastRoutine(string message)
         {
-            if (toastRoot == null || messageText == null) yield break;
+            if (messageText == null) yield break;
 
             messageText.text = $"[ ! ] {message}";
-            toastRoot.SetActive(true);
+            if (toastRoot != null && !toastRoot.activeSelf) toastRoot.SetActive(true);
 
             // Animate In
             float inDur = 0.2f;
@@ -74,7 +89,7 @@ namespace ApiDiBawahTanah.UI
             }
 
             if (canvasGroup != null) canvasGroup.alpha = 0f;
-            toastRoot.SetActive(false);
+            if (toastRoot != null && toastRoot != gameObject) toastRoot.SetActive(false);
         }
     }
 }

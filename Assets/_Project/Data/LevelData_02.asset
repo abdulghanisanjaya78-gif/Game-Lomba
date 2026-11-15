@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0372299c48f3aae40be1a581c05d6595, type: 3}
+  m_Name: LevelData_02
+  m_EditorClassIdentifier: Assembly-CSharp::ApiDiBawahTanah.Level.LevelData
+  levelIndex: 2
+  levelName: 'Level 2: Ancaman Menuju Desa'
+  levelDescription: Bara api bawah tanah mulai merambat mendekati pemukiman warga!
+    Buat parit sekat bakar dan siram bara sebelum mencapai rumah adat desa.
+  hasVillage: 1
+  allowTrench: 1
+  gridWidth: 24
+  gridHeight: 24
+  cellSize: 2
+  seed: 202
+  minInitialMoisture: 0.25
+  maxInitialMoisture: 0.5
+  initialFireCoords:
+  - x: 7
+    z: 10
+  - x: 10
+    z: 14
+  - x: 12
+    z: 6
+  canalStartCol: 0
+  canalEndCol: 1
+  villageMinX: 16
+  villageMaxX: 23
+  villageMinZ: 0
+  villageMaxZ: 8
+  forestMinX: 10
+  forestMaxX: 23
+  forestMinZ: 16
+  forestMaxZ: 23
+  obstacleCoords: []
+  timeLimit: 180
+  maxTrenches: 6
+  twoStarLandSaved: 0.7
+  threeStarLandSaved: 0.9
+  twoStarWildlifeSaved: 0.7
+  threeStarWildlifeSaved: 0.9
+  threeStarTimeRemainingPercent: 0.2

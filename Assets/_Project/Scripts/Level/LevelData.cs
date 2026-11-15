@@ -6,6 +6,16 @@ namespace ApiDiBawahTanah.Level
     [CreateAssetMenu(fileName = "LevelData_01", menuName = "Api di Bawah Tanah/Level Data")]
     public class LevelData : ScriptableObject
     {
+        [Header("Level Identity")]
+        public int levelIndex = 1;
+        public string levelName = "Level 1: Latihan Deteksi Dini";
+        [TextArea(2, 3)]
+        public string levelDescription = "Temukan 1 titik bara api bawah tanah dan padamkan dengan air kanal.";
+
+        [Header("Mechanic Flags")]
+        public bool hasVillage = false;
+        public bool allowTrench = false;
+
         [Header("Grid Setup")]
         public int gridWidth = 24;
         public int gridHeight = 24;

@@ -11,13 +11,13 @@ namespace ApiDiBawahTanah.Fire
 
         [Header("Fire Growth & Spread (GDD 7.2)")]
         [Tooltip("Laju kenaikan panas mandiri pada sel aktif: S.heat += selfGrowth * (1 - S.moisture) * dt")]
-        public float selfGrowth = 0.04f;
+        public float selfGrowth = 0.010f;
 
         [Tooltip("Laju rambatan panas ke 4 tetangga: N.heat += spreadRate * (1 - N.moisture) * S.heat * dt")]
-        public float spreadRate = 0.10f;
+        public float spreadRate = 0.020f;
 
         [Tooltip("Laju pengeringan kelembapan tanah per detik: moisture -= dryRate * dt")]
-        public float dryRate = 0.004f;
+        public float dryRate = 0.002f;
 
         [Tooltip("Batas minimum kelembapan tanah agar tidak minus")]
         public float minMoisture = 0.05f;
@@ -32,23 +32,23 @@ namespace ApiDiBawahTanah.Fire
         public int toolRange = 3;
 
         [Header("Tool 1 - Tusuk / Probe")]
-        public float probeCastTime = 1.0f;       // Waktu diam untuk menusuk
+        public float probeCastTime = 0.6f;       // Waktu diam untuk menusuk
         public float probeRevealDuration = 8.0f; // Durasi tingkat panas terlihat di UI/HUD
 
         [Header("Tool 2 - Siram / Water Douse")]
         public float waterCostPerDouse = 15f;
-        public float douseCooldown = 0.3f;
-        public float centerDouseHeat = 0.5f;
-        public float centerAddMoisture = 0.4f;
-        public float neighborDouseHeat = 0.25f;
-        public float neighborAddMoisture = 0.2f;
+        public float douseCooldown = 0.25f;
+        public float centerDouseHeat = 0.60f;
+        public float centerAddMoisture = 0.50f;
+        public float neighborDouseHeat = 0.30f;
+        public float neighborAddMoisture = 0.25f;
 
         [Header("Tool 3 - Gali Parit / Trench")]
-        public float trenchDigTime = 2.0f;       // Waktu diam untuk menggali
+        public float trenchDigTime = 1.2f;       // Waktu diam untuk menggali
         public int defaultMaxTrenches = 6;       // Batas pembuatan parit per level
 
         [Header("Water Tank Capacity")]
         public float maxWaterCapacity = 100f;
-        public float waterRefillRate = 30f;      // Kecepatan isi ulang per detik saat dekat kanal
+        public float waterRefillRate = 40f;      // Kecepatan isi ulang per detik saat dekat kanal
     }
 }

@@ -12,19 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0372299c48f3aae40be1a581c05d6595, type: 3}
   m_Name: LevelData_01
   m_EditorClassIdentifier: Assembly-CSharp::ApiDiBawahTanah.Level.LevelData
+  levelIndex: 1
+  levelName: 'Level 1: Latihan Deteksi Dini'
+  levelDescription: 'Pelajari cara membaca asap tipis di lahan gambut, tusuk tanah untuk mengecek suhu bara, dan siram menggunakan air kanal!'
+  hasVillage: 0
+  allowTrench: 0
   gridWidth: 24
   gridHeight: 24
   cellSize: 2
-  seed: 1337
-  minInitialMoisture: 0.25
-  maxInitialMoisture: 0.55
+  seed: 101
+  minInitialMoisture: 0.35
+  maxInitialMoisture: 0.6
   initialFireCoords:
   - x: 10
-    z: 10
-  - x: 12
-    z: 14
-  - x: 22
-    z: 12
+    z: 11
   canalStartCol: 0
   canalEndCol: 1
   villageMinX: 16
@@ -36,8 +37,8 @@ MonoBehaviour:
   forestMinZ: 16
   forestMaxZ: 23
   obstacleCoords: []
-  timeLimit: 180
-  maxTrenches: 6
+  timeLimit: 150
+  maxTrenches: 0
   twoStarLandSaved: 0.7
   threeStarLandSaved: 0.9
   twoStarWildlifeSaved: 0.7

@@ -13,23 +13,23 @@ MonoBehaviour:
   m_Name: DefaultFireTuning
   m_EditorClassIdentifier: Assembly-CSharp::ApiDiBawahTanah.Fire.FireTuning
   tickInterval: 0.5
-  selfGrowth: 0.04
-  spreadRate: 0.1
-  dryRate: 0.004
+  selfGrowth: 0.01
+  spreadRate: 0.02
+  dryRate: 0.002
   minMoisture: 0.05
   smolderingThreshold: 0.2
   burningThreshold: 0.7
   scorchedThreshold: 1
   toolRange: 3
-  probeCastTime: 1
+  probeCastTime: 0.6
   probeRevealDuration: 8
   waterCostPerDouse: 15
-  douseCooldown: 0.3
-  centerDouseHeat: 0.5
-  centerAddMoisture: 0.4
-  neighborDouseHeat: 0.25
-  neighborAddMoisture: 0.2
-  trenchDigTime: 2
+  douseCooldown: 0.25
+  centerDouseHeat: 0.6
+  centerAddMoisture: 0.5
+  neighborDouseHeat: 0.3
+  neighborAddMoisture: 0.25
+  trenchDigTime: 1.2
   defaultMaxTrenches: 6
   maxWaterCapacity: 100
-  waterRefillRate: 30
+  waterRefillRate: 40

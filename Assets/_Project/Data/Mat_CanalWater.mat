@@ -92,6 +92,7 @@ Material:
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1
+    - _CausticStrength: 0.22
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _Cull: 2
@@ -102,6 +103,7 @@ Material:
     - _DstBlend: 10
     - _DstBlendAlpha: 10
     - _EnvironmentReflections: 1
+    - _FoamAmount: 0.28
     - _FoamDistance: 0.35
     - _FoamNoiseScale: 2.2
     - _GlossMapScale: 0
@@ -122,19 +124,19 @@ Material:
     - _SunGlintPower: 80
     - _Surface: 1
     - _WaveHeight: 0.012
-    - _WaveScale: 0.45
+    - _WaveScale: 0.5
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 0
     m_Colors:
     - _BaseColor: {r: 0.18, g: 0.5, b: 0.56, a: 0.9}
     - _Color: {r: 0.17999998, g: 0.5, b: 0.56, a: 0.9}
-    - _DeepColor: {r: 0.1, g: 0.44, b: 0.52, a: 0.92}
+    - _DeepColor: {r: 0.05, g: 0.2, b: 0.27, a: 0.97}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _FlowSpeed: {r: 0.015, g: -0.4, b: -0.02, a: -0.26}
-    - _FoamColor: {r: 0.95, g: 0.98, b: 1, a: 0.95}
+    - _FlowSpeed: {r: 0.015, g: -0.38, b: -0.02, a: -0.24}
+    - _FoamColor: {r: 0.85, g: 0.92, b: 0.95, a: 0.8}
     - _RippleSpeed: {r: -0.14, g: -0.26, b: 0, a: 0}
-    - _ShallowColor: {r: 0.32, g: 0.82, b: 0.88, a: 0.85}
+    - _ShallowColor: {r: 0.14, g: 0.46, b: 0.52, a: 0.88}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

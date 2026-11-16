@@ -138,17 +138,21 @@ namespace ApiDiBawahTanah.UI
 
             switch (tier)
             {
+                case ProbeHeatTier.VeryHot:
+                    tierName = "SANGAT PANAS! (Kritis)";
+                    tierColor = new Color(1.0f, 0.22f, 0.18f, 1f); // Merah
+                    break;
                 case ProbeHeatTier.Hot:
                     tierName = "PANAS! (Bara Api)";
-                    tierColor = new Color(1.0f, 0.35f, 0.1f, 1f); // Vibrant orange-red
+                    tierColor = new Color(1.0f, 0.52f, 0.15f, 1f); // Oranye
                     break;
                 case ProbeHeatTier.Warm:
                     tierName = "HANGAT (Bawah Tanah)";
-                    tierColor = new Color(1.0f, 0.85f, 0.2f, 1f); // Yellow
+                    tierColor = new Color(1.0f, 0.85f, 0.20f, 1f); // Kuning
                     break;
                 default: // Cold
                     tierName = "DINGIN (Aman)";
-                    tierColor = new Color(0.3f, 0.9f, 0.5f, 1f); // Cool green
+                    tierColor = new Color(0.25f, 0.55f, 1.0f, 1f); // Biru
                     break;
             }
 

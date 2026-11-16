@@ -110,12 +110,31 @@ namespace ApiDiBawahTanah.Grid
 
         public CellHeatStatus GetHeatStatus(GridCoord coord) => GetHeatStatus(coord.x, coord.z);
 
+        public bool IsFlammable(int x, int z)
+        {
+            CellType t = GetCellType(x, z);
+            return t == CellType.Ground || t == CellType.Village || t == CellType.Forest;
+        }
+        public bool IsFlammable(GridCoord coord) => IsFlammable(coord.x, coord.z);
+
+        public bool CanConductHeat(int x, int z)
+        {
+            CellType t = GetCellType(x, z);
+            // Kanal, Jembatan, dan Parit tidak bisa terbakar & tidak meneruskan panas (GDD 10.1)
+            if (t == CellType.Canal || t == CellType.Bridge || t == CellType.Trench || t == CellType.Obstacle) return false;
+            // Sel hangus tidak meneruskan panas (bahan bakar habis)
+            if (GetHeat(x, z) >= 1.0f) return false;
+            return true;
+        }
+        public bool CanConductHeat(GridCoord coord) => CanConductHeat(coord.x, coord.z);
+
         public ProbeHeatTier GetProbeTier(int x, int z)
         {
             float h = GetHeat(x, z);
-            if (h >= 0.7f) return ProbeHeatTier.Hot;
-            if (h >= 0.2f) return ProbeHeatTier.Warm;
-            return ProbeHeatTier.Cold;
+            if (h >= 0.70f) return ProbeHeatTier.VeryHot; // Merah
+            if (h >= 0.45f) return ProbeHeatTier.Hot;     // Oranye
+            if (h >= 0.20f) return ProbeHeatTier.Warm;    // Kuning
+            return ProbeHeatTier.Cold;                    // Biru
         }
 
         public ProbeHeatTier GetProbeTier(GridCoord coord) => GetProbeTier(coord.x, coord.z);

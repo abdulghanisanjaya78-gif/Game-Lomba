@@ -236,6 +236,18 @@ namespace ApiDiBawahTanah.Audio
             }
         }
 
+        public void PlayWarningSound()
+        {
+            if (actionErrorClip != null)
+            {
+                PlaySFX(actionErrorClip, 0.9f, 0.85f);
+            }
+            else if (wildlifeAlertClip != null)
+            {
+                PlaySFX(wildlifeAlertClip, 0.85f, 0.9f);
+            }
+        }
+
         public void PlaySFX(AudioClip clip, float volume = 1.0f, float pitch = 1.0f)
         {
             if (clip == null || _sfxSource == null) return;

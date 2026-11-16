@@ -4,6 +4,8 @@ using TMPro;
 using ApiDiBawahTanah.Core;
 using ApiDiBawahTanah.Grid;
 using ApiDiBawahTanah.Wildlife;
+using ApiDiBawahTanah.Village;
+using ApiDiBawahTanah.Session;
 using UnityEngine.SceneManagement;
 
 namespace ApiDiBawahTanah.UI
@@ -41,7 +43,7 @@ namespace ApiDiBawahTanah.UI
             }
 
             if (retryButton != null) retryButton.onClick.AddListener(OnRetryClicked);
-            if (nextLevelButton != null) nextLevelButton.onClick.AddListener(OnNextLevelClicked);
+            if (nextLevelButton != null) nextLevelButton.gameObject.SetActive(false); // Single session mode (GDD 1)
             if (mainMenuButton != null) mainMenuButton.onClick.AddListener(OnMainMenuClicked);
         }
 
@@ -77,7 +79,7 @@ namespace ApiDiBawahTanah.UI
             // 1. Title & Header
             if (titleText != null)
             {
-                titleText.text = won ? "MISI BERHASIL!" : "MISI GAGAL";
+                titleText.text = won ? "MISI BERHASIL! (LESTARI)" : "MISI GAGAL";
                 titleText.color = won ? new Color(0.31f, 0.78f, 0.44f) : new Color(0.92f, 0.28f, 0.28f);
             }
 
@@ -86,113 +88,46 @@ namespace ApiDiBawahTanah.UI
                 reasonText.text = reason;
             }
 
-            // 2. Calculate Evaluation Metrics (GDD 7.6)
+            // 2. Calculate Evaluation Metrics (GDD 10.12)
             var gm = GameManager.Instance;
             var wm = WildlifeManager.Instance;
-            var levelData = gm != null ? gm.CurrentLevelData : null;
+            var vi = VillageIntegrity.Instance;
+            int extinguished = gm != null ? gm.ExtinguishedCount : 0;
+            var grid = gm != null ? gm.Grid : null;
 
-            float landSavedPercent = 1.0f;
-            int totalBurnable = 0;
-            int scorchedCount = 0;
+            SessionScoreResult scoreResult = ScoreCalculator.CalculateScore(grid, vi, wm, extinguished, won, reason);
 
-            if (gm != null && gm.Grid != null)
-            {
-                var grid = gm.Grid;
-                for (int x = 0; x < grid.Width; x++)
-                {
-                    for (int z = 0; z < grid.Height; z++)
-                    {
-                        var t = grid.GetCellType(x, z);
-                        if (t != CellType.Canal && t != CellType.Obstacle)
-                        {
-                            totalBurnable++;
-                            if (grid.GetHeat(x, z) >= 1.0f)
-                            {
-                                scorchedCount++;
-                            }
-                        }
-                    }
-                }
-                landSavedPercent = totalBurnable > 0 ? (float)(totalBurnable - scorchedCount) / totalBurnable : 1f;
-            }
+            // 3. Update Star Icons
+            UpdateStarIcons(scoreResult.stars);
 
-            float wildlifeSavedPercent = (wm != null) ? wm.SavedPercentage : 1.0f;
-            int wildlifeAlive = (wm != null) ? wm.AliveCount : 0;
-            int wildlifeTotal = (wm != null) ? wm.TotalCount : 0;
-
-            float timeRemaining = (gm != null) ? gm.TimeRemaining : 0f;
-            float timeLimit = (levelData != null) ? levelData.timeLimit : 180f;
-            float timeRemainingPercent = timeLimit > 0f ? timeRemaining / timeLimit : 0f;
-
-            // 3. Star Calculation (GDD 7.6)
-            int stars = 0;
-            if (won)
-            {
-                stars = 1; // 1 star for winning
-                float twoStarLand = levelData != null ? levelData.twoStarLandSaved : 0.70f;
-                float twoStarWild = levelData != null ? levelData.twoStarWildlifeSaved : 0.70f;
-                float threeStarLand = levelData != null ? levelData.threeStarLandSaved : 0.90f;
-                float threeStarWild = levelData != null ? levelData.threeStarWildlifeSaved : 0.90f;
-                float threeStarTime = levelData != null ? levelData.threeStarTimeRemainingPercent : 0.20f;
-
-                if (landSavedPercent >= twoStarLand && wildlifeSavedPercent >= twoStarWild)
-                {
-                    stars = 2;
-                }
-                if (landSavedPercent >= threeStarLand && wildlifeSavedPercent >= threeStarWild && timeRemainingPercent >= threeStarTime)
-                {
-                    stars = 3;
-                }
-            }
-
-            // Save high score to PlayerPrefs
-            int currentLevel = levelData != null ? levelData.levelIndex : 1;
-            string levelKey = $"Level_{currentLevel}_Stars";
-            int previousBest = PlayerPrefs.GetInt(levelKey, 0);
-            if (stars > previousBest)
-            {
-                PlayerPrefs.SetInt(levelKey, stars);
-                PlayerPrefs.Save();
-                previousBest = stars;
-            }
-
-            // 4. Update UI Displays
-            UpdateStarIcons(stars);
-
+            // 4. Update Detailed Statistics (GDD 10.12)
             if (landSavedText != null)
             {
-                int savedCells = totalBurnable - scorchedCount;
-                landSavedText.text = $"Lahan Gambut: <b>{Mathf.RoundToInt(landSavedPercent * 100f)}%</b> ({savedCells}/{totalBurnable} petak)";
+                landSavedText.text = $"Lahan Selamat: <b>{Mathf.RoundToInt(scoreResult.landSavedPercent * 100f)}%</b> ({scoreResult.savedCells}/{scoreResult.totalFlammableCells} petak)";
             }
 
             if (wildlifeSavedText != null)
             {
-                wildlifeSavedText.text = $"Satwa Terlindungi: <b>{Mathf.RoundToInt(wildlifeSavedPercent * 100f)}%</b> ({wildlifeAlive}/{wildlifeTotal} ekor)";
+                wildlifeSavedText.text = $"Satwa Dilindungi: <b>{Mathf.RoundToInt(scoreResult.wildlifeSavedPercent * 100f)}%</b> ({scoreResult.aliveWildlife}/{scoreResult.totalWildlife} ekor)";
             }
 
             if (timeRemainingText != null)
             {
-                int min = Mathf.FloorToInt(timeRemaining / 60f);
-                int sec = Mathf.FloorToInt(timeRemaining % 60f);
-                timeRemainingText.text = $"Sisa Waktu: <b>{min:00}:{sec:00}</b> ({Mathf.RoundToInt(timeRemainingPercent * 100f)}%)";
+                timeRemainingText.text = $"Integritas Desa: <b>{Mathf.RoundToInt(scoreResult.villageSavedPercent * 100f)}%</b> | Skor: <b>{scoreResult.totalScore} Poin</b>";
             }
 
             if (bestRecordText != null)
             {
-                string bestStarStr = previousBest switch
+                int bestScore = PlayerPrefs.GetInt("BestScore", scoreResult.totalScore);
+                int bestStars = PlayerPrefs.GetInt("BestStars", scoreResult.stars);
+                string bestStarStr = bestStars switch
                 {
                     3 => "[ ★ ★ ★ ] (Sempurna)",
                     2 => "[ ★ ★ ☆ ] (Bagus)",
                     1 => "[ ★ ☆ ☆ ] (Lolos)",
-                    _ => "[ ☆ ☆ ☆ ] (Belum Ada)"
+                    _ => "[ ☆ ☆ ☆ ]"
                 };
-                bestRecordText.text = $"Rekor Terbaik: <b>{bestStarStr}</b>";
-            }
-
-            // Buttons state
-            if (nextLevelButton != null)
-            {
-                nextLevelButton.interactable = won;
+                bestRecordText.text = $"Bara Dipadamkan: <b>{scoreResult.extinguishedCount}</b> | Rekor: <b>{bestScore} Poin {bestStarStr}</b>";
             }
         }
 
@@ -225,20 +160,6 @@ namespace ApiDiBawahTanah.UI
             if (GameManager.Instance != null)
             {
                 GameManager.Instance.StartLevel();
-            }
-            else
-            {
-                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-            }
-        }
-
-        private void OnNextLevelClicked()
-        {
-            Time.timeScale = 1.0f;
-            HideResultScreen();
-            if (GameManager.Instance != null)
-            {
-                GameManager.Instance.LoadNextLevel();
             }
             else
             {

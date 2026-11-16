@@ -3,6 +3,7 @@ using TMPro;
 using ApiDiBawahTanah.Core;
 using ApiDiBawahTanah.Grid;
 using ApiDiBawahTanah.Wildlife;
+using ApiDiBawahTanah.Village;
 
 namespace ApiDiBawahTanah.UI
 {
@@ -30,6 +31,7 @@ namespace ApiDiBawahTanah.UI
             GameEvents.OnWildlifeAgitated += HandleWildlifeAgitated;
             GameEvents.OnWildlifeLost += HandleWildlifeLost;
             GameEvents.OnProtectedCellLost += HandleProtectedCellLost;
+            GameEvents.OnVillageIntegrityChanged += HandleVillageIntegrityChanged;
         }
 
         private void OnDisable()
@@ -38,6 +40,7 @@ namespace ApiDiBawahTanah.UI
             GameEvents.OnWildlifeAgitated -= HandleWildlifeAgitated;
             GameEvents.OnWildlifeLost -= HandleWildlifeLost;
             GameEvents.OnProtectedCellLost -= HandleProtectedCellLost;
+            GameEvents.OnVillageIntegrityChanged -= HandleVillageIntegrityChanged;
         }
 
         private void Start()
@@ -48,30 +51,19 @@ namespace ApiDiBawahTanah.UI
         public void RefreshLevelInfo()
         {
             _isVillageLost = false;
-            var gm = GameManager.Instance;
-            if (gm != null && gm.CurrentLevelData != null)
+            if (objectiveTitleText != null)
             {
-                if (objectiveTitleText != null)
-                {
-                    objectiveTitleText.text = gm.CurrentLevelData.levelName.ToUpper();
-                }
+                objectiveTitleText.text = "MISI: BERTAHAN SAMPAI HUJAN (8 MENIT)";
+            }
 
-                if (!gm.CurrentLevelData.hasVillage)
-                {
-                    UpdateVillageDisplay("Tidak Ada (Latihan)", new Color(0.65f, 0.65f, 0.65f, 0.85f));
-                }
-                else
-                {
-                    UpdateVillageDisplay("Aman", new Color(0.3f, 0.9f, 0.4f, 1f));
-                }
+            var vi = VillageIntegrity.Instance;
+            if (vi != null)
+            {
+                HandleVillageIntegrityChanged(vi.CurrentIntegrity, vi.MaxIntegrity);
             }
             else
             {
-                if (objectiveTitleText != null)
-                {
-                    objectiveTitleText.text = "MISI: PADAMKAN API BAWAH TANAH";
-                }
-                UpdateVillageDisplay("Aman", new Color(0.3f, 0.9f, 0.4f, 1f));
+                UpdateVillageDisplay("100%", new Color(0.3f, 0.9f, 0.4f, 1f));
             }
 
             UpdateSanctuaryDisplay();
@@ -117,6 +109,31 @@ namespace ApiDiBawahTanah.UI
             }
         }
 
+        private void HandleVillageIntegrityChanged(float current, float max)
+        {
+            if (_isVillageLost) return;
+
+            int pct = Mathf.RoundToInt(current);
+            if (pct <= 0)
+            {
+                _isVillageLost = true;
+                UpdateVillageDisplay("RUNTUH!", new Color(1f, 0.2f, 0.2f, 1f));
+                return;
+            }
+
+            Color col;
+            if (pct >= 70) col = new Color(0.3f, 0.9f, 0.4f, 1f);
+            else if (pct >= 40) col = new Color(1.0f, 0.85f, 0.2f, 1f);
+            else
+            {
+                // Flashing red when < 40% (GDD 12)
+                float flash = Mathf.PingPong(Time.time * 4f, 1f);
+                col = Color.Lerp(new Color(1f, 0.25f, 0.25f, 1f), new Color(1f, 0.65f, 0.2f, 1f), flash);
+            }
+
+            UpdateVillageDisplay($"{pct}%", col);
+        }
+
         private void HandleWildlifeAgitated(WildlifeAgent agent, string reason)
         {
             _agitatedNoticeTimer = 4.0f;
@@ -136,7 +153,7 @@ namespace ApiDiBawahTanah.UI
             if (type == CellType.Village && !_isVillageLost)
             {
                 _isVillageLost = true;
-                UpdateVillageDisplay("TERBAKAR!", new Color(1f, 0.2f, 0.2f, 1f));
+                UpdateVillageDisplay("RUNTUH!", new Color(1f, 0.2f, 0.2f, 1f));
             }
         }
 
@@ -160,7 +177,7 @@ namespace ApiDiBawahTanah.UI
             }
             else
             {
-                sanctuaryStatusText.text = "Cagar Alam: <color=#4ef289>Aman</color>";
+                sanctuaryStatusText.text = "Cagar Alam: <color=#4ef289>8/8 Aman</color>";
             }
         }
 
@@ -168,7 +185,7 @@ namespace ApiDiBawahTanah.UI
         {
             if (villageStatusText == null) return;
             string hex = ColorUtility.ToHtmlStringRGB(color);
-            villageStatusText.text = $"Desa: <color=#{hex}>{status}</color>";
+            villageStatusText.text = $"Integritas Desa: <color=#{hex}><b>{status}</b></color>";
         }
     }
 }

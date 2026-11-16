@@ -19,11 +19,13 @@ namespace ApiDiBawahTanah.Grid
         [SerializeField] private Color scorchedColor = new Color(0.18f, 0.16f, 0.15f);   // Hitam hangus terbakar
         [SerializeField] private Color trenchColor = new Color(0.18f, 0.28f, 0.26f);     // Parit sekat
         [SerializeField] private Color canalColor = new Color(0.12f, 0.38f, 0.44f);      // Kanal air
+        [SerializeField] private Color bridgeColor = new Color(0.55f, 0.40f, 0.28f);     // Jembatan kayu
 
-        [Header("Probe Revealed Colors")]
-        [SerializeField] private Color probeColdColor = new Color(0.25f, 0.55f, 0.75f);  // Dingin
-        [SerializeField] private Color probeWarmColor = new Color(0.85f, 0.65f, 0.15f);  // Hangat
-        [SerializeField] private Color probeHotColor = new Color(0.90f, 0.20f, 0.15f);   // Panas
+        [Header("Probe Revealed Colors (GDD Section 10.2)")]
+        [SerializeField] private Color probeColdColor = new Color(0.25f, 0.55f, 1.0f);   // Dingin (< 0.20) - Biru
+        [SerializeField] private Color probeWarmColor = new Color(1.0f, 0.85f, 0.20f);   // Hangat (0.20 - 0.45) - Kuning
+        [SerializeField] private Color probeHotColor = new Color(1.0f, 0.52f, 0.15f);    // Panas (0.45 - 0.70) - Oranye
+        [SerializeField] private Color probeVeryHotColor = new Color(0.95f, 0.22f, 0.18f); // Sangat Panas (>= 0.70) - Merah
 
         [Header("Debug")]
         [Tooltip("Tekan F1 untuk melihat heat bawah tanah secara langsung")]
@@ -128,6 +130,10 @@ namespace ApiDiBawahTanah.Grid
                     {
                         targetColor = canalColor;
                     }
+                    else if (type == CellType.Bridge)
+                    {
+                        targetColor = bridgeColor;
+                    }
                     else if (showDebugHeatmap)
                     {
                         if (heat >= 1.0f) targetColor = scorchedColor;
@@ -148,6 +154,7 @@ namespace ApiDiBawahTanah.Grid
                         ProbeHeatTier tier = grid.GetProbeTier(x, z);
                         targetColor = tier switch
                         {
+                            ProbeHeatTier.VeryHot => probeVeryHotColor,
                             ProbeHeatTier.Hot => probeHotColor,
                             ProbeHeatTier.Warm => probeWarmColor,
                             _ => probeColdColor

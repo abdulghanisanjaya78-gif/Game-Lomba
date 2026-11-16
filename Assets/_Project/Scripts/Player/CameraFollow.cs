@@ -13,10 +13,10 @@ namespace ApiDiBawahTanah.Player
         [SerializeField] private float pitchAngle = 52.0f;
         [SerializeField] private float smoothSpeed = 8.0f;
 
-        [Header("Map Clamping (24x24 grid = 48m)")]
+        [Header("Map Clamping (32x32 grid = 64m)")]
         [SerializeField] private bool clampToBounds = true;
-        [SerializeField] private Vector2 minBounds = new Vector2(11f, 8f);
-        [SerializeField] private Vector2 maxBounds = new Vector2(37f, 36f);
+        [SerializeField] private Vector2 minBounds = new Vector2(8f, 6f);
+        [SerializeField] private Vector2 maxBounds = new Vector2(56f, 54f);
 
         private void Start()
         {

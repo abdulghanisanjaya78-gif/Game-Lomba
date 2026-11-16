@@ -12,24 +12,46 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26511a4eee4d69f4da740b634dd2f38f, type: 3}
   m_Name: DefaultFireTuning
   m_EditorClassIdentifier: Assembly-CSharp::ApiDiBawahTanah.Fire.FireTuning
+  gridWidth: 32
+  gridHeight: 32
+  cellSize: 2
+  sessionDuration: 480
+  rainWarningTime: 450
+  rainDuration: 10
+  resultDelay: 10
   tickInterval: 0.5
-  selfGrowth: 0.01
-  spreadRate: 0.02
-  dryRate: 0.002
+  selfGrowth: 0.015
+  spreadRate: 0.025
+  dryRate0: 0.003
+  dryGrowth: 0.8
   minMoisture: 0.05
   smolderingThreshold: 0.2
   burningThreshold: 0.7
   scorchedThreshold: 1
+  ignitionIntervalStart: 40
+  ignitionIntervalEnd: 15
+  ignitionHeat: 0.3
+  ignitionMinDistancePlayer: 8
+  ignitionMinDistanceEmber: 6
+  villageProtectTime: 120
+  playerSpeed: 4
   toolRange: 3
-  probeCastTime: 0.6
+  probeCastTime: 1
   probeRevealDuration: 8
   waterCostPerDouse: 15
-  douseCooldown: 0.25
-  centerDouseHeat: 0.6
-  centerAddMoisture: 0.5
-  neighborDouseHeat: 0.3
-  neighborAddMoisture: 0.25
-  trenchDigTime: 1.2
-  defaultMaxTrenches: 6
+  douseCooldown: 0.3
+  centerDouseHeat: 0.5
+  centerAddMoisture: 0.4
+  neighborDouseHeat: 0.25
+  neighborAddMoisture: 0.2
+  trenchDigTime: 2
+  trenchStartCharges: 3
+  trenchMaxCharges: 5
+  trenchRegenTime: 25
   maxWaterCapacity: 100
-  waterRefillRate: 40
+  waterRefillRate: 30
+  villageDamagePerCell: 4
+  villageWarnThreshold: 0.45
+  habitatLossLimit: 0.6
+  rainHeatDrop: 0.08
+  rainMoistureGain: 0.08

@@ -18,6 +18,14 @@ namespace ApiDiBawahTanah.Core
         public static event Action<float, float> OnWaterChanged;
         public static event Action<int> OnToolChanged;
         public static event Action<int> OnTrenchesLeftChanged;
+        public static event Action<int, int, float> OnTrenchChargesChanged; // current, max, regenProgress
+
+        // Session & Village events (GDD 10.4, 10.5, 10.10, 10.11)
+        public static event Action<float, float> OnVillageIntegrityChanged; // current, max (0..100)
+        public static event Action<float, float> OnDrynessRateChanged;      // currentDryRate, percent (0..1)
+        public static event Action<float> OnRainWarning;                    // seconds remaining to rain
+        public static event Action OnRainStarted;
+        public static event Action<GridCoord> OnEmberSpawned;
 
         // Level & Goal events
         public static event Action OnLevelStarted;
@@ -50,6 +58,13 @@ namespace ApiDiBawahTanah.Core
         public static void TriggerLevelStarted() => OnLevelStarted?.Invoke();
         public static void TriggerToolChanged(int toolIndex) => OnToolChanged?.Invoke(toolIndex);
         public static void TriggerTrenchesLeftChanged(int remaining) => OnTrenchesLeftChanged?.Invoke(remaining);
+        public static void TriggerTrenchChargesChanged(int current, int max, float regenProgress) => OnTrenchChargesChanged?.Invoke(current, max, regenProgress);
+
+        public static void TriggerVillageIntegrityChanged(float current, float max) => OnVillageIntegrityChanged?.Invoke(current, max);
+        public static void TriggerDrynessRateChanged(float rate, float percent) => OnDrynessRateChanged?.Invoke(rate, percent);
+        public static void TriggerRainWarning(float secondsToRain) => OnRainWarning?.Invoke(secondsToRain);
+        public static void TriggerRainStarted() => OnRainStarted?.Invoke();
+        public static void TriggerEmberSpawned(GridCoord coord) => OnEmberSpawned?.Invoke(coord);
 
         public static void TriggerLevelEnded(bool won, string reason) => OnLevelEnded?.Invoke(won, reason);
 

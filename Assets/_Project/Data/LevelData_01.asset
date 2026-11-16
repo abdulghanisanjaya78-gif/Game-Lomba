@@ -13,34 +13,32 @@ MonoBehaviour:
   m_Name: LevelData_01
   m_EditorClassIdentifier: Assembly-CSharp::ApiDiBawahTanah.Level.LevelData
   levelIndex: 1
-  levelName: 'Level 1: Latihan Deteksi Dini'
-  levelDescription: 'Pelajari cara membaca asap tipis di lahan gambut, tusuk tanah untuk mengecek suhu bara, dan siram menggunakan air kanal!'
-  hasVillage: 0
-  allowTrench: 0
-  gridWidth: 24
-  gridHeight: 24
+  levelName: 'Api di Bawah Tanah'
+  levelDescription: 'Kemarau panjang melanda lahan gambut. Deteksi bara di bawah tanah, siram dengan air kanal, sekat dengan parit, dan lindungi desa serta satwa sampai hujan turun dalam 8 menit!'
+  hasVillage: 1
+  allowTrench: 1
+  gridWidth: 32
+  gridHeight: 32
   cellSize: 2
-  seed: 101
-  minInitialMoisture: 0.35
-  maxInitialMoisture: 0.6
-  initialFireCoords:
-  - x: 10
-    z: 11
-  canalStartCol: 0
-  canalEndCol: 1
-  villageMinX: 16
-  villageMaxX: 23
-  villageMinZ: 0
-  villageMaxZ: 8
-  forestMinX: 10
-  forestMaxX: 23
-  forestMinZ: 16
-  forestMaxZ: 23
+  seed: 1337
+  minInitialMoisture: 0.25
+  maxInitialMoisture: 0.55
+  initialFireCoords: []
+  canalStartCol: 14
+  canalEndCol: 14
+  villageMinX: 22
+  villageMaxX: 29
+  villageMinZ: 22
+  villageMaxZ: 29
+  forestMinX: 1
+  forestMaxX: 10
+  forestMinZ: 1
+  forestMaxZ: 10
   obstacleCoords: []
-  timeLimit: 150
-  maxTrenches: 0
-  twoStarLandSaved: 0.7
-  threeStarLandSaved: 0.9
-  twoStarWildlifeSaved: 0.7
-  threeStarWildlifeSaved: 0.9
-  threeStarTimeRemainingPercent: 0.2
+  timeLimit: 480
+  maxTrenches: 5
+  twoStarLandSaved: 0.6
+  threeStarLandSaved: 0.85
+  twoStarWildlifeSaved: 0.6
+  threeStarWildlifeSaved: 0.85
+  threeStarTimeRemainingPercent: 0.0

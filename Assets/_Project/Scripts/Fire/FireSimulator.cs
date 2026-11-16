@@ -11,25 +11,37 @@ namespace ApiDiBawahTanah.Fire
         public FireGrid Grid { get; private set; }
         public FireTuning Tuning => tuning;
         public bool IsRunning { get; set; } = true;
+        public bool IsRaining { get; set; } = false;
 
         private float _tickTimer = 0f;
+        private float _sessionTimer = 0f;
 
         public void Initialize(FireGrid grid, FireTuning fireTuning)
         {
             Grid = grid;
             tuning = fireTuning;
             _tickTimer = 0f;
+            _sessionTimer = 0f;
             IsRunning = true;
+            IsRaining = false;
         }
 
         private void Update()
         {
             if (Grid == null || tuning == null || !IsRunning) return;
 
+            _sessionTimer += Time.deltaTime;
+
             // Update probe reveal timers continuously
             UpdateProbeTimers(Time.deltaTime);
 
-            // Discrete simulation tick with time accumulator (GDD 7.2 & 11.2)
+            // If raining, apply continuous rain cooldown (GDD 10.11)
+            if (IsRaining)
+            {
+                ApplyRainEffect(Time.deltaTime);
+            }
+
+            // Discrete simulation tick with time accumulator (GDD 10.3 & 16.4)
             _tickTimer += Time.deltaTime;
             while (_tickTimer >= tuning.tickInterval)
             {
@@ -48,36 +60,32 @@ namespace ApiDiBawahTanah.Fire
             int width = Grid.Width;
             int height = Grid.Height;
 
-            // 2. Fire growth & 4-way spread calculation (GDD 7.2)
+            // 2. Fire growth & 4-way spread calculation (GDD 10.3 & 16.4)
             for (int x = 0; x < width; x++)
             {
                 for (int z = 0; z < height; z++)
                 {
-                    CellType type = Grid.GetCellType(x, z);
-
-                    // Parit dan Kanal tidak bisa terbakar & tidak meneruskan panas
-                    if (type == CellType.Trench || type == CellType.Canal) continue;
+                    // Hanya sel yang bisa meneruskan panas
+                    if (!Grid.CanConductHeat(x, z)) continue;
 
                     float currentHeat = Grid.GetHeat(x, z);
                     float currentMoisture = Grid.GetMoisture(x, z);
 
-                    // Hanya sel dengan heat >= 0.2 (Membara/Terbakar) yang bertumbuh & merambat
-                    if (currentHeat >= tuning.smolderingThreshold)
+                    // Sumber panas: sel yang 0.2 <= heat < 1.0 (Membara/Terbakar), bukan hangus!
+                    if (currentHeat >= tuning.smolderingThreshold && currentHeat < tuning.scorchedThreshold)
                     {
                         // S.heat += selfGrowth * (1 - S.moisture) * dt
                         float growthDelta = tuning.selfGrowth * (1.0f - currentMoisture) * dt;
                         Grid.AddNextHeat(x, z, growthDelta);
 
-                        // Merambat ke 4 tetangga: atas, bawah, kiri, kanan
+                        // Merambat ke 4 tetangga (atas, bawah, kiri, kanan)
                         for (int i = 0; i < GridCoord.Cardinals.Length; i++)
                         {
                             GridCoord neighborCoord = new GridCoord(x, z) + GridCoord.Cardinals[i];
                             if (!Grid.IsValidCoord(neighborCoord)) continue;
 
-                            CellType neighborType = Grid.GetCellType(neighborCoord);
-                            if (neighborType == CellType.Trench || neighborType == CellType.Canal) continue;
-
-                            // Jika tetangga sudah hangus, tidak perlu dipanaskan lagi
+                            // Tetangga harus bisa terbakar dan belum hangus
+                            if (!Grid.IsFlammable(neighborCoord)) continue;
                             if (Grid.GetHeat(neighborCoord) >= tuning.scorchedThreshold) continue;
 
                             float neighborMoisture = Grid.GetMoisture(neighborCoord);
@@ -89,17 +97,19 @@ namespace ApiDiBawahTanah.Fire
                 }
             }
 
-            // 3. Natural soil drying & swap buffers
+            // 3. Natural soil drying (GDD 10.5 DrynessCurve: dryRate(t) = dryRate0 * (1 + 0.8 * t / 480))
+            float currentDryRate = tuning.GetDynamicDryRate(_sessionTimer);
+            GameEvents.TriggerDrynessRateChanged(currentDryRate, Mathf.Clamp01(_sessionTimer / tuning.sessionDuration));
+
             for (int x = 0; x < width; x++)
             {
                 for (int z = 0; z < height; z++)
                 {
                     CellType type = Grid.GetCellType(x, z);
-                    if (type == CellType.Trench || type == CellType.Canal) continue;
+                    if (type == CellType.Trench || type == CellType.Canal || type == CellType.Bridge) continue;
 
-                    // moisture -= dryRate * dt
                     float currentMoisture = Grid.GetMoisture(x, z);
-                    float newMoisture = Mathf.Max(tuning.minMoisture, currentMoisture - (tuning.dryRate * dt));
+                    float newMoisture = Mathf.Max(tuning.minMoisture, currentMoisture - (currentDryRate * dt));
                     Grid.SetMoisture(x, z, newMoisture);
                 }
             }
@@ -122,7 +132,6 @@ namespace ApiDiBawahTanah.Fire
                         GridCoord coord = new GridCoord(x, z);
                         GameEvents.TriggerCellIgnitedVisible(coord);
 
-                        // Cek jika sel yang terbakar adalah sel yang dilindungi (Desa / Hutan)
                         if (Grid.IsProtected(coord))
                         {
                             GameEvents.TriggerProtectedCellLost(coord, Grid.GetCellType(coord));
@@ -131,6 +140,38 @@ namespace ApiDiBawahTanah.Fire
                     else if (!isBurning && wasBurning)
                     {
                         Grid.SetWasBurning(x, z, false);
+                    }
+                }
+            }
+        }
+
+        private void ApplyRainEffect(float dt)
+        {
+            if (Grid == null || tuning == null) return;
+
+            int width = Grid.Width;
+            int height = Grid.Height;
+
+            for (int x = 0; x < width; x++)
+            {
+                for (int z = 0; z < height; z++)
+                {
+                    float heat = Grid.GetHeat(x, z);
+                    // Sel hangus tetap hangus (GDD 10.11)
+                    if (heat < tuning.scorchedThreshold && heat > 0f)
+                    {
+                        float cooled = Mathf.Max(0f, heat - tuning.rainHeatDrop * dt);
+                        Grid.SetHeat(x, z, cooled);
+                        if (heat >= tuning.smolderingThreshold && cooled < tuning.smolderingThreshold)
+                        {
+                            GameEvents.TriggerCellExtinguished(new GridCoord(x, z));
+                        }
+                    }
+
+                    float moisture = Grid.GetMoisture(x, z);
+                    if (moisture < 1.0f)
+                    {
+                        Grid.SetMoisture(x, z, Mathf.Min(1.0f, moisture + tuning.rainMoistureGain * dt));
                     }
                 }
             }

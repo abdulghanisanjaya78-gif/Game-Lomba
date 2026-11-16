@@ -214,51 +214,38 @@ namespace ApiDiBawahTanah.Core
                 for (int z = 0; z < h; z++)
                 {
                     grid.SetCellType(x, z, CellType.Ground);
-                    float m = Random.Range(0.25f, 0.55f);
+                    float m = Random.Range(0.25f, 0.45f);
                     grid.SetMoisture(x, z, m);
                     grid.SetHeat(x, z, 0f);
                 }
             }
 
-            // 2. West-East Canal (Row z = 16, x = 0..31)
-            int canalRow = 16;
-            for (int x = 0; x < w; x++)
+            // 2. Serpentine River (Canal cells)
+            foreach (var rc in MapLayoutData.RiverCoords)
             {
-                grid.SetCellType(x, canalRow, CellType.Canal);
-                grid.SetMoisture(x, canalRow, 1.0f);
-            }
-
-            // 3. North-South Canal (Col x = 14, z = 0..31)
-            int canalCol = 14;
-            for (int z = 0; z < h; z++)
-            {
-                grid.SetCellType(canalCol, z, CellType.Canal);
-                grid.SetMoisture(canalCol, z, 1.0f);
-            }
-
-            // 4. 4 Wooden Bridges: (14, 8), (14, 24), (6, 16), (24, 16)
-            GridCoord[] bridges = new GridCoord[]
-            {
-                new GridCoord(14, 8),
-                new GridCoord(14, 24),
-                new GridCoord(6, 16),
-                new GridCoord(24, 16)
-            };
-            foreach (var b in bridges)
-            {
-                if (grid.IsValidCoord(b))
+                if (grid.IsValidCoord(rc))
                 {
-                    grid.SetCellType(b, CellType.Bridge);
-                    grid.SetMoisture(b, 0.5f);
+                    grid.SetCellType(rc, CellType.Canal);
+                    grid.SetMoisture(rc, 1.0f);
                 }
             }
 
-            // 5. Southeast Village (x = 22..29, z = 22..29)
-            for (int x = 22; x <= 29; x++)
+            // 3. Wooden Bridges
+            foreach (var bc in MapLayoutData.BridgeCoords)
             {
-                for (int z = 22; z <= 29; z++)
+                if (grid.IsValidCoord(bc))
                 {
-                    if (grid.IsValidCoord(x, z) && grid.GetCellType(x, z) != CellType.Canal && grid.GetCellType(x, z) != CellType.Bridge)
+                    grid.SetCellType(bc, CellType.Bridge);
+                    grid.SetMoisture(bc, 0.5f);
+                }
+            }
+
+            // 4. Village (Southeast: x=18..30, z=1..13)
+            for (int x = MapLayoutData.VillageMinX; x <= MapLayoutData.VillageMaxX; x++)
+            {
+                for (int z = MapLayoutData.VillageMinZ; z <= MapLayoutData.VillageMaxZ; z++)
+                {
+                    if (grid.IsValidCoord(x, z) && !MapLayoutData.IsCanal(x, z) && !MapLayoutData.IsBridge(x, z))
                     {
                         grid.SetCellType(x, z, CellType.Village);
                         grid.SetProtected(x, z, true);
@@ -266,12 +253,12 @@ namespace ApiDiBawahTanah.Core
                 }
             }
 
-            // 6. Northwest Wildlife Sanctuary / Forest (x = 1..10, z = 1..10)
-            for (int x = 1; x <= 10; x++)
+            // 5. Wildlife Sanctuary / Forest (Northwest: x=1..11, z=19..31)
+            for (int x = MapLayoutData.ForestMinX; x <= MapLayoutData.ForestMaxX; x++)
             {
-                for (int z = 1; z <= 10; z++)
+                for (int z = MapLayoutData.ForestMinZ; z <= MapLayoutData.ForestMaxZ; z++)
                 {
-                    if (grid.IsValidCoord(x, z) && grid.GetCellType(x, z) != CellType.Canal && grid.GetCellType(x, z) != CellType.Bridge)
+                    if (grid.IsValidCoord(x, z) && !MapLayoutData.IsCanal(x, z) && !MapLayoutData.IsBridge(x, z))
                     {
                         grid.SetCellType(x, z, CellType.Forest);
                         _totalForestCells++;
@@ -279,15 +266,14 @@ namespace ApiDiBawahTanah.Core
                 }
             }
 
-            // 7. Natural Obstacles (Batu besar)
+            // 6. Natural Obstacles (Batu besar / Big Rocks)
             GridCoord[] obstacles = new GridCoord[]
             {
-                new GridCoord(4, 22),
-                new GridCoord(8, 25),
-                new GridCoord(22, 6),
-                new GridCoord(26, 9),
-                new GridCoord(8, 12),
-                new GridCoord(20, 18)
+                new GridCoord(3, 27),   // Lookout rock in forest
+                new GridCoord(17, 21),  // Rock near puddle in northeast
+                new GridCoord(27, 16),  // Rock along eastern path
+                new GridCoord(10, 3),   // Rock near southern river bend
+                new GridCoord(7, 18)    // Rock near west bridge bank
             };
             foreach (var o in obstacles)
             {

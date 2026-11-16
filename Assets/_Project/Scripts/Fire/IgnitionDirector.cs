@@ -64,25 +64,32 @@ namespace ApiDiBawahTanah.Fire
         {
             if (_grid == null) return;
 
-            GridCoord playerCoord = GetPlayerGridCoord();
-
-            // Ember 1: Near player (~10 cells distance)
-            GridCoord ember1 = FindCandidateCell(playerCoord, 8, 12, checkExistingEmbers: false, checkVillageSafe: true);
-            if (!_grid.IsValidCoord(ember1))
+            // Target the two distinct smoldering peat zones from the concept map:
+            // Ember 1: Southwest Smoldering Zone (5, 5)
+            GridCoord ember1 = new GridCoord(5, 5);
+            if (!_grid.IsValidCoord(ember1) || !_grid.IsFlammable(ember1))
             {
-                ember1 = new GridCoord(Mathf.Clamp(playerCoord.x + 8, 0, _grid.Width - 1), Mathf.Clamp(playerCoord.z + 6, 0, _grid.Height - 1));
+                GridCoord playerCoord = GetPlayerGridCoord();
+                ember1 = FindCandidateCell(playerCoord, 8, 12, checkExistingEmbers: false, checkVillageSafe: true);
             }
-            IgniteCellCluster(ember1, 0.35f, 1);
-
-            // Ember 2: Far from player (>= 15 cells distance)
-            GridCoord ember2 = FindCandidateCell(playerCoord, 15, 30, checkExistingEmbers: true, checkVillageSafe: true);
-            if (!_grid.IsValidCoord(ember2))
+            if (_grid.IsValidCoord(ember1))
             {
-                ember2 = new GridCoord(Mathf.Clamp(playerCoord.x - 12, 0, _grid.Width - 1), Mathf.Clamp(playerCoord.z - 12, 0, _grid.Height - 1));
+                IgniteCellCluster(ember1, 0.35f, 2);
             }
-            IgniteCellCluster(ember2, 0.35f, 2);
 
-            Debug.Log($"<color=orange>[IgnitionDirector] Initial embers ignited: {ember1} (near) and {ember2} (far)</color>");
+            // Ember 2: Northeast Smoldering Zone (24, 24)
+            GridCoord ember2 = new GridCoord(24, 24);
+            if (!_grid.IsValidCoord(ember2) || !_grid.IsFlammable(ember2))
+            {
+                GridCoord playerCoord = GetPlayerGridCoord();
+                ember2 = FindCandidateCell(playerCoord, 15, 30, checkExistingEmbers: true, checkVillageSafe: true);
+            }
+            if (_grid.IsValidCoord(ember2))
+            {
+                IgniteCellCluster(ember2, 0.35f, 3);
+            }
+
+            Debug.Log($"<color=orange>[IgnitionDirector] Initial embers ignited: {ember1} (SW Zone) and {ember2} (NE Zone)</color>");
         }
 
         private void SpawnSubsequentEmber()

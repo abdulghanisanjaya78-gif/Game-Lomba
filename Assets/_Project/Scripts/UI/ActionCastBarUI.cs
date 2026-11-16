@@ -47,6 +47,7 @@ namespace ApiDiBawahTanah.UI
             FindPlayer();
 
             if (castBarRoot != null) castBarRoot.SetActive(false);
+            if (actionNameText != null) actionNameText.gameObject.SetActive(false);
             if (probeResultRoot != null) probeResultRoot.SetActive(false);
         }
 
@@ -76,6 +77,15 @@ namespace ApiDiBawahTanah.UI
 
             // Billboard towards camera
             transform.rotation = _mainCamera.transform.rotation;
+
+            // Synchronize visibility of the label with the cast bar root
+            if (actionNameText != null && castBarRoot != null)
+            {
+                if (actionNameText.gameObject.activeSelf != castBarRoot.activeSelf)
+                {
+                    actionNameText.gameObject.SetActive(castBarRoot.activeSelf);
+                }
+            }
         }
 
         private void HandleActionStarted(string actionName, float duration)
@@ -87,6 +97,7 @@ namespace ApiDiBawahTanah.UI
 
             if (actionNameText != null)
             {
+                actionNameText.gameObject.SetActive(true);
                 actionNameText.text = actionName;
             }
 
@@ -110,6 +121,10 @@ namespace ApiDiBawahTanah.UI
             {
                 castBarRoot.SetActive(false);
             }
+            if (actionNameText != null)
+            {
+                actionNameText.gameObject.SetActive(false);
+            }
         }
 
         private void HandleActionCancelled()
@@ -117,6 +132,10 @@ namespace ApiDiBawahTanah.UI
             if (castBarRoot != null)
             {
                 castBarRoot.SetActive(false);
+            }
+            if (actionNameText != null)
+            {
+                actionNameText.gameObject.SetActive(false);
             }
         }
 

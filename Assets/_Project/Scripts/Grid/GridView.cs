@@ -83,13 +83,16 @@ namespace ApiDiBawahTanah.Grid
             _tileRenderers = new Renderer[grid.TotalCells];
 
             var groundObj = GameObject.Find("--- ENVIRONMENT ---/Ground_Grid");
-            if (groundObj == null) return;
+            var riverObj = GameObject.Find("--- ENVIRONMENT ---/Serpentine_River");
 
             for (int x = 0; x < grid.Width; x++)
             {
                 for (int z = 0; z < grid.Height; z++)
                 {
-                    var tileObj = groundObj.transform.Find($"Tile_{x}_{z}");
+                    Transform tileObj = null;
+                    if (groundObj != null) tileObj = groundObj.transform.Find($"Tile_{x}_{z}");
+                    if (tileObj == null && riverObj != null) tileObj = riverObj.transform.Find($"River_Water_{x}_{z}");
+
                     if (tileObj != null)
                     {
                         int idx = grid.GetIndex(x, z);
@@ -117,40 +120,37 @@ namespace ApiDiBawahTanah.Grid
 
                     CellType type = grid.GetCellType(x, z);
                     float heat = grid.GetHeat(x, z);
-                    float moisture = grid.GetMoisture(x, z);
                     float probeTimer = grid.GetProbeTimer(x, z);
 
-                    Color targetColor;
+                    bool applyCustomColor = false;
+                    Color targetColor = Color.white;
 
-                    if (type == CellType.Trench)
+                    if (showDebugHeatmap)
                     {
-                        targetColor = trenchColor;
-                    }
-                    else if (type == CellType.Canal)
-                    {
-                        targetColor = canalColor;
-                    }
-                    else if (type == CellType.Bridge)
-                    {
-                        targetColor = bridgeColor;
-                    }
-                    else if (showDebugHeatmap)
-                    {
+                        applyCustomColor = true;
                         if (heat >= 1.0f) targetColor = scorchedColor;
                         else if (heat >= 0.7f) targetColor = Color.Lerp(Color.red, Color.yellow, (1f - heat) / 0.3f);
                         else if (heat >= 0.2f) targetColor = Color.Lerp(Color.yellow, new Color(1f, 0.5f, 0f), (heat - 0.2f) / 0.5f);
                         else targetColor = Color.Lerp(Color.blue, Color.green, heat / 0.2f);
                     }
+                    else if (type == CellType.Trench)
+                    {
+                        applyCustomColor = true;
+                        targetColor = trenchColor;
+                    }
                     else if (heat >= 1.0f)
                     {
+                        applyCustomColor = true;
                         targetColor = scorchedColor;
                     }
                     else if (heat >= 0.7f)
                     {
+                        applyCustomColor = true;
                         targetColor = burningColor;
                     }
                     else if (probeTimer > 0f)
                     {
+                        applyCustomColor = true;
                         ProbeHeatTier tier = grid.GetProbeTier(x, z);
                         targetColor = tier switch
                         {
@@ -160,15 +160,18 @@ namespace ApiDiBawahTanah.Grid
                             _ => probeColdColor
                         };
                     }
-                    else
-                    {
-                        targetColor = Color.Lerp(drySoilColor, wetSoilColor, moisture);
-                    }
 
-                    rend.GetPropertyBlock(_propBlock);
-                    _propBlock.SetColor(BaseColorId, targetColor);
-                    _propBlock.SetColor(ColorId, targetColor);
-                    rend.SetPropertyBlock(_propBlock);
+                    if (applyCustomColor)
+                    {
+                        rend.GetPropertyBlock(_propBlock);
+                        _propBlock.SetColor(BaseColorId, targetColor);
+                        _propBlock.SetColor(ColorId, targetColor);
+                        rend.SetPropertyBlock(_propBlock);
+                    }
+                    else if (rend.HasPropertyBlock())
+                    {
+                        rend.SetPropertyBlock(null);
+                    }
                 }
             }
         }

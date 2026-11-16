@@ -25,6 +25,13 @@ namespace ApiDiBawahTanah.Grid
             Up, Down, Left, Right
         };
 
+        public static readonly GridCoord[] Neighbors8 = new GridCoord[]
+        {
+            Up, Down, Left, Right,
+            new GridCoord(-1, 1), new GridCoord(1, 1),
+            new GridCoord(-1, -1), new GridCoord(1, -1)
+        };
+
         public static GridCoord operator +(GridCoord a, GridCoord b) => new GridCoord(a.x + b.x, a.z + b.z);
         public static GridCoord operator -(GridCoord a, GridCoord b) => new GridCoord(a.x - b.x, a.z - b.z);
         public static bool operator ==(GridCoord a, GridCoord b) => a.x == b.x && a.z == b.z;

@@ -262,15 +262,20 @@ namespace ApiDiBawahTanah.Player
             GridCoord pCoord = CurrentGridCoord;
             bool nearCanal = false;
 
-            if (simulator.Grid.IsValidCoord(pCoord) && simulator.Grid.GetCellType(pCoord) == CellType.Canal)
+            if (simulator.Grid.IsValidCoord(pCoord))
             {
-                nearCanal = true;
-            }
-            else
-            {
-                for (int i = 0; i < GridCoord.Cardinals.Length; i++)
+                CellType currentType = simulator.Grid.GetCellType(pCoord);
+                if (currentType == CellType.Canal || currentType == CellType.Bridge)
                 {
-                    GridCoord check = pCoord + GridCoord.Cardinals[i];
+                    nearCanal = true;
+                }
+            }
+
+            if (!nearCanal)
+            {
+                for (int i = 0; i < GridCoord.Neighbors8.Length; i++)
+                {
+                    GridCoord check = pCoord + GridCoord.Neighbors8[i];
                     if (simulator.Grid.IsValidCoord(check) && simulator.Grid.GetCellType(check) == CellType.Canal)
                     {
                         nearCanal = true;

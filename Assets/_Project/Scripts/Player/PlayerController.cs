@@ -12,7 +12,15 @@ namespace ApiDiBawahTanah.Player
     {
         [Header("Movement (GDD 7.3)")]
         [SerializeField] private float moveSpeed = 4.0f; // 4 m per detik
+        [SerializeField] private float sprintSpeed = 7.0f; // 7 m per detik (Sprint Lari)
         [SerializeField] private float cellSize = 2.0f;
+
+        [Header("Sprint & Stamina")]
+        [SerializeField] private float maxStamina = 100f;
+        [SerializeField] private float staminaDrainRate = 25f; // Habis dalam 4 detik sprint kontinu
+        [SerializeField] private float staminaRegenRate = 20f; // Pulih penuh dalam 5 detik
+        [SerializeField] private float staminaRegenDelay = 0.8f; // Delay sebelum mulai pulih
+        [SerializeField] private float minStaminaToSprint = 15f; // Syarat stamina minimal setelah lelah
 
         [Header("Components")]
         [SerializeField] private ToolController toolController;
@@ -30,6 +38,16 @@ namespace ApiDiBawahTanah.Player
         private Material _highlightMaterial;
         private float _footstepTimer = 0.35f;
         private float _verticalVelocity = -3.0f;
+
+        private float _currentStamina = 100f;
+        private float _regenTimer = 0f;
+        private bool _isSprinting = false;
+        private bool _isExhausted = false;
+
+        public float CurrentStamina => _currentStamina;
+        public float MaxStamina => maxStamina;
+        public bool IsSprinting => _isSprinting;
+        public bool IsExhausted => _isExhausted;
 
         public GridCoord CurrentGridCoord => new GridCoord(
             Mathf.RoundToInt(transform.position.x / cellSize),
@@ -50,6 +68,7 @@ namespace ApiDiBawahTanah.Player
         private void Start()
         {
             CreateHighlightIndicator();
+            Core.GameEvents.TriggerStaminaChanged(_currentStamina, maxStamina, _isExhausted);
         }
 
         private void Update()
@@ -64,6 +83,7 @@ namespace ApiDiBawahTanah.Player
         private void HandleMovement()
         {
             Vector3 inputDir = Vector3.zero;
+            bool sprintInput = false;
 
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
@@ -76,16 +96,57 @@ namespace ApiDiBawahTanah.Player
                 if (kb.sKey.isPressed || kb.downArrowKey.isPressed) v -= 1f;
                 if (kb.wKey.isPressed || kb.upArrowKey.isPressed) v += 1f;
                 inputDir = new Vector3(h, 0f, v).normalized;
+                sprintInput = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
             }
 #else
             float horizontal = Input.GetAxisRaw("Horizontal");
             float vertical = Input.GetAxisRaw("Vertical");
             inputDir = new Vector3(horizontal, 0f, vertical).normalized;
+            sprintInput = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
 #endif
+
+            bool isMoving = inputDir.magnitude > 0.1f;
+
+            // Evaluasi status lelah (bisa lari lagi jika stamina sudah pulih di atas ambang batas)
+            if (_isExhausted && _currentStamina >= minStaminaToSprint)
+            {
+                _isExhausted = false;
+            }
+
+            // Logika Sprint & Konsumsi Stamina
+            if (sprintInput && isMoving && !_isExhausted && _currentStamina > 0f)
+            {
+                _isSprinting = true;
+                _currentStamina = Mathf.Max(0f, _currentStamina - staminaDrainRate * Time.deltaTime);
+                _regenTimer = 0f;
+
+                if (_currentStamina <= 0f)
+                {
+                    _currentStamina = 0f;
+                    _isSprinting = false;
+                    _isExhausted = true;
+                }
+            }
+            else
+            {
+                _isSprinting = false;
+                _regenTimer += Time.deltaTime;
+                if (_regenTimer >= staminaRegenDelay && _currentStamina < maxStamina)
+                {
+                    _currentStamina = Mathf.Min(maxStamina, _currentStamina + staminaRegenRate * Time.deltaTime);
+                    if (_isExhausted && _currentStamina >= minStaminaToSprint)
+                    {
+                        _isExhausted = false;
+                    }
+                }
+            }
+
+            // Kirim notifikasi event stamina ke UI
+            Core.GameEvents.TriggerStaminaChanged(_currentStamina, maxStamina, _isExhausted);
 
             Vector3 moveVelocity = Vector3.zero;
 
-            if (inputDir.magnitude > 0.1f)
+            if (isMoving)
             {
                 // Jika pemain bergerak saat sedang melakukan aksi tusuk/gali, batalkan aksi (GDD 7.3)
                 if (toolController != null && toolController.IsActionInProgress)
@@ -96,18 +157,21 @@ namespace ApiDiBawahTanah.Player
                 if (_animator != null)
                 {
                     _animator.SetBool("IsMoving", true);
-                    _animator.SetFloat("Speed", inputDir.magnitude);
+                    _animator.SetFloat("Speed", _isSprinting ? 2.0f : 1.0f);
+                    _animator.speed = _isSprinting ? 1.6f : 1.0f;
                 }
 
+                float stepInterval = _isSprinting ? 0.20f : 0.36f;
                 _footstepTimer += Time.deltaTime;
-                if (_footstepTimer >= 0.36f)
+                if (_footstepTimer >= stepInterval)
                 {
                     _footstepTimer = 0f;
                     Audio.AudioManager.Instance?.PlayFootstep();
                 }
 
-                transform.forward = Vector3.Slerp(transform.forward, inputDir, Time.deltaTime * 12f);
-                moveVelocity = inputDir * moveSpeed;
+                transform.forward = Vector3.Slerp(transform.forward, inputDir, Time.deltaTime * 14f);
+                float activeSpeed = _isSprinting ? sprintSpeed : moveSpeed;
+                moveVelocity = inputDir * activeSpeed;
             }
             else
             {
@@ -116,6 +180,7 @@ namespace ApiDiBawahTanah.Player
                 {
                     _animator.SetBool("IsMoving", false);
                     _animator.SetFloat("Speed", 0f);
+                    _animator.speed = 1.0f;
                 }
             }
 

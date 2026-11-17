@@ -16,6 +16,7 @@ namespace ApiDiBawahTanah.Core
 
         // Player & Resource events
         public static event Action<float, float> OnWaterChanged;
+        public static event Action<float, float, bool> OnStaminaChanged; // current, max, isExhausted
         public static event Action<int> OnToolChanged;
         public static event Action<int> OnTrenchesLeftChanged;
         public static event Action<int, int, float> OnTrenchChargesChanged; // current, max, regenProgress
@@ -55,6 +56,7 @@ namespace ApiDiBawahTanah.Core
         public static void TriggerTrenchCreated(GridCoord coord) => OnTrenchCreated?.Invoke(coord);
 
         public static void TriggerWaterChanged(float current, float max) => OnWaterChanged?.Invoke(current, max);
+        public static void TriggerStaminaChanged(float current, float max, bool isExhausted) => OnStaminaChanged?.Invoke(current, max, isExhausted);
         public static void TriggerLevelStarted() => OnLevelStarted?.Invoke();
         public static void TriggerToolChanged(int toolIndex) => OnToolChanged?.Invoke(toolIndex);
         public static void TriggerTrenchesLeftChanged(int remaining) => OnTrenchesLeftChanged?.Invoke(remaining);

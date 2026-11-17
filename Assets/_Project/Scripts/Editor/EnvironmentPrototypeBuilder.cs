@@ -59,11 +59,11 @@ namespace ApiDiBawahTanah.Editor
             var groundRoot = new GameObject("Ground_Grid");
             groundRoot.transform.SetParent(rootEnv.transform);
 
-            // Subsurface Peat Slab under entire grid (provides dark seams between tiles)
+            // Subsurface Peat Slab under entire grid (provides dark seams between tiles and acts as unified smooth floor collider)
             var baseSlab = GameObject.CreatePrimitive(PrimitiveType.Cube);
             baseSlab.name = "Subsurface_Peat_Slab";
             baseSlab.transform.SetParent(groundRoot.transform);
-            baseSlab.transform.position = new Vector3((GridWidth * CellSize) / 2f - (CellSize / 2f), -0.6f, (GridHeight * CellSize) / 2f - (CellSize / 2f));
+            baseSlab.transform.position = new Vector3((GridWidth * CellSize) / 2f - (CellSize / 2f), -0.44f, (GridHeight * CellSize) / 2f - (CellSize / 2f));
             baseSlab.transform.localScale = new Vector3(GridWidth * CellSize + 4f, 1f, GridHeight * CellSize + 4f);
             baseSlab.GetComponent<Renderer>().sharedMaterial = borderMat;
 
@@ -91,12 +91,14 @@ namespace ApiDiBawahTanah.Editor
                         continue;
                     }
 
-                    // Solid Ground Tile
+                    // Solid Ground Tile (isTrigger = true so player capsule never bumps into tile seams)
                     var tile = GameObject.CreatePrimitive(PrimitiveType.Cube);
                     tile.name = $"Tile_{x}_{z}";
                     tile.transform.SetParent(groundRoot.transform);
                     tile.transform.position = new Vector3(x * CellSize, isBridge ? 0.04f : 0f, z * CellSize);
                     tile.transform.localScale = new Vector3(CellSize * 0.96f, 0.12f, CellSize * 0.96f);
+                    var tileCol = tile.GetComponent<Collider>();
+                    if (tileCol != null && !isBridge) tileCol.isTrigger = true;
 
                     var rend = tile.GetComponent<Renderer>();
 

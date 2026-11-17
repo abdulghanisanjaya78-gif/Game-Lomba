@@ -29,6 +29,7 @@ namespace ApiDiBawahTanah.Player
         private bool _isHoveringGrid;
         private Material _highlightMaterial;
         private float _footstepTimer = 0.35f;
+        private float _verticalVelocity = -3.0f;
 
         public GridCoord CurrentGridCoord => new GridCoord(
             Mathf.RoundToInt(transform.position.x / cellSize),
@@ -82,6 +83,8 @@ namespace ApiDiBawahTanah.Player
             inputDir = new Vector3(horizontal, 0f, vertical).normalized;
 #endif
 
+            Vector3 moveVelocity = Vector3.zero;
+
             if (inputDir.magnitude > 0.1f)
             {
                 // Jika pemain bergerak saat sedang melakukan aksi tusuk/gali, batalkan aksi (GDD 7.3)
@@ -104,7 +107,7 @@ namespace ApiDiBawahTanah.Player
                 }
 
                 transform.forward = Vector3.Slerp(transform.forward, inputDir, Time.deltaTime * 12f);
-                _characterController.Move(inputDir * (moveSpeed * Time.deltaTime));
+                moveVelocity = inputDir * moveSpeed;
             }
             else
             {
@@ -115,6 +118,19 @@ namespace ApiDiBawahTanah.Player
                     _animator.SetFloat("Speed", 0f);
                 }
             }
+
+            // Gaya tekan grounding kontinu agar CharacterController tidak melayang atau tersangkut di celah lantai
+            if (_characterController.isGrounded)
+            {
+                _verticalVelocity = -3.0f;
+            }
+            else
+            {
+                _verticalVelocity += -9.81f * Time.deltaTime;
+            }
+
+            moveVelocity.y = _verticalVelocity;
+            _characterController.Move(moveVelocity * Time.deltaTime);
         }
 
         private void HandleToolSelectionInput()

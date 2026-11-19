@@ -89,6 +89,9 @@ namespace ApiDiBawahTanah.Player
 
         public void SelectTool(ToolType newTool)
         {
+            // GDD 3: Probe tidak lagi digunakan sebagai alat pemain
+            if (newTool == ToolType.Probe) newTool = ToolType.Water;
+
             if (IsActionInProgress) CancelAction();
 
             CurrentTool = newTool;
@@ -97,10 +100,15 @@ namespace ApiDiBawahTanah.Player
 
         public void CycleTool(int direction)
         {
-            int toolCount = 3;
-            int nextIndex = ((int)CurrentTool + direction) % toolCount;
-            if (nextIndex < 0) nextIndex += toolCount;
-            SelectTool((ToolType)nextIndex);
+            // GDD 3: Hanya berganti antara 2 alat: [1] Water dan [2] Trench
+            if (CurrentTool == ToolType.Water)
+            {
+                SelectTool(ToolType.Trench);
+            }
+            else
+            {
+                SelectTool(ToolType.Water);
+            }
         }
 
         public bool TryUseTool(GridCoord targetCoord, FireGrid grid, Vector3 playerWorldPos, float cellSize)
@@ -134,7 +142,10 @@ namespace ApiDiBawahTanah.Player
             switch (CurrentTool)
             {
                 case ToolType.Probe:
-                    StartTimedAction("Menusuk Tanah...", targetCoord, tuning.probeCastTime);
+                    // GDD 3: Probe dihapus, dialihkan ke Parit / Shovel
+                    CurrentTool = ToolType.Trench;
+                    GameEvents.TriggerToolChanged((int)CurrentTool);
+                    StartTimedAction("Menggali Parit...", targetCoord, tuning.trenchDigTime);
                     return true;
 
                 case ToolType.Water:

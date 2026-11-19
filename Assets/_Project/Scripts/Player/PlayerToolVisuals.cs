@@ -53,7 +53,7 @@ namespace ApiDiBawahTanah.Player
 
         private void HandleActionStarted(string actionName, float duration)
         {
-            if (!string.IsNullOrEmpty(actionName) && (actionName.Contains("Gali") || actionName.Contains("Parit") || actionName.Contains("Dig")))
+            if (!string.IsNullOrEmpty(actionName) && (actionName.Contains("Gali") || actionName.Contains("Parit") || actionName.Contains("Dig") || actionName.Contains("Tusuk") || actionName.Contains("Menusuk")))
             {
                 var anim = GetAnimator();
                 if (anim != null)

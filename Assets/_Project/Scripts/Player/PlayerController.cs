@@ -208,7 +208,6 @@ namespace ApiDiBawahTanah.Player
                 // GDD 3: Tombol 1 (Selang), Tombol 2 (Parit)
                 if (kb.digit1Key.wasPressedThisFrame && toolController != null) toolController.SelectTool(ToolController.ToolType.Water);
                 if (kb.digit2Key.wasPressedThisFrame && toolController != null) toolController.SelectTool(ToolController.ToolType.Trench);
-                if (kb.digit3Key.wasPressedThisFrame && toolController != null) toolController.SelectTool(ToolController.ToolType.Probe);
 
                 // GDD 3: Tombol F memanggil Anjing Pelacak
                 if (kb.fKey.wasPressedThisFrame)
@@ -227,7 +226,6 @@ namespace ApiDiBawahTanah.Player
             {
                 if (Input.GetKeyDown(KeyCode.Alpha1)) toolController.SelectTool(ToolController.ToolType.Water);
                 if (Input.GetKeyDown(KeyCode.Alpha2)) toolController.SelectTool(ToolController.ToolType.Trench);
-                if (Input.GetKeyDown(KeyCode.Alpha3)) toolController.SelectTool(ToolController.ToolType.Probe);
             }
 
             // GDD 3: Tombol F memanggil Anjing Pelacak

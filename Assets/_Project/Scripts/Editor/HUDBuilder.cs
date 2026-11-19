@@ -371,8 +371,9 @@ namespace ApiDiBawahTanah.Editor
             var actionLabel = CreateTMPText("Action_Label", castBarObj.transform,
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 0f),
                 new Vector2(0f, 8f), new Vector2(220f, 24f),
-                "Menusuk Tanah...", 14f, FontStyles.Bold, Color.white, tmpFont);
+                "Menggali Parit...", 14f, FontStyles.Bold, Color.white, tmpFont);
             actionLabel.alignment = TextAlignmentOptions.Center;
+            actionLabel.gameObject.SetActive(false);
 
             var popupLabel = CreateTMPText("Popup_Feedback_Text", castBarObj.transform,
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 0f),
@@ -382,10 +383,11 @@ namespace ApiDiBawahTanah.Editor
             popupLabel.gameObject.SetActive(false);
 
             var actionCastBarUI = castBarObj.AddComponent<ActionCastBarUI>();
-            SetSerializedField(actionCastBarUI, "actionLabelText", actionLabel);
-            SetSerializedField(actionCastBarUI, "fillImage", castFillImg);
-            SetSerializedField(actionCastBarUI, "barRoot", castBarBgObj);
-            SetSerializedField(actionCastBarUI, "popupResultText", popupLabel);
+            SetSerializedField(actionCastBarUI, "actionNameText", actionLabel);
+            SetSerializedField(actionCastBarUI, "fillBarImage", castFillImg);
+            SetSerializedField(actionCastBarUI, "castBarRoot", castBarBgObj);
+            SetSerializedField(actionCastBarUI, "probeResultRoot", popupLabel.gameObject);
+            SetSerializedField(actionCastBarUI, "probeResultText", popupLabel);
 
             var playerGo = GameObject.Find("Firefighter_Player");
             if (playerGo != null)

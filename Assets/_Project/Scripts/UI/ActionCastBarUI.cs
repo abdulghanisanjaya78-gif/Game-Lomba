@@ -41,6 +41,38 @@ namespace ApiDiBawahTanah.UI
             GameEvents.OnCellHeatRevealed -= HandleCellHeatRevealed;
         }
 
+        private void Awake()
+        {
+            if (castBarRoot == null)
+            {
+                var bg = transform.Find("Bar_Background");
+                if (bg != null) castBarRoot = bg.gameObject;
+            }
+            if (actionNameText == null)
+            {
+                var label = transform.Find("Action_Label");
+                if (label != null) actionNameText = label.GetComponent<TextMeshProUGUI>();
+            }
+            if (fillBarImage == null && castBarRoot != null)
+            {
+                var fill = castBarRoot.transform.Find("Bar_Fill");
+                if (fill != null) fillBarImage = fill.GetComponent<Image>();
+            }
+            if (probeResultRoot == null)
+            {
+                var popup = transform.Find("Popup_Feedback_Text");
+                if (popup != null)
+                {
+                    probeResultRoot = popup.gameObject;
+                    if (probeResultText == null) probeResultText = popup.GetComponent<TextMeshProUGUI>();
+                }
+            }
+
+            if (castBarRoot != null) castBarRoot.SetActive(false);
+            if (actionNameText != null) actionNameText.gameObject.SetActive(false);
+            if (probeResultRoot != null) probeResultRoot.SetActive(false);
+        }
+
         private void Start()
         {
             _mainCamera = Camera.main;

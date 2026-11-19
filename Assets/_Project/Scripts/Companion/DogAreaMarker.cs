@@ -11,7 +11,7 @@ namespace ApiDiBawahTanah.Companion
     {
         [Header("Appearance Settings")]
         [SerializeField] private Color ringColor = new Color(0.3f, 0.9f, 1.0f, 0.85f); // Cyan glowing ring
-        [SerializeField] private Color discColor = new Color(0.2f, 0.8f, 1.0f, 0.08f); // Very soft translucent fill
+        [SerializeField] private Color discColor = new Color(0.2f, 0.8f, 1.0f, 0.04f); // Very soft translucent fill
         [SerializeField] private float pulseSpeed = 2.0f;
         [SerializeField] private float lineWidth = 0.18f;
 
@@ -76,14 +76,18 @@ namespace ApiDiBawahTanah.Companion
         private Material CreateTransparentMaterial(Shader shader, Color col)
         {
             Material mat = new Material(shader);
-            mat.color = col;
+            
+            // Set both URP _BaseColor and legacy _Color
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", col);
+            if (mat.HasProperty("_Color")) mat.SetColor("_Color", col);
 
             // Explicitly enable alpha transparency in Universal Render Pipeline
-            mat.SetFloat("_Surface", 1); // 1 = Transparent
-            mat.SetFloat("_Blend", 0);   // 0 = Alpha
+            mat.SetFloat("_Surface", 1f); // 1 = Transparent
+            mat.SetFloat("_Blend", 0f);   // 0 = Alpha
             mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
             mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
             mat.SetInt("_ZWrite", 0);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
             mat.SetOverrideTag("RenderType", "Transparent");
 
@@ -177,14 +181,16 @@ namespace ApiDiBawahTanah.Companion
             {
                 Color c = ringColor;
                 c.a = ringColor.a * alphaMod * (0.80f + 0.20f * Mathf.Sin(Time.time * (pulseSpeed * 1.5f)));
-                _lineRenderer.material.color = c;
+                if (_lineRenderer.material.HasProperty("_BaseColor")) _lineRenderer.material.SetColor("_BaseColor", c);
+                if (_lineRenderer.material.HasProperty("_Color")) _lineRenderer.material.SetColor("_Color", c);
             }
 
             if (_discRenderer != null && _discRenderer.material != null)
             {
                 Color c = discColor;
                 c.a = discColor.a * alphaMod;
-                _discRenderer.material.color = c;
+                if (_discRenderer.material.HasProperty("_BaseColor")) _discRenderer.material.SetColor("_BaseColor", c);
+                if (_discRenderer.material.HasProperty("_Color")) _discRenderer.material.SetColor("_Color", c);
             }
         }
 

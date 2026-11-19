@@ -25203,6 +25203,7 @@ GameObject:
   - component: {fileID: 302350062}
   - component: {fileID: 302350061}
   - component: {fileID: 302350060}
+  - component: {fileID: 302350065}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -25390,6 +25391,26 @@ MonoBehaviour:
   probeHotColor: {r: 1, g: 0.52, b: 0.15, a: 1}
   probeVeryHotColor: {r: 0.95, g: 0.22, b: 0.18, a: 1}
   showDebugHeatmap: 0
+--- !u!114 &302350065
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 302350053}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71935064d31f3e94e8e8cd442932e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ApiDiBawahTanah.Grid.TrenchVisualManager
+  trenchSinglePrefab: {fileID: 1390026890966445649, guid: 0935ae8bde7c75b4ba2dcced35567711, type: 3}
+  trenchEndPrefab: {fileID: 7757687669900584424, guid: 92a9a5ee9d1f6d046b9fac00d1b98396, type: 3}
+  trenchStraightPrefab: {fileID: 5281639670972454236, guid: ed7a2297f380e7c4a8412fc550e32855, type: 3}
+  trenchCornerPrefab: {fileID: 5122198479629459688, guid: 1de3f1c1ca7c69e44abbf41ac24d1da4, type: 3}
+  trenchTeePrefab: {fileID: 1910849290215734966, guid: 7efaf7ee1977f4949b234c732545c1ad, type: 3}
+  trenchCrossPrefab: {fileID: 6201428235022832705, guid: 41cb9138a99187c47930ca5dfd9804a1, type: 3}
+  cellSize: 2
+  trenchRoot: {fileID: 1105771773}
 --- !u!1 &303064620
 GameObject:
   m_ObjectHideFlags: 0
@@ -81362,6 +81383,37 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2ec9acfa321e83a4284ec4b603ac7efd, type: 3}
+--- !u!1 &1105771772
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1105771773}
+  m_Layer: 0
+  m_Name: Trench_Grid
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1105771773
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1105771772}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1493829321}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1106167798
 GameObject:
   m_ObjectHideFlags: 0
@@ -108141,6 +108193,7 @@ Transform:
   - {fileID: 1646599570}
   - {fileID: 1529456461}
   - {fileID: 549897919}
+  - {fileID: 1105771773}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1494217278
@@ -122320,8 +122373,10 @@ Material:
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
+  stringTagMap:
+    RenderType: Opaque
+  disabledShaderPasses:
+  - MOTIONVECTORS
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
@@ -122418,7 +122473,7 @@ Material:
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Color: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
@@ -164026,8 +164081,10 @@ Material:
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
+  stringTagMap:
+    RenderType: Opaque
+  disabledShaderPasses:
+  - MOTIONVECTORS
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
@@ -164124,7 +164181,7 @@ Material:
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 0.2, g: 0.55, b: 0.85, a: 1}
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Color: {r: 0.19999996, g: 0.54999995, b: 0.85, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []

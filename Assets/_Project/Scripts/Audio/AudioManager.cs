@@ -28,6 +28,8 @@ namespace ApiDiBawahTanah.Audio
         [SerializeField] private AudioClip toolSwitchClip;
         [SerializeField] private AudioClip actionErrorClip;
         [SerializeField] private AudioClip wildlifeAlertClip;
+        [SerializeField] private AudioClip dogBarkClip;
+        [SerializeField] private AudioClip dogWhimperClip;
         [SerializeField] private AudioClip[] footstepGrassClips;
 
         // Dedicated AudioSources
@@ -233,6 +235,22 @@ namespace ApiDiBawahTanah.Audio
             {
                 _footstepSource.pitch = Random.Range(0.90f, 1.10f);
                 _footstepSource.PlayOneShot(clip, sfxVolume * masterVolume * 0.40f);
+            }
+        }
+
+        public void PlayDogBark()
+        {
+            if (dogBarkClip != null)
+            {
+                PlaySFX(dogBarkClip, 0.95f, Random.Range(0.95f, 1.05f));
+            }
+        }
+
+        public void PlayDogWhimper()
+        {
+            if (dogWhimperClip != null)
+            {
+                PlaySFX(dogWhimperClip, 0.85f, Random.Range(0.96f, 1.04f));
             }
         }
 

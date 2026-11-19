@@ -127,9 +127,10 @@ namespace ApiDiBawahTanah.Editor
             SetSerializedField(waterGaugeUI, "refillText", refillText);
 
             // ─── 5. Bottom-Center: Tool Selector ───
+            // ─── 5. Bottom-Center: Tool Selector & Dog Companion Hotbar (GDD 3) ───
             var toolPanelObj = CreateUIPanel("Tool_Selector_Panel", canvasObj.transform,
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 28f), new Vector2(490f, 96f));
+                new Vector2(0f, 28f), new Vector2(520f, 96f));
 
             var toolBg = toolPanelObj.AddComponent<Image>();
             toolBg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/panel_grey.png");
@@ -138,16 +139,16 @@ namespace ApiDiBawahTanah.Editor
 
             var toolSelectorUI = toolPanelObj.AddComponent<ToolSelectorUI>();
 
-            string[] toolNames = { "[1] Tusuk Panas", "[2] Siram Air", "[3] Gali Parit" };
-            float slotW = 145f;
-            float slotSpacing = 155f;
+            string[] toolNames = { "[1] Siram Air", "[2] Gali Parit" };
+            float slotW = 150f;
+            float slotSpacing = 162f;
             float startX = -slotSpacing;
 
-            Button[] slotButtons = new Button[3];
-            GameObject[] frameOverlays = new GameObject[3];
+            Button[] slotButtons = new Button[2];
+            GameObject[] frameOverlays = new GameObject[2];
             TextMeshProUGUI trenchBadgeText = null;
 
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 2; i++)
             {
                 var slotObj = CreateUIPanel($"Tool_Slot_{i}", toolPanelObj.transform,
                     new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
@@ -176,10 +177,10 @@ namespace ApiDiBawahTanah.Editor
                 frameImg.fillCenter = false;
                 frameImg.raycastTarget = false;
                 frameImg.color = new Color(1.0f, 0.85f, 0.2f, 1.0f);
-                frameObj.SetActive(i == 1); // Slot 1 (Siram) is starting tool
+                frameObj.SetActive(i == 0); // Slot 0 (Siram) is starting active tool
                 frameOverlays[i] = frameObj;
 
-                if (i == 2)
+                if (i == 1) // Slot 1: Gali Parit
                 {
                     var badgeObj = CreateUIPanel("Trench_Badge", slotObj.transform,
                         new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 0.5f),
@@ -192,14 +193,71 @@ namespace ApiDiBawahTanah.Editor
                     trenchBadgeText = CreateTMPText("Count_Text", badgeObj.transform,
                         new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                         Vector2.zero, new Vector2(44f, 20f),
-                        "6/6", 13f, FontStyles.Bold, Color.white, tmpFont);
+                        "3/5", 13f, FontStyles.Bold, Color.white, tmpFont);
                     trenchBadgeText.alignment = TextAlignmentOptions.Center;
                 }
             }
 
+            // Companion Slot: [F] Panggil Anjing
+            var dogSlotObj = CreateUIPanel("Dog_Companion_Slot", toolPanelObj.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(startX + (2 * slotSpacing), 0f), new Vector2(slotW, 68f));
+
+            var dogSlotImg = dogSlotObj.AddComponent<Image>();
+            dogSlotImg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_depth_flat.png");
+            dogSlotImg.type = Image.Type.Sliced;
+            dogSlotImg.color = new Color(0.20f, 0.28f, 0.35f, 1.0f);
+
+            var dogBtn = dogSlotObj.AddComponent<Button>();
+
+            var dogLbl = CreateTMPText("Dog_Label", dogSlotObj.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -2f), new Vector2(slotW - 12f, 40f),
+                "[F] Anjing", 15f, FontStyles.Bold, new Color(0.95f, 0.98f, 1.0f), tmpFont);
+            dogLbl.alignment = TextAlignmentOptions.Center;
+
+            // Ready Glow Frame
+            var dogGlowObj = CreateUIPanel("Ready_Glow", dogSlotObj.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(slotW + 8f, 76f));
+            var dogGlowImg = dogGlowObj.AddComponent<Image>();
+            dogGlowImg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_rectangle_border.png");
+            dogGlowImg.type = Image.Type.Sliced;
+            dogGlowImg.fillCenter = false;
+            dogGlowImg.raycastTarget = false;
+            dogGlowImg.color = new Color(0.3f, 0.85f, 1.0f, 0.9f);
+
+            // Cooldown Overlay (Radial Fill)
+            var cdOverlayObj = CreateUIPanel("Cooldown_Overlay", dogSlotObj.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(slotW, 68f));
+            var cdOverlayImg = cdOverlayObj.AddComponent<Image>();
+            cdOverlayImg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_depth_flat.png");
+            cdOverlayImg.type = Image.Type.Filled;
+            cdOverlayImg.fillMethod = Image.FillMethod.Radial360;
+            cdOverlayImg.fillOrigin = (int)Image.Origin360.Top;
+            cdOverlayImg.color = new Color(0.1f, 0.1f, 0.12f, 0.85f);
+            cdOverlayObj.SetActive(false);
+
+            // Cooldown Timer Text
+            var cdText = CreateTMPText("CD_Text", dogSlotObj.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(slotW, 40f),
+                "20s", 16f, FontStyles.Bold, new Color(1.0f, 0.85f, 0.3f), tmpFont);
+            cdText.alignment = TextAlignmentOptions.Center;
+            cdText.gameObject.SetActive(false);
+
+            var dogCooldownUI = dogSlotObj.AddComponent<DogCooldownUI>();
+            SetSerializedField(dogCooldownUI, "callButton", dogBtn);
+            SetSerializedField(dogCooldownUI, "cooldownOverlay", cdOverlayImg);
+            SetSerializedField(dogCooldownUI, "readyGlow", dogGlowImg);
+            SetSerializedField(dogCooldownUI, "cooldownText", cdText);
+            SetSerializedField(dogCooldownUI, "hotkeyText", dogLbl);
+
             SetSerializedField(toolSelectorUI, "toolButtons", slotButtons);
             SetSerializedField(toolSelectorUI, "activeFrames", frameOverlays);
             SetSerializedField(toolSelectorUI, "trenchCountText", trenchBadgeText);
+            SetSerializedField(toolSelectorUI, "slotToolTypes", new ToolController.ToolType[] { ToolController.ToolType.Water, ToolController.ToolType.Trench });
 
             // ─── 6. Top-Center: Mission Timer Banner ───
             var timerBannerObj = CreateUIPanel("Mission_Timer_Banner", canvasObj.transform,

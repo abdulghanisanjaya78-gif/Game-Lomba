@@ -32,6 +32,11 @@ namespace ApiDiBawahTanah.Core
         public static event Action OnLevelStarted;
         public static event Action<bool, string> OnLevelEnded;
 
+        // Dog Companion events (GDD 10.6 & GDD 3)
+        public static event Action OnDogCalled;
+        public static event Action<float, float> OnDogCooldownChanged; // current, max
+        public static event Action<GridCoord, int, float> OnDogAreaMarked; // coord, radius, duration
+
         // Wildlife events (GDD 7.5 Organic Clues)
         public static event Action<Wildlife.WildlifeAgent, string> OnWildlifeAgitated;
         public static event Action<Wildlife.WildlifeAgent> OnWildlifeFleeing;
@@ -69,6 +74,10 @@ namespace ApiDiBawahTanah.Core
         public static void TriggerEmberSpawned(GridCoord coord) => OnEmberSpawned?.Invoke(coord);
 
         public static void TriggerLevelEnded(bool won, string reason) => OnLevelEnded?.Invoke(won, reason);
+
+        public static void TriggerDogCalled() => OnDogCalled?.Invoke();
+        public static void TriggerDogCooldownChanged(float current, float max) => OnDogCooldownChanged?.Invoke(current, max);
+        public static void TriggerDogAreaMarked(GridCoord coord, int radius, float duration) => OnDogAreaMarked?.Invoke(coord, radius, duration);
 
         public static void TriggerWildlifeAgitated(Wildlife.WildlifeAgent agent, string reason) => OnWildlifeAgitated?.Invoke(agent, reason);
         public static void TriggerWildlifeFleeing(Wildlife.WildlifeAgent agent) => OnWildlifeFleeing?.Invoke(agent);

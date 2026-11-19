@@ -200,31 +200,48 @@ namespace ApiDiBawahTanah.Player
 
         private void HandleToolSelectionInput()
         {
-            if (toolController == null) return;
-
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
             var mouse = Mouse.current;
             if (kb != null)
             {
-                if (kb.digit1Key.wasPressedThisFrame) toolController.SelectTool(ToolController.ToolType.Probe);
-                if (kb.digit2Key.wasPressedThisFrame) toolController.SelectTool(ToolController.ToolType.Water);
-                if (kb.digit3Key.wasPressedThisFrame) toolController.SelectTool(ToolController.ToolType.Trench);
+                // GDD 3: Tombol 1 (Selang), Tombol 2 (Parit)
+                if (kb.digit1Key.wasPressedThisFrame && toolController != null) toolController.SelectTool(ToolController.ToolType.Water);
+                if (kb.digit2Key.wasPressedThisFrame && toolController != null) toolController.SelectTool(ToolController.ToolType.Trench);
+                if (kb.digit3Key.wasPressedThisFrame && toolController != null) toolController.SelectTool(ToolController.ToolType.Probe);
+
+                // GDD 3: Tombol F memanggil Anjing Pelacak
+                if (kb.fKey.wasPressedThisFrame)
+                {
+                    Companion.DogCompanion.Instance?.CallDog();
+                }
             }
-            if (mouse != null)
+            if (mouse != null && toolController != null)
             {
                 float scroll = mouse.scroll.ReadValue().y;
                 if (scroll > 0.1f) toolController.CycleTool(-1);
                 else if (scroll < -0.1f) toolController.CycleTool(1);
             }
 #else
-            if (Input.GetKeyDown(KeyCode.Alpha1)) toolController.SelectTool(ToolController.ToolType.Probe);
-            if (Input.GetKeyDown(KeyCode.Alpha2)) toolController.SelectTool(ToolController.ToolType.Water);
-            if (Input.GetKeyDown(KeyCode.Alpha3)) toolController.SelectTool(ToolController.ToolType.Trench);
+            if (toolController != null)
+            {
+                if (Input.GetKeyDown(KeyCode.Alpha1)) toolController.SelectTool(ToolController.ToolType.Water);
+                if (Input.GetKeyDown(KeyCode.Alpha2)) toolController.SelectTool(ToolController.ToolType.Trench);
+                if (Input.GetKeyDown(KeyCode.Alpha3)) toolController.SelectTool(ToolController.ToolType.Probe);
+            }
 
-            float scroll = Input.GetAxis("Mouse ScrollWheel");
-            if (scroll > 0.05f) toolController.CycleTool(-1);
-            else if (scroll < -0.05f) toolController.CycleTool(1);
+            // GDD 3: Tombol F memanggil Anjing Pelacak
+            if (Input.GetKeyDown(KeyCode.F))
+            {
+                Companion.DogCompanion.Instance?.CallDog();
+            }
+
+            if (toolController != null)
+            {
+                float scroll = Input.GetAxis("Mouse ScrollWheel");
+                if (scroll > 0.05f) toolController.CycleTool(-1);
+                else if (scroll < -0.05f) toolController.CycleTool(1);
+            }
 #endif
         }
 

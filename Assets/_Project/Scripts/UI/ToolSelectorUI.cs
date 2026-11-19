@@ -12,11 +12,12 @@ namespace ApiDiBawahTanah.UI
         [SerializeField] private Button[] toolButtons;
         [SerializeField] private GameObject[] activeFrames;
         [SerializeField] private TextMeshProUGUI trenchCountText;
+        [SerializeField] private ToolController.ToolType[] slotToolTypes = new ToolController.ToolType[] { ToolController.ToolType.Water, ToolController.ToolType.Trench };
 
         [Header("Polish")]
         [SerializeField] private float selectedScale = 1.06f;
 
-        private int _currentToolIndex = 1; // Default slot 1: Siram Air
+        private ToolController.ToolType _currentTool = ToolController.ToolType.Water;
 
         private void Awake()
         {
@@ -42,7 +43,7 @@ namespace ApiDiBawahTanah.UI
             var tc = Object.FindAnyObjectByType<ToolController>();
             if (tc != null)
             {
-                _currentToolIndex = (int)tc.CurrentTool;
+                _currentTool = tc.CurrentTool;
                 HandleTrenchesLeftChanged(tc.RemainingTrenches);
             }
             UpdateSlotsVisual();
@@ -53,7 +54,7 @@ namespace ApiDiBawahTanah.UI
             var tc = Object.FindAnyObjectByType<ToolController>();
             if (tc != null)
             {
-                _currentToolIndex = (int)tc.CurrentTool;
+                _currentTool = tc.CurrentTool;
                 HandleTrenchesLeftChanged(tc.RemainingTrenches);
             }
             UpdateSlotsVisual();
@@ -61,14 +62,14 @@ namespace ApiDiBawahTanah.UI
 
         public void Initialize(int startingTool, int maxTrenches)
         {
-            _currentToolIndex = startingTool;
+            _currentTool = (ToolController.ToolType)startingTool;
             UpdateSlotsVisual();
             HandleTrenchesLeftChanged(maxTrenches);
         }
 
         private void HandleToolChanged(int toolIndex)
         {
-            _currentToolIndex = toolIndex;
+            _currentTool = (ToolController.ToolType)toolIndex;
             UpdateSlotsVisual();
         }
 
@@ -84,7 +85,7 @@ namespace ApiDiBawahTanah.UI
             }
             else
             {
-                int max = (gm != null && gm.CurrentLevelData != null) ? gm.CurrentLevelData.maxTrenches : 6;
+                int max = (gm != null && gm.CurrentLevelData != null) ? gm.CurrentLevelData.maxTrenches : 5;
                 trenchCountText.text = $"{remaining}/{max}";
                 trenchCountText.color = remaining > 0 ? Color.white : new Color(1f, 0.35f, 0.35f, 1f);
             }
@@ -102,8 +103,9 @@ namespace ApiDiBawahTanah.UI
                 var btn = toolButtons[i];
                 if (btn == null) continue;
 
-                bool isSelected = (i == _currentToolIndex);
-                bool isTrench = (i == 2);
+                ToolController.ToolType assignedType = (slotToolTypes != null && i < slotToolTypes.Length) ? slotToolTypes[i] : (ToolController.ToolType)i;
+                bool isSelected = (assignedType == _currentTool);
+                bool isTrench = (assignedType == ToolController.ToolType.Trench);
 
                 // Highlight border frame
                 if (activeFrames != null && i < activeFrames.Length && activeFrames[i] != null)
@@ -130,12 +132,13 @@ namespace ApiDiBawahTanah.UI
             }
         }
 
-        public void OnSlotClicked(int toolIndex)
+        public void OnSlotClicked(int slotIndex)
         {
             var tc = Object.FindAnyObjectByType<ToolController>();
             if (tc != null)
             {
-                tc.SelectTool((ToolController.ToolType)toolIndex);
+                ToolController.ToolType targetTool = (slotToolTypes != null && slotIndex < slotToolTypes.Length) ? slotToolTypes[slotIndex] : (ToolController.ToolType)slotIndex;
+                tc.SelectTool(targetTool);
             }
         }
 

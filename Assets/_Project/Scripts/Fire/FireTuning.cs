@@ -79,6 +79,24 @@ namespace ApiDiBawahTanah.Fire
         public float rainHeatDrop = 0.08f;        // Penurunan heat per detik saat hujan
         public float rainMoistureGain = 0.08f;    // Kenaikan moisture per detik saat hujan
 
+        [Header("10. Dog Companion (GDD 10.6 & GDD 3)")]
+        [Tooltip("Kecepatan lari anjing saat merespons panggilan (m/s)")]
+        public float dogSpeed = 5.0f;
+        [Tooltip("Jarak anjing mengikuti pemain saat pasif (meter, ~2.5 sel)")]
+        public float dogFollowDistance = 4.5f;
+        [Tooltip("Radius deteksi pasif anjing mencium bara (meter, 6 sel)")]
+        public float dogSenseRadius = 12.0f;
+        [Tooltip("Cooldown panggilan anjing normal (detik)")]
+        public float dogCallCooldown = 20.0f;
+        [Tooltip("Cooldown panggilan anjing jika tidak ada bara tersembunyi (detik)")]
+        public float dogEmptyCooldown = 10.0f;
+        [Tooltip("Radius area sorot anjing dalam satuan sel (default 2 = 5x5 sel)")]
+        public int dogAreaRadius = 2;
+        [Tooltip("Durasi area sorot lingkaran berdenyut di tanah (detik)")]
+        public float dogHighlightDuration = 10.0f;
+        [Tooltip("Durasi anjing menggonggong di lokasi bara sebelum kembali (detik)")]
+        public float dogBarkDuration = 3.5f;
+
         // Helper calculation for dynamic drying rate at time t
         public float GetDynamicDryRate(float sessionTime)
         {

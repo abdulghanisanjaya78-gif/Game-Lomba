@@ -19,21 +19,59 @@ namespace ApiDiBawahTanah.Player
         [Tooltip("The water tank backpack worn on the back")]
         [SerializeField] private GameObject backpackTankVisual;
 
-        private Animator _animator;
+        [SerializeField] private Animator _animator;
+
+        private Animator GetAnimator()
+        {
+            if (_animator == null)
+            {
+                _animator = GetComponent<Animator>() ?? GetComponentInChildren<Animator>();
+            }
+            return _animator;
+        }
 
         private void Awake()
         {
-            _animator = GetComponentInChildren<Animator>();
+            GetAnimator();
         }
 
         private void OnEnable()
         {
             GameEvents.OnToolChanged += HandleToolChanged;
+            GameEvents.OnActionStarted += HandleActionStarted;
+            GameEvents.OnActionCompleted += HandleActionEnded;
+            GameEvents.OnActionCancelled += HandleActionEnded;
         }
 
         private void OnDisable()
         {
             GameEvents.OnToolChanged -= HandleToolChanged;
+            GameEvents.OnActionStarted -= HandleActionStarted;
+            GameEvents.OnActionCompleted -= HandleActionEnded;
+            GameEvents.OnActionCancelled -= HandleActionEnded;
+        }
+
+        private void HandleActionStarted(string actionName, float duration)
+        {
+            if (!string.IsNullOrEmpty(actionName) && (actionName.Contains("Gali") || actionName.Contains("Parit") || actionName.Contains("Dig")))
+            {
+                var anim = GetAnimator();
+                if (anim != null)
+                {
+                    anim.SetBool("IsDigging", true);
+                    anim.CrossFadeInFixedTime("Dig_Shovel", 0.12f);
+                }
+            }
+        }
+
+        private void HandleActionEnded()
+        {
+            var anim = GetAnimator();
+            if (anim != null)
+            {
+                anim.SetBool("IsDigging", false);
+                anim.CrossFadeInFixedTime("Idle", 0.18f);
+            }
         }
 
         private void Start()
@@ -81,10 +119,7 @@ namespace ApiDiBawahTanah.Player
                 backpackTankVisual.SetActive(true);
             }
 
-            if (_animator != null)
-            {
-                _animator.SetBool("IsWaterTool", isWater);
-            }
+            GetAnimator()?.SetBool("IsWaterTool", isWater);
         }
 
         public void SetShovelVisual(GameObject visual)

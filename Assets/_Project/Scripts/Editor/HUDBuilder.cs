@@ -71,59 +71,61 @@ namespace ApiDiBawahTanah.Editor
                 tmpFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
             }
 
-            // ─── 4. Bottom-Left: Water Gauge Panel ───
+            // ─── 4. Bottom-Left: Custom Jerrycan Water Gauge Panel (User Custom Design) ───
             var waterPanelObj = CreateUIPanel("Water_Gauge_Panel", canvasObj.transform,
                 new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f),
-                new Vector2(36f, 32f), new Vector2(360f, 130f));
+                new Vector2(24f, 24f), new Vector2(330f, 138f));
 
-            var waterBg = waterPanelObj.AddComponent<Image>();
-            waterBg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/panel_blue.png");
-            waterBg.type = Image.Type.Sliced;
-            waterBg.color = new Color(0.10f, 0.12f, 0.18f, 0.90f);
+            // A. Frame Layer: 3D Jerrycan Tank + Hose + Empty Capsule Frame
+            var waterFrameObj = CreateUIPanel("Water_Frame", waterPanelObj.transform,
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var waterFrameImg = waterFrameObj.AddComponent<Image>();
+            waterFrameImg.sprite = LoadSprite("Assets/_Project/Textures/UI/WaterBar_HD_Frame.png");
+            waterFrameImg.raycastTarget = false;
 
-            var waterTitle = CreateTMPText("Title_Text", waterPanelObj.transform,
-                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(16f, -14f), new Vector2(-32f, 28f),
-                "TANGKI AIR PEMADAM", 17f, FontStyles.Bold, new Color(0.9f, 0.95f, 1.0f, 1.0f), tmpFont);
-            waterTitle.alignment = TextAlignmentOptions.Left;
-
-            var barBgObj = CreateUIPanel("Bar_Background", waterPanelObj.transform,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, -4f), new Vector2(310f, 28f));
-            var barBgImg = barBgObj.AddComponent<Image>();
-            barBgImg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/slide_horizontal_grey.png");
-            barBgImg.type = Image.Type.Sliced;
-            barBgImg.color = new Color(0.18f, 0.20f, 0.25f, 1.0f);
-
-            var barFillObj = CreateUIPanel("Bar_Fill", barBgObj.transform,
-                new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(0.5f, 0.5f),
+            // B. Fill Layer: Glossy Liquid Bar Fill (drains horizontally from right to left)
+            var barFillObj = CreateUIPanel("Bar_Fill", waterPanelObj.transform,
+                new Vector2(0.3032f, 0.2415f), new Vector2(0.8599f, 0.4280f), new Vector2(0f, 0.5f),
                 Vector2.zero, Vector2.zero);
             var barFillImg = barFillObj.AddComponent<Image>();
-            barFillImg.sprite = LoadSprite("Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/slide_horizontal_color.png");
+            barFillImg.sprite = LoadSprite("Assets/_Project/Textures/UI/WaterBar_HD_Fill.png");
             barFillImg.type = Image.Type.Filled;
             barFillImg.fillMethod = Image.FillMethod.Horizontal;
+            barFillImg.fillOrigin = (int)Image.OriginHorizontal.Left;
             barFillImg.fillAmount = 1.0f;
-            barFillImg.color = new Color(0.0f, 0.90f, 1.0f, 1.0f);
+            barFillImg.color = Color.white;
+            barFillImg.raycastTarget = false;
 
-            var readoutText = CreateTMPText("Readout_Text", barBgObj.transform,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(280f, 26f),
-                "100 / 100 L", 16f, FontStyles.Bold, Color.white, tmpFont);
+            // C. Droplet Icon Layer: Left side inside the liquid capsule
+            var dropletObj = CreateUIPanel("Water_Droplet", waterPanelObj.transform,
+                new Vector2(0.320f, 0.260f), new Vector2(0.368f, 0.410f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, Vector2.zero);
+            var dropImg = dropletObj.AddComponent<Image>();
+            dropImg.sprite = LoadSprite("Assets/_Project/Textures/UI/WaterBar_HD_Droplet.png");
+            dropImg.raycastTarget = false;
+
+            // D. Readout Text: Volume display above the capsule bar
+            var readoutText = CreateTMPText("Readout_Text", waterPanelObj.transform,
+                new Vector2(0.30f, 0.45f), new Vector2(0.86f, 0.68f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, Vector2.zero,
+                "20 / 20 L", 13f, FontStyles.Bold, new Color(0.92f, 0.96f, 1.0f, 1.0f), tmpFont);
             readoutText.alignment = TextAlignmentOptions.Center;
 
+            // E. Refill Badge: Pulses when near canal
             var refillBadge = CreateUIPanel("Refill_Badge", waterPanelObj.transform,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 16f), new Vector2(300f, 22f));
+                new Vector2(0.25f, 0f), new Vector2(0.90f, 0.20f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, Vector2.zero);
             var refillText = CreateTMPText("Refill_Text", refillBadge.transform,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(300f, 22f),
-                "[ ! ] MENGISI AIR DARI KANAL...", 13f, FontStyles.Bold, new Color(0.2f, 1.0f, 0.7f, 1.0f), tmpFont);
+                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
+                Vector2.zero, Vector2.zero,
+                "[ ! ] MENGISI AIR DARI KANAL...", 12f, FontStyles.Bold, new Color(0.2f, 1.0f, 0.7f, 1.0f), tmpFont);
             refillText.alignment = TextAlignmentOptions.Center;
+            refillBadge.SetActive(false);
 
             var waterGaugeUI = waterPanelObj.AddComponent<WaterGaugeUI>();
-            SetSerializedField(waterGaugeUI, "waterFillImage", barFillImg);
-            SetSerializedField(waterGaugeUI, "waterText", readoutText);
-            SetSerializedField(waterGaugeUI, "refillBadge", refillBadge);
+            SetSerializedField(waterGaugeUI, "fillBarImage", barFillImg);
+            SetSerializedField(waterGaugeUI, "readoutText", readoutText);
+            SetSerializedField(waterGaugeUI, "refillBadgeObject", refillBadge);
             SetSerializedField(waterGaugeUI, "refillText", refillText);
 
             // ─── 5. Bottom-Center: Tool Selector ───

@@ -14,9 +14,9 @@ namespace ApiDiBawahTanah.UI
         [SerializeField] private TextMeshProUGUI refillText;
 
         [Header("Styling")]
-        [SerializeField] private Color normalColor = new Color(0.0f, 0.85f, 1.0f, 1.0f);     // Vibrant cyan
-        [SerializeField] private Color lowWaterColor = new Color(1.0f, 0.4f, 0.2f, 1.0f);    // Warning orange
-        [SerializeField] private Color emptyColor = new Color(0.95f, 0.2f, 0.2f, 1.0f);     // Critical red
+        [SerializeField] private Color normalColor = Color.white;                             // Natural sprite glossy blue
+        [SerializeField] private Color lowWaterColor = new Color(1.0f, 0.7f, 0.3f, 1.0f);    // Warning amber
+        [SerializeField] private Color emptyColor = new Color(1.0f, 0.35f, 0.35f, 1.0f);     // Critical red
         [SerializeField] private float smoothSpeed = 10f;
 
         private float _targetFill = 1.0f;
@@ -24,6 +24,29 @@ namespace ApiDiBawahTanah.UI
         private float _currentAmount = 100f;
         private float _maxAmount = 100f;
         private bool _isRefilling = false;
+
+        private void Awake()
+        {
+            if (fillBarImage == null)
+            {
+                var fill = transform.Find("Bar_Fill") ?? transform.Find("Water_Fill");
+                if (fill != null) fillBarImage = fill.GetComponent<Image>();
+            }
+            if (readoutText == null)
+            {
+                var txt = transform.Find("Readout_Text") ?? transform.Find("Bar_Fill/Readout_Text");
+                if (txt != null) readoutText = txt.GetComponent<TextMeshProUGUI>();
+            }
+            if (refillBadgeObject == null)
+            {
+                var badge = transform.Find("Refill_Badge");
+                if (badge != null)
+                {
+                    refillBadgeObject = badge.gameObject;
+                    if (refillText == null) refillText = badge.GetComponentInChildren<TextMeshProUGUI>();
+                }
+            }
+        }
 
         private void OnEnable()
         {

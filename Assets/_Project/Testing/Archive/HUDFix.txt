@@ -1,0 +1,10 @@
+Tool_Slot_0 type->Simple
+Tool_Slot_1 type->Simple
+Dog_Companion_Slot type->Simple
+HUD_Pause_Button type->Simple
+Highlight0 type->Simple
+Highlight1 type->Simple
+Tank_Icon preserveAspect=true
+stamFill null=False
+Stamina_Fill old type=Filled old sprite=slide_horizontal_color
+Stamina_Fill sprite->ui_stamina_bar_fill

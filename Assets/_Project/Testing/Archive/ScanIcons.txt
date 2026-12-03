@@ -1,0 +1,20 @@
+UI textures count=12
+TEX: Assets/_Project/Textures/UI/ui_hose_bar_bg.png
+TEX: Assets/_Project/Textures/UI/ui_hose_bar_fill.png
+TEX: Assets/_Project/Textures/UI/ui_stamina_bar_bg.png
+TEX: Assets/_Project/Textures/UI/ui_stamina_bar_fill.png
+TEX: Assets/_Project/Textures/UI/ui_stamina_icon.png
+TEX: Assets/_Project/Textures/UI/ui_tank_backpack.png
+TEX: Assets/_Project/Textures/UI/WaterBar_Extracted_Fill.png
+TEX: Assets/_Project/Textures/UI/WaterBar_Extracted_Frame.png
+TEX: Assets/_Project/Textures/UI/WaterBar_HD_Droplet.png
+TEX: Assets/_Project/Textures/UI/WaterBar_HD_Fill.png
+TEX: Assets/_Project/Textures/UI/WaterBar_HD_Frame.png
+TEX: Assets/_Project/Textures/UI/WaterBar_Original_Cutout.png
+Slot0 label text="[1] Siram Air" fs=15
+Slot0 highlight sprite=button_rectangle_border
+Slot1 label text="[2] Gali Parit" fs=15
+Slot1 highlight sprite=button_rectangle_border
+Dog label text="[F] Anjing" fs=15
+Pause label text="||" fs=22
+Timer header text="SISA WAKTU MISI" fs=12

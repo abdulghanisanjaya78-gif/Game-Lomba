@@ -33,20 +33,20 @@ namespace ApiDiBawahTanah.Editor
             var rootEnv = new GameObject("--- ENVIRONMENT ---");
             Undo.RegisterCreatedObjectUndo(rootEnv, "Generate Environment");
 
-            // 2. Materials Setup (Tuned for warm tropical peatland palette matching Concept Art)
-            var peatMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_PeatGround.mat", new Color(0.38f, 0.46f, 0.20f)); // Lumut gambut hijau zaitun subur
-            var dryPeatMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_DryPeat.mat", new Color(0.46f, 0.52f, 0.24f)); // Gambut kering keemasan
-            var sanctuaryMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_SanctuaryGround.mat", new Color(0.22f, 0.42f, 0.16f)); // Lumut rimba hijau tua
-            var charredMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_CharredPeat.mat", new Color(0.13f, 0.11f, 0.10f)); // Gambut terbakar pekat
-            var dirtRoadMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_DirtRoad.mat", new Color(0.58f, 0.46f, 0.26f)); // Jalan tanah setapak
-            var villageMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_VillageGround.mat", new Color(0.46f, 0.36f, 0.22f)); // Pelataran tanah desa
-            var waterMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_CanalWater.mat", new Color(0.18f, 0.50f, 0.56f, 0.90f), true); // Air sungai jernih
-            var borderMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_BorderCliff.mat", new Color(0.18f, 0.14f, 0.11f)); // Tebing pembatas
-            var bridgeMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_BridgeWood.mat", new Color(0.58f, 0.42f, 0.28f)); // Kayu jembatan
-            var lilyMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_LilyPad.mat", new Color(0.24f, 0.62f, 0.20f)); // Teratai hijau cerah
+            // 2. Materials Setup (Tuned for Clean Daylight Farmstead)
+            var peatMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_PeatGround.mat", new Color(0.42f, 0.76f, 0.22f)); // Fresh vibrant green (#6BC238)
+            var dryPeatMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_DryPeat.mat", new Color(0.60f, 0.82f, 0.26f)); // Warm golden meadow (#99D142)
+            var sanctuaryMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_SanctuaryGround.mat", new Color(0.30f, 0.68f, 0.20f)); // Orchard green
+            var charredMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_CharredPeat.mat", new Color(0.32f, 0.24f, 0.16f)); // Scorched earth
+            var dirtRoadMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_DirtRoad.mat", new Color(0.78f, 0.62f, 0.40f)); // Warm farm path
+            var villageMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_VillageGround.mat", new Color(0.52f, 0.38f, 0.25f)); // Cultivated patch soil
+            var waterMat = GetOrCreateWaterMaterial("Assets/_Project/Data/Mat_CanalWater.mat"); // Authentic Peatland Air Hitam River
+            var borderMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_BorderCliff.mat", new Color(0.70f, 0.58f, 0.42f)); // Warm cliff stone
+            var bridgeMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_BridgeWood.mat", new Color(0.65f, 0.48f, 0.32f)); // Warm wooden bridge
+            var lilyMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_LilyPad.mat", new Color(0.24f, 0.75f, 0.22f)); // Teratai hijau segar
             var lilyFlowerMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_LilyFlower.mat", new Color(0.98f, 0.68f, 0.78f)); // Bunga teratai pink
-            var emberMat = GetOrCreateEmberMaterial("Assets/_Project/Data/Mat_EmberGlow.mat", new Color(1.0f, 0.45f, 0.04f)); // Rekahan bara api
-            var windowGlowMat = GetOrCreateWindowGlowMaterial("Assets/_Project/Data/Mat_WindowGlow.mat", new Color(1.0f, 0.78f, 0.24f)); // Cahaya jendela desa
+            var emberMat = GetOrCreateEmberMaterial("Assets/_Project/Data/Mat_EmberGlow.mat", new Color(1.000f, 0.400f, 0.050f)); // Bright orange ember
+            var windowGlowMat = GetOrCreateWindowGlowMaterial("Assets/_Project/Data/Mat_WindowGlow.mat", new Color(1.000f, 0.880f, 0.350f)); // Warm window glow
 
             // Kalimantan House Materials
             var houseRoofMat = GetOrCreateMaterial("Assets/_Project/Data/Mat_House_Roof.mat", new Color(0.50f, 0.35f, 0.26f)); // Sirap Ulin hangat
@@ -96,7 +96,7 @@ namespace ApiDiBawahTanah.Editor
                     tile.name = $"Tile_{x}_{z}";
                     tile.transform.SetParent(groundRoot.transform);
                     tile.transform.position = new Vector3(x * CellSize, isBridge ? 0.04f : 0f, z * CellSize);
-                    tile.transform.localScale = new Vector3(CellSize * 0.96f, 0.12f, CellSize * 0.96f);
+                    tile.transform.localScale = new Vector3(CellSize * 0.985f, 0.12f, CellSize * 0.985f);
                     var tileCol = tile.GetComponent<Collider>();
                     if (tileCol != null && !isBridge) tileCol.isTrigger = true;
 
@@ -308,6 +308,80 @@ namespace ApiDiBawahTanah.Editor
                 SpawnProp(palmShortAsset, villageRoot.transform, "Village_Palm_1", new Vector3(38.0f, 0.05f, 22.0f), 1.6f);
                 SpawnProp(palmShortAsset, villageRoot.transform, "Village_Palm_2", new Vector3(57.0f, 0.05f, 13.0f), 1.6f);
                 SpawnProp(palmShortAsset, villageRoot.transform, "Village_Palm_3", new Vector3(47.0f, 0.05f, 15.0f), 1.4f);
+            }
+
+            // 5. Cozy Farmstead Pumpkin Patch, Log Fences, and Stone Steps
+            SetupCozyFarmsteadVillageProps(villageRoot.transform);
+        }
+
+        private static void SetupCozyFarmsteadVillageProps(Transform parent)
+        {
+            var patchRoot = new GameObject("Cozy_Pumpkin_Farm");
+            patchRoot.transform.SetParent(parent);
+
+            var pumpkinAsset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ThirdParty/Kenney/NatureKit/crop_pumpkin.fbx");
+            var fenceAsset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ThirdParty/Kenney/NatureKit/fence_simple.fbx");
+            var dirtRowAsset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ThirdParty/Kenney/NatureKit/crops_dirtRow.fbx");
+            var treeOakAsset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ThirdParty/Kenney/NatureKit/tree_oak.fbx");
+            var flowerYellow = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ThirdParty/Kenney/NatureKit/flower_yellowA.fbx");
+            var cliffSteps = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ThirdParty/Kenney/NatureKit/cliff_steps_stone.fbx");
+
+            // Labu di pelataran desa
+            if (pumpkinAsset != null)
+            {
+                Vector3[] posList = new Vector3[]
+                {
+                    new Vector3(45.0f, 0.05f, 13.0f), new Vector3(46.5f, 0.05f, 13.2f), new Vector3(48.0f, 0.05f, 12.9f),
+                    new Vector3(49.5f, 0.05f, 13.1f), new Vector3(51.0f, 0.05f, 13.0f),
+                    new Vector3(45.2f, 0.05f, 14.8f), new Vector3(46.8f, 0.05f, 15.0f), new Vector3(48.2f, 0.05f, 14.7f),
+                    new Vector3(49.8f, 0.05f, 15.1f), new Vector3(51.2f, 0.05f, 14.9f),
+                };
+
+                for (int i = 0; i < posList.Length; i++)
+                {
+                    var p = Object.Instantiate(pumpkinAsset, posList[i], Quaternion.Euler(0, (i * 47) % 360, 0), patchRoot.transform);
+                    p.name = $"Cozy_Pumpkin_{i + 1}";
+                    p.transform.localScale = Vector3.one * 1.55f;
+                }
+            }
+
+            // Pagar kayu pendek di depan kebun labu
+            if (fenceAsset != null)
+            {
+                for (float fx = 44.0f; fx <= 52.0f; fx += 2.0f)
+                {
+                    var f = Object.Instantiate(fenceAsset, new Vector3(fx, 0.05f, 11.5f), Quaternion.identity, patchRoot.transform);
+                    f.name = "Pumpkin_Log_Fence";
+                }
+            }
+
+            // Tangga batu di pintu masuk pelataran kebun
+            if (cliffSteps != null)
+            {
+                var stairs = Object.Instantiate(cliffSteps, new Vector3(37.5f, 0.0f, 14.0f), Quaternion.Euler(0, -90, 0), patchRoot.transform);
+                stairs.name = "Carved_Stone_Steps";
+                stairs.transform.localScale = new Vector3(1.6f, 1.0f, 1.4f);
+            }
+
+            // Pohon apel / oak rimbun bertingkat
+            if (treeOakAsset != null)
+            {
+                var tr1 = Object.Instantiate(treeOakAsset, new Vector3(41.0f, 0.05f, 19.5f), Quaternion.Euler(0, 30, 0), patchRoot.transform);
+                tr1.transform.localScale = Vector3.one * 1.3f;
+                var tr2 = Object.Instantiate(treeOakAsset, new Vector3(53.5f, 0.05f, 11.0f), Quaternion.Euler(0, 110, 0), patchRoot.transform);
+                tr2.transform.localScale = Vector3.one * 1.3f;
+            }
+
+            // Bunga kuning cerah di sekitar labu
+            if (flowerYellow != null)
+            {
+                for (int i = 0; i < 6; i++)
+                {
+                    float angle = i * 60f * Mathf.Deg2Rad;
+                    Vector3 fPos = new Vector3(48.0f + Mathf.Cos(angle) * 4.5f, 0.05f, 14.0f + Mathf.Sin(angle) * 3.5f);
+                    var fl = Object.Instantiate(flowerYellow, fPos, Quaternion.Euler(0, i * 45, 0), patchRoot.transform);
+                    fl.transform.localScale = Vector3.one * 1.4f;
+                }
             }
         }
 
@@ -591,10 +665,6 @@ namespace ApiDiBawahTanah.Editor
                 log1.transform.localScale = new Vector3(1.2f, 2.2f, 1.2f);
             }
 
-            // Radiating Glowing Ember Crack Decals in Northeast zone
-            SpawnRadialEmberCracks(burntRoot.transform, new Vector3(48f, 0.07f, 48f), 4.8f, emberMat);
-            SpawnRadialEmberCracks(burntRoot.transform, new Vector3(43f, 0.07f, 52f), 3.5f, emberMat);
-
             // Ambient rising smoke column in Northeast zone
             CreateSmokeColumn(burntRoot.transform, new Vector3(48f, 0.15f, 48f), "Smoke_Column_Northeast");
 
@@ -629,33 +699,8 @@ namespace ApiDiBawahTanah.Editor
                 snagSW.transform.localScale = Vector3.one * 1.9f;
             }
 
-            // Radiating Glowing Ember Crack Decals in Southwest zone
-            SpawnRadialEmberCracks(burntRoot.transform, new Vector3(10f, 0.07f, 10f), 4.5f, emberMat);
-
             // Ambient rising smoke column in Southwest zone
             CreateSmokeColumn(burntRoot.transform, new Vector3(10f, 0.15f, 10f), "Smoke_Column_Southwest");
-        }
-
-        private static void SpawnRadialEmberCracks(Transform parent, Vector3 center, float radius, Material mat)
-        {
-            float[] angles = new float[] { 0f, 35f, 75f, 115f, 160f, 215f, 260f, 310f };
-            for (int i = 0; i < angles.Length; i++)
-            {
-                var crack = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                crack.name = $"Ember_Crack_{i}";
-                crack.transform.SetParent(parent);
-
-                float ang = angles[i] * Mathf.Deg2Rad;
-                float len = radius * Random.Range(0.6f, 1.0f);
-                Vector3 dir = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
-                crack.transform.position = center + dir * (len * 0.5f);
-                crack.transform.rotation = Quaternion.Euler(90f, -angles[i] + 90f, 0f);
-                crack.transform.localScale = new Vector3(0.24f, len, 1f);
-
-                var col = crack.GetComponent<Collider>();
-                if (col != null) Object.DestroyImmediate(col);
-                crack.GetComponent<Renderer>().sharedMaterial = mat;
-            }
         }
 
         private static void CreateSmokeColumn(Transform parent, Vector3 pos, string name)
@@ -734,19 +779,28 @@ namespace ApiDiBawahTanah.Editor
         {
             var rainObj = new GameObject("Rain_Particle_System");
             rainObj.transform.SetParent(parent);
-            rainObj.transform.position = new Vector3(32f, 20f, 32f);
+            rainObj.transform.position = new Vector3(32f, 18.5f, 32f);
+            rainObj.transform.rotation = Quaternion.Euler(98f, 0f, -10f);
             var ps = rainObj.AddComponent<ParticleSystem>();
             var main = ps.main;
-            main.startSpeed = 25f;
-            main.startLifetime = 1.0f;
-            main.startSize = 0.08f;
-            main.startColor = new Color(0.7f, 0.85f, 1.0f, 0.6f);
-            main.maxParticles = 2000;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startSpeed = new ParticleSystem.MinMaxCurve(26f, 34f);
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.65f, 0.85f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.055f, 0.085f);
+            main.startColor = new Color(0.76f, 0.90f, 1.0f, 0.62f);
+            main.maxParticles = 1800;
             var emission = ps.emission;
-            emission.rateOverTime = 800f;
+            emission.rateOverTime = 950f;
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(64f, 1f, 64f);
+            shape.scale = new Vector3(38f, 38f, 1f);
+            var rend = rainObj.GetComponent<ParticleSystemRenderer>();
+            if (rend != null)
+            {
+                rend.renderMode = ParticleSystemRenderMode.Stretch;
+                rend.velocityScale = 0.085f;
+                rend.lengthScale = 3.2f;
+            }
             ps.Stop();
         }
 
@@ -885,6 +939,40 @@ namespace ApiDiBawahTanah.Editor
             RenderSettings.ambientSkyColor = new Color(0.68f, 0.70f, 0.72f);
             RenderSettings.ambientEquatorColor = new Color(0.50f, 0.45f, 0.38f);
             RenderSettings.ambientGroundColor = new Color(0.30f, 0.24f, 0.18f);
+        }
+
+        private static Material GetOrCreateWaterMaterial(string path)
+        {
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            var waterShader = Shader.Find("Custom/StylizedWaterURP");
+            if (mat == null)
+            {
+                mat = new Material(waterShader != null ? waterShader : Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            if (waterShader != null && mat.shader != waterShader)
+            {
+                mat.shader = waterShader;
+            }
+
+            // Stylized Tropical River (Crystal Teal-Blue + Warped Voronoi Caustics + Animated Shoreline Foam)
+            mat.SetColor("_DeepColor", new Color(0.04f, 0.34f, 0.56f, 1.0f));
+            mat.SetColor("_ShallowColor", new Color(0.14f, 0.74f, 0.94f, 1.0f));
+            mat.SetColor("_FoamColor", new Color(0.95f, 0.99f, 1.0f, 1.0f));
+            mat.SetColor("_CausticColor", new Color(0.72f, 0.96f, 1.0f, 1.0f));
+            mat.SetVector("_FlowSpeed", new Vector4(0.12f, -0.58f, 0.0f, 0.0f));
+            mat.SetFloat("_WaveScale", 1.05f);
+            mat.SetFloat("_WaveHeight", 0.004f);
+            mat.SetFloat("_ShoreFoamDistance", 0.05f);
+            mat.SetFloat("_ShoreOutlineWidth", 4.2f);
+            mat.SetFloat("_DepthDistance", 0.085f);
+            mat.SetFloat("_RefractionStrength", 0.008f);
+            mat.SetFloat("_FoamAmount", 0.16f);
+            mat.SetFloat("_CausticStrength", 0.28f);
+            mat.SetFloat("_SunGlintIntensity", 0.75f);
+            mat.SetFloat("_SunGlintPower", 110.0f);
+            EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         private static Material GetOrCreateMaterial(string path, Color col, bool isTransparent = false)

@@ -1,0 +1,5 @@
+found:HUD_Canvas activeSelf=True
+resultPanel null=False
+resultPanel name=Result_Screen_Overlay activeSelf=False
+titleText null=False
+reasonText null=False

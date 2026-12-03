@@ -1,7 +1,9 @@
+using System.Collections;
 using UnityEngine;
 using ApiDiBawahTanah.Fire;
 using ApiDiBawahTanah.Core;
 using ApiDiBawahTanah.Audio;
+using ApiDiBawahTanah.Player;
 
 namespace ApiDiBawahTanah.Session
 {
@@ -18,6 +20,7 @@ namespace ApiDiBawahTanah.Session
         private IgnitionDirector _director;
         private Color _originalLightColor;
         private float _originalLightIntensity;
+        private Coroutine _lightningRoutine;
 
         public void Initialize(FireTuning fireTuning, FireSimulator sim, IgnitionDirector director)
         {
@@ -26,6 +29,12 @@ namespace ApiDiBawahTanah.Session
             _director = director;
             IsRainWarningTriggered = false;
             IsRaining = false;
+
+            if (_lightningRoutine != null)
+            {
+                StopCoroutine(_lightningRoutine);
+                _lightningRoutine = null;
+            }
 
             if (directionalLight == null)
             {
@@ -42,8 +51,16 @@ namespace ApiDiBawahTanah.Session
 
             if (directionalLight != null)
             {
-                _originalLightColor = directionalLight.color;
-                _originalLightIntensity = directionalLight.intensity;
+                if (_originalLightIntensity <= 0.01f)
+                {
+                    _originalLightColor = directionalLight.color;
+                    _originalLightIntensity = directionalLight.intensity;
+                }
+                else
+                {
+                    directionalLight.color = _originalLightColor;
+                    directionalLight.intensity = _originalLightIntensity;
+                }
             }
 
             if (rainParticles == null)
@@ -62,7 +79,7 @@ namespace ApiDiBawahTanah.Session
         {
             if (tuning == null) return;
 
-            // 1. Detik 450 (7:30): Awan Mendung & Peringatan Hujan (GDD 10.11)
+            // 1. Detik 450 (7:30): Awan Mendung, Kilat & Guntur (GDD 10.11 & 14)
             if (!IsRainWarningTriggered && sessionTime >= tuning.rainWarningTime)
             {
                 IsRainWarningTriggered = true;
@@ -79,21 +96,53 @@ namespace ApiDiBawahTanah.Session
 
         private void TriggerOvercastWarning()
         {
-            Debug.Log("<color=cyan>[RainEvent] Detik 450: Awan mendung bergumpal! Hujan 30 detik lagi.</color>");
+            Debug.Log("<color=cyan>[RainEvent] Detik 450: Kilat & guntur menyambar! Awan mendung bergumpal, hujan 30 detik lagi.</color>");
             GameEvents.TriggerRainWarning(tuning.sessionDuration - tuning.rainWarningTime);
-            GameEvents.TriggerWarningToast("Awan mendung tebal! Hujan turun 30 detik lagi.");
+            GameEvents.TriggerWarningToast("Awan mendung & guntur! Hujan turun 30 detik lagi.");
+
+            if (_lightningRoutine != null) StopCoroutine(_lightningRoutine);
+            _lightningRoutine = StartCoroutine(PlayLightningAndThunderSequence());
+        }
+
+        private IEnumerator PlayLightningAndThunderSequence()
+        {
+            Color overcastColor = new Color(0.55f, 0.60f, 0.70f);
+            float overcastIntensity = _originalLightIntensity * 0.65f;
+
+            // Brief double lightning flash (<= 2 pulses total, safe under WCAG 2.3.1) + thunder rumble (GDD 14 line 463)
+            if (directionalLight != null)
+            {
+                directionalLight.color = new Color(0.92f, 0.96f, 1.0f);
+                directionalLight.intensity = _originalLightIntensity * 1.95f;
+            }
+
+            yield return new WaitForSeconds(0.08f);
 
             if (directionalLight != null)
             {
-                // Darken sky to overcast stormy blue-grey
-                directionalLight.color = new Color(0.55f, 0.60f, 0.70f);
-                directionalLight.intensity = _originalLightIntensity * 0.65f;
+                directionalLight.color = overcastColor;
+                directionalLight.intensity = overcastIntensity;
             }
 
-            if (AudioManager.Instance != null)
+            yield return new WaitForSeconds(0.09f);
+
+            if (directionalLight != null)
             {
-                AudioManager.Instance.PlayWarningSound();
+                directionalLight.color = new Color(0.88f, 0.93f, 1.0f);
+                directionalLight.intensity = _originalLightIntensity * 1.55f;
             }
+
+            AudioManager.Instance?.PlayThunderRumblingSFX();
+            CameraFollow.Instance?.AddTrauma(0.22f);
+
+            yield return new WaitForSeconds(0.07f);
+
+            if (directionalLight != null && !IsRaining)
+            {
+                directionalLight.color = overcastColor;
+                directionalLight.intensity = overcastIntensity;
+            }
+            _lightningRoutine = null;
         }
 
         private void TriggerRainStart()
@@ -121,6 +170,16 @@ namespace ApiDiBawahTanah.Session
             {
                 directionalLight.color = new Color(0.45f, 0.55f, 0.68f);
                 directionalLight.intensity = _originalLightIntensity * 0.45f;
+            }
+        }
+
+        public void ForceStartRain()
+        {
+            IsRainWarningTriggered = true;
+            if (!IsRaining)
+            {
+                IsRaining = true;
+                TriggerRainStart();
             }
         }
     }

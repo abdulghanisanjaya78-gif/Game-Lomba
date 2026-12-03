@@ -17,11 +17,24 @@ namespace ApiDiBawahTanah.Village
         public float MaxIntegrity => 100f;
         public bool IsDestroyed => CurrentIntegrity <= 0f;
         public int BurningVillageCells { get; private set; } = 0;
+        public bool HasSurfaceThreat { get; private set; } = false;
+        public GridCoord NearestThreatCoord { get; private set; } = new GridCoord(-1, -1);
+        public Vector3 NearestThreatWorldPos { get; private set; }
+        public string NearestThreatDirectionText { get; private set; } = "";
+        public bool DevInvulnerable { get; set; }
+
+        public void DevSetIntegrity(float val)
+        {
+            CurrentIntegrity = Mathf.Clamp(val, 0f, MaxIntegrity);
+            GameEvents.TriggerVillageIntegrityChanged(CurrentIntegrity, MaxIntegrity);
+        }
 
         private FireGrid _grid;
         private List<GridCoord> _villageCells = new List<GridCoord>();
         private float _warnCooldownTimer = 0f;
+        private float _threatScanTimer = 0f;
         private const float WarnCooldown = 15f;
+        private const float ThreatScanInterval = 0.5f;
 
         private void Awake()
         {
@@ -39,6 +52,11 @@ namespace ApiDiBawahTanah.Village
             tuning = fireTuning;
             CurrentIntegrity = 100f;
             _warnCooldownTimer = 0f;
+            _threatScanTimer = 0f;
+            BurningVillageCells = 0;
+            HasSurfaceThreat = false;
+            NearestThreatCoord = new GridCoord(-1, -1);
+            NearestThreatDirectionText = "";
             _villageCells.Clear();
 
             if (_grid != null)
@@ -75,10 +93,12 @@ namespace ApiDiBawahTanah.Village
             }
             BurningVillageCells = burning;
 
-            // 2. Damage calculation: 4 points per second per burning cell (GDD 10.10)
-            if (burning > 0)
+            // 2. Damage calculation: capped at 3.0 pts/sec so player always has >= ~33 seconds to rescue village
+            bool tutorialPaused = Cutscenes.CutsceneState.IsActive || (TutorialDirector.Instance != null && TutorialDirector.Instance.ShouldPauseEscalation);
+            if (burning > 0 && !DevInvulnerable && !tutorialPaused)
             {
-                float damage = burning * tuning.villageDamagePerCell * Time.deltaTime;
+                float damageRate = Mathf.Min(3.0f, burning * tuning.villageDamagePerCell);
+                float damage = damageRate * Time.deltaTime;
                 CurrentIntegrity = Mathf.Max(0f, CurrentIntegrity - damage);
                 GameEvents.TriggerVillageIntegrityChanged(CurrentIntegrity, MaxIntegrity);
 
@@ -90,41 +110,107 @@ namespace ApiDiBawahTanah.Village
                 }
             }
 
-            // 3. Early Warning: Heat >= 0.45 within 3 cells of village (GDD 10.10)
+            // 3. Scan surface & nearby threats every 0.5s (updates directional state continuously, toast throttled)
             if (_warnCooldownTimer > 0f)
             {
                 _warnCooldownTimer -= Time.deltaTime;
             }
-            else
+            _threatScanTimer += Time.deltaTime;
+            if (_threatScanTimer >= ThreatScanInterval)
             {
+                _threatScanTimer = 0f;
                 CheckNearbyThreat();
             }
         }
 
         private void CheckNearbyThreat()
         {
-            if (_villageCells.Count == 0) return;
+            if (_villageCells.Count == 0)
+            {
+                HasSurfaceThreat = false;
+                return;
+            }
+
+            bool foundWarnToastTrigger = false;
+            bool foundSurface = false;
+            int bestDistSq = int.MaxValue;
+            GridCoord bestCoord = new GridCoord(-1, -1);
+            bool bestInsideVillage = false;
+
+            float burnThresh = tuning.burningThreshold;
+            float warnThresh = tuning.villageWarnThreshold;
 
             for (int i = 0; i < _villageCells.Count; i++)
             {
                 GridCoord vc = _villageCells[i];
-                for (int dx = -3; dx <= 3; dx++)
+
+                // Burning directly inside village takes highest priority
+                if (_grid.GetHeat(vc) >= burnThresh)
                 {
-                    for (int dz = -3; dz <= 3; dz++)
+                    foundSurface = true;
+                    bestInsideVillage = true;
+                    bestCoord = vc;
+                    bestDistSq = 0;
+                    break;
+                }
+
+                for (int dx = -4; dx <= 4; dx++)
+                {
+                    for (int dz = -4; dz <= 4; dz++)
                     {
                         GridCoord check = new GridCoord(vc.x + dx, vc.z + dz);
-                        if (_grid.IsValidCoord(check) && _grid.GetCellType(check) != CellType.Village)
+                        if (!_grid.IsValidCoord(check) || _grid.GetCellType(check) == CellType.Village) continue;
+
+                        float h = _grid.GetHeat(check);
+                        if (h >= warnThresh && Mathf.Abs(dx) <= 3 && Mathf.Abs(dz) <= 3)
                         {
-                            if (_grid.GetHeat(check) >= tuning.villageWarnThreshold)
+                            foundWarnToastTrigger = true;
+                        }
+                        if (h >= burnThresh)
+                        {
+                            foundSurface = true;
+                            int dSq = dx * dx + dz * dz;
+                            if (!bestInsideVillage && dSq < bestDistSq)
                             {
-                                _warnCooldownTimer = WarnCooldown;
-                                GameEvents.TriggerWarningToast("Desa Terancam! Bara panas mendekati pemukiman!");
-                                return;
+                                bestDistSq = dSq;
+                                bestCoord = check;
                             }
                         }
                     }
                 }
             }
+
+            HasSurfaceThreat = foundSurface;
+            NearestThreatCoord = bestCoord;
+            if (foundSurface && bestCoord.x >= 0)
+            {
+                float cs = tuning.cellSize > 0f ? tuning.cellSize : MapLayoutData.CellSize;
+                NearestThreatWorldPos = new Vector3(bestCoord.x * cs, 0.2f, bestCoord.z * cs);
+                NearestThreatDirectionText = bestInsideVillage
+                    ? "Di Dalam Pemukiman"
+                    : DescribeVillageSide(bestCoord);
+            }
+            else
+            {
+                NearestThreatDirectionText = "";
+            }
+
+            if (foundWarnToastTrigger && _warnCooldownTimer <= 0f)
+            {
+                _warnCooldownTimer = WarnCooldown;
+                GameEvents.TriggerWarningToast("Desa Terancam! Bara panas mendekati pemukiman!");
+            }
+        }
+
+        private static string DescribeVillageSide(GridCoord coord)
+        {
+            if (coord.x < MapLayoutData.VillageMinX)
+            {
+                return (coord.z >= 7 && coord.z <= 11) ? "Gerbang Barat" : "Sisi Barat Desa";
+            }
+            if (coord.z > MapLayoutData.VillageMaxZ) return "Sisi Utara Desa";
+            if (coord.z < MapLayoutData.VillageMinZ) return "Sisi Selatan Desa";
+            return "Sisi Timur Desa";
         }
     }
 }

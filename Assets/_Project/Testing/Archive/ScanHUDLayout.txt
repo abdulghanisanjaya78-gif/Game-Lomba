@@ -1,0 +1,21 @@
+HUD_Canvas renderMode=ScreenSpaceOverlay refRes=(1920.00, 1080.00) matchMode=MatchWidthOrHeight
+Water_Gauge_Panel | active=True | aMin=(0.00, 0.00) aMax=(0.00, 0.00) pos=(96.00, 24.00) size=(330.00, 138.00)
+Water_Frame | active=True | aMin=(0.00, 0.00) aMax=(1.00, 1.00) pos=(0.00, 0.00) size=(0.00, 0.00) | sprite=WaterBar_HD_Frame color=RGBA(1.000, 1.000, 1.000, 1.000)
+Bar_Fill | active=True | aMin=(0.00, 0.00) aMax=(1.00, 1.00) pos=(0.00, 0.00) size=(0.00, 0.00) | sprite=button_rectangle_depth_flat color=RGBA(1.000, 0.750, 0.150, 1.000)
+Water_Droplet | active=True | aMin=(0.32, 0.26) aMax=(0.37, 0.41) pos=(0.00, 0.00) size=(0.00, 0.00) | sprite=WaterBar_HD_Droplet color=RGBA(1.000, 1.000, 1.000, 1.000)
+Readout_Text | active=True | aMin=(0.30, 0.45) aMax=(0.86, 0.68) pos=(0.00, 0.00) size=(0.00, 0.00) | text="20 / 20 L" fs=13
+Stamina_Bar_Panel | active=True | aMin=(1.00, 0.00) aMax=(1.00, 0.00) pos=(-24.00, 24.00) size=(330.00, 40.00) | sprite=null color=RGBA(0.100, 0.120, 0.160, 0.900)
+Stamina_Track | active=True | aMin=(0.00, 0.00) aMax=(1.00, 1.00) pos=(0.00, 0.00) size=(-8.00, -8.00) | sprite=button_rectangle_depth_flat color=RGBA(0.060, 0.080, 0.120, 0.950)
+Stamina_Fill | active=True | aMin=(0.00, 0.00) aMax=(1.00, 1.00) pos=(0.00, 0.00) size=(0.00, 0.00) | sprite=slide_horizontal_color color=RGBA(0.180, 0.850, 0.440, 1.000)
+Stamina_Label | active=True | aMin=(0.00, 0.00) aMax=(0.65, 1.00) pos=(12.00, 0.00) size=(0.00, 0.00) | text="[Shift] LARI" fs=12
+Stamina_Percent | active=True | aMin=(0.60, 0.00) aMax=(1.00, 1.00) pos=(-12.00, 0.00) size=(0.00, 0.00) | text="100%" fs=12
+Tool_Selector_Panel | active=True | aMin=(0.50, 0.00) aMax=(0.50, 0.00) pos=(0.00, 28.00) size=(280.00, 96.00) | sprite=null color=RGBA(0.120, 0.140, 0.180, 0.000)
+Tool_Slot_0 | active=True | aMin=(0.50, 0.50) aMax=(0.50, 0.50) pos=(-84.00, 0.00) size=(76.00, 76.00) | sprite=button_round_depth_flat color=RGBA(0.070, 0.110, 0.170, 1.000)
+Tool_Slot_1 | active=True | aMin=(0.50, 0.50) aMax=(0.50, 0.50) pos=(0.00, 0.00) size=(76.00, 76.00) | sprite=button_round_depth_flat color=RGBA(0.070, 0.110, 0.170, 1.000)
+Trench_Badge | active=True | aMin=(0.50, 1.00) aMax=(0.50, 1.00) pos=(0.00, 6.00) size=(48.00, 24.00) | sprite=button_rectangle_depth_flat color=RGBA(0.900, 0.600, 0.100, 1.000)
+Dog_Companion_Slot | active=True | aMin=(0.50, 0.50) aMax=(0.50, 0.50) pos=(76.00, 0.00) size=(52.00, 52.00) | sprite=button_round_depth_flat color=RGBA(0.070, 0.110, 0.170, 1.000)
+Mission_Timer_Banner | active=True | aMin=(0.50, 1.00) aMax=(0.50, 1.00) pos=(0.00, -16.00) size=(170.00, 46.00) | sprite=null color=RGBA(0.100, 0.120, 0.160, 0.900)
+Timer_Text | active=True | aMin=(0.00, 0.00) aMax=(1.00, 1.00) pos=(0.00, 0.00) size=(0.00, 0.00) | text="03:00" fs=20
+Protected_Zones_Panel | active=True | aMin=(0.00, 1.00) aMax=(0.00, 1.00) pos=(24.00, -24.00) size=(240.00, 60.00) | sprite=null color=RGBA(0.120, 0.140, 0.200, 0.900)
+HUD_Pause_Button | active=True | aMin=(1.00, 1.00) aMax=(1.00, 1.00) pos=(-28.00, -28.00) size=(64.00, 64.00) | sprite=button_round_depth_flat color=RGBA(0.070, 0.110, 0.170, 1.000)
+Floating_Toast_Banner | active=True | aMin=(0.50, 1.00) aMax=(0.50, 1.00) pos=(0.00, -115.00) size=(460.00, 48.00) | sprite=button_rectangle_depth_flat color=RGBA(0.950, 0.250, 0.200, 0.950)

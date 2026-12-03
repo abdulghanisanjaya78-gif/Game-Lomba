@@ -1,0 +1,6 @@
+roundBtn null=False roundBorder null=False
+slot0 styled
+slot1 styled
+dog styled
+pause styled
+stamina normalColor -> gold

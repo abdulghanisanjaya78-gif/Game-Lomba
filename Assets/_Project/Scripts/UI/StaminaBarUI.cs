@@ -9,19 +9,45 @@ namespace ApiDiBawahTanah.UI
     {
         [Header("UI References")]
         [SerializeField] private Image fillBarImage;
+        [SerializeField] private Image ghostTrailImage;
         [SerializeField] private TextMeshProUGUI labelText;
         [SerializeField] private TextMeshProUGUI percentText;
         [SerializeField] private Image iconImage;
 
         [Header("Color Palette")]
-        [SerializeField] private Color normalColor = new Color(0.18f, 0.85f, 0.44f, 1f);   // Emerald Green
-        [SerializeField] private Color warningColor = new Color(1.0f, 0.72f, 0.12f, 1f);  // Amber Gold
-        [SerializeField] private Color exhaustedColor = new Color(0.95f, 0.22f, 0.22f, 1f); // Critical Red
+        [SerializeField] private Color normalColor = new Color(0.22f, 0.88f, 0.48f, 1f);   // Emerald Green
+        [SerializeField] private Color warningColor = new Color(1.0f, 0.72f, 0.16f, 1f);  // Amber Gold
+        [SerializeField] private Color exhaustedColor = new Color(0.95f, 0.24f, 0.24f, 1f); // Critical Red
         [SerializeField] private float smoothSpeed = 12f;
+        [SerializeField] private float ghostCatchupSpeed = 3.2f;
 
         private float _targetFill = 1.0f;
         private float _currentFill = 1.0f;
+        private float _ghostFill = 1.0f;
         private bool _isExhausted = false;
+        private int _lastDisplayedPct = -1;
+        private int _lastLabelState = -1;
+
+        private void Awake()
+        {
+            if (fillBarImage != null)
+            {
+                fillBarImage.fillAmount = 1.0f;
+                fillBarImage.color = normalColor;
+            }
+            if (ghostTrailImage != null)
+            {
+                ghostTrailImage.fillAmount = 1.0f;
+            }
+            if (labelText != null)
+            {
+                labelText.text = "[Shift] Lari";
+            }
+            if (percentText != null)
+            {
+                percentText.text = "100%";
+            }
+        }
 
         private void OnEnable()
         {
@@ -36,6 +62,14 @@ namespace ApiDiBawahTanah.UI
         private void Update()
         {
             _currentFill = Mathf.Lerp(_currentFill, _targetFill, Time.deltaTime * smoothSpeed);
+            _ghostFill = _currentFill > _ghostFill
+                ? _currentFill
+                : Mathf.Lerp(_ghostFill, _currentFill, Time.deltaTime * ghostCatchupSpeed);
+
+            if (ghostTrailImage != null)
+            {
+                ghostTrailImage.fillAmount = _ghostFill;
+            }
 
             if (fillBarImage != null)
             {
@@ -63,20 +97,35 @@ namespace ApiDiBawahTanah.UI
             _isExhausted = isExhausted;
             _targetFill = max > 0f ? Mathf.Clamp01(current / max) : 0f;
 
-            if (labelText != null)
+            int labelState = isExhausted ? 1 : 0;
+            bool stateChanged = labelState != _lastLabelState;
+            if (stateChanged)
             {
-                labelText.text = isExhausted ? "<color=#FF4D4D>[!] LELAH</color>" : "[Shift] LARI";
+                _lastLabelState = labelState;
+                if (labelText != null)
+                {
+                    labelText.text = isExhausted ? "<color=#FF4D4D>[!] LELAH</color>" : "[Shift] LARI";
+                }
             }
 
             if (percentText != null)
             {
                 if (isExhausted)
                 {
-                    percentText.text = "<color=#FF4D4D>PULIH...</color>";
+                    if (stateChanged)
+                    {
+                        _lastDisplayedPct = -1;
+                        percentText.text = "<color=#FF4D4D>PULIH...</color>";
+                    }
                 }
                 else
                 {
-                    percentText.text = $"{Mathf.RoundToInt(_targetFill * 100f)}%";
+                    int pct = Mathf.RoundToInt(_targetFill * 100f);
+                    if (stateChanged || pct != _lastDisplayedPct)
+                    {
+                        _lastDisplayedPct = pct;
+                        percentText.text = $"{pct}%";
+                    }
                 }
             }
         }

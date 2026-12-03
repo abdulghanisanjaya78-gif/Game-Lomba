@@ -1,0 +1,76 @@
+===================================================================
+CREDITS & THIRD-PARTY ASSETS — API DI BAWAH TANAH
+Semua aset berlisensi Free Commercial (CC0 / CC BY / OFL / Karya Tim)
+dan 100% bebas AI generatif.
+===================================================================
+
+[3D Models - Buatan Tim / Internal (Blender 3D)]
+- Rumah Panggung Adat Kalimantan (Rumah_Adat_Kalimantan.blend / .fbx)
+- Nozzle Semprotan Pemadam (Nozzle_Semprotan_Pemadam.blend / .fbx)
+- Pohon Gambut Low Poly (Pohon_Gambut_LowPoly.blend / .fbx)
+- Modul Parit Sekat Bakar (Trench_Peat_Pack.blend / .fbx)
+- Sekop & Animasi Karakter (sekop.fbx, character-water-spray.fbx)
+- Jembatan Kayu Gambut (Props_Bridge_Gambut.blend / Bridge_Gambut.fbx)
+- Properti Posko Damkar: Menara Pantau, Tenda Siaga, Gerobak, Papan Nama, Peti & Tong (Props_Posko_Damkar.blend)
+- Properti Alam Gambut: Pohon Mati, Ranting, Tunggul Pohon & Bebatuan (Props_Alam_Gambut.blend)
+- Perlengkapan K-9 Damkar: Rompi, Ransel, Radio, Senter & Kalung (K9_TacticalGear.blend)
+
+[3D Models - Nature, Characters & Animals (Pihak Ketiga)]
+- Nature Kit, Mini Characters & Fantasy Town Kit
+  Creator: Kenney (https://kenney.nl/)
+  License: CC0 1.0 Universal (Public Domain — Komersial Bebas)
+- Ultimate Animated Animal Pack (Husky K-9, Stag, Deer, Fox)
+  Creator: Quaternius (https://quaternius.com/ / https://poly.pizza/)
+  License: CC0 1.0 Universal (Public Domain — Komersial Bebas)
+
+[Textures, Fonts, UI & Icons]
+- Brown Mud, Brown Mud Dry, Burned Ground PBR Textures
+  Creator: Poly Haven (https://polyhaven.com/textures)
+  License: CC0 1.0 Universal
+- UI Pack & Fantasy Borders
+  Creator: Kenney (https://kenney.nl/)
+  License: CC0 1.0 Universal
+- Font Kalam (Regular, Light, Bold)
+  Creator: Indian Type Foundry (Google Fonts)
+  License: SIL Open Font License (OFL) 1.1
+- Ikon Alat & Stamina HUD (icon_hose, icon_shovel, ui_stamina_icon, WaterBar_HD_Droplet)
+  Creator: Karya Internal Tim (Bebas Komersial)
+- HUD & Buff Icons (Assets/_Project/Textures/UI/Buffs & Icons)
+  Creators: Delapouite & Lorc (https://game-icons.net/)
+  License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+- Water Droplet HUD Emblem (ui_tank_backpack.png / Twemoji 1f4a7)
+  Creator: Twitter, Inc. and other contributors (https://github.com/twitter/twemoji)
+  License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+[Music - Background Music (OpenGameArt.org, CC0 1.0 Universal)]
+- bgm_menu_calm.ogg: "Sunset Plains" by Yoiyami
+  Source: https://opengameart.org/content/sunset-plains | CC0 1.0
+- bgm_gameplay_loop.ogg: "Opening Theme [Action/Suspense]" by nene
+  Source: https://opengameart.org/content/opening-theme-actionsuspense | CC0 1.0
+- bgm_gameplay_urgent.ogg: "Determined to Fly" by OwlishMedia
+  Source: https://opengameart.org/content/determined-to-fly | CC0 1.0
+- bgm_ending_victory.ogg: "Victory Theme for RPG" by cynicmusic
+  Source: https://opengameart.org/content/victory-theme-for-rpg | CC0 1.0
+- bgm_ending_defeat.ogg: "Eye of the Storm" by Joth
+  Source: https://opengameart.org/content/eye-of-the-storm | CC0 1.0
+
+[Audio & SFX (CC0 1.0 Universal + Internal PCM Synth)]
+- sfx_fire_crackle_loop.ogg: "Fireplace Sound loop" by PagDev (OpenGameArt.org) | CC0
+  Source: https://opengameart.org/content/fireplace-sound-loop
+- sfx_rain_loop.ogg: "Rain (loopable)" by Ylmir (OpenGameArt.org) | CC0
+  Source: https://opengameart.org/content/rain-loopable
+- sfx_trench_dig.ogg: "Shovel Sound" by themightyglider (OpenGameArt.org) | CC0
+  Source: https://opengameart.org/content/shovel-sound
+- sfx_dog_bark.wav: "Dog Barking Mono" (OpenGameArt.org) | CC0 1.0
+  Source: https://opengameart.org/content/dog-barking-mono
+- sfx_water_spray.wav: "Waterflow Sound" by TyberiusGames (OpenGameArt.org) | CC0 1.0
+  Source: https://opengameart.org/content/waterflow-sound
+- sfx_thunder.ogg, sfx_probe_strike.ogg, sfx_blowout_bang.ogg,
+  sfx_steam_sizzle.ogg, sfx_dog_whimper.ogg, wind loop:
+  Packs by rubberduck (OpenGameArt.org: 100 CC0 SFX #2, 25 CC0 Bang,
+  30 CC0 SFX Loops, 80 CC0 Creature SFX, 40 CC0 Water/Splash SFX) | CC0
+- ambience_peat_swamp.ogg & sfx_canal_refill_loop.ogg:
+  Mixed from "Stream/river water up close" by jackthemurray &
+  "Bird call with so-called separated chirps" by Jidanni (Wikimedia Commons) | CC0
+- Interface Sounds & Impact Sounds (UI clicks, footsteps, wood collapse, heavy thud):
+  Creator: Kenney (https://kenney.nl/) | CC0 1.0 Universal

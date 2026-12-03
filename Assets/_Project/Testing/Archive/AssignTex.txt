@@ -1,0 +1,9 @@
+circle null=False ring null=False square null=False
+Tool_Slot_0 -> circle
+Tool_Slot_1 -> circle
+Dog_Companion_Slot -> circle
+HUD_Pause_Button -> circle
+Highlight0 -> ring
+Highlight1 -> ring
+Stamina_Fill type before=Filled
+Stamina_Fill -> white_square, type now=Filled

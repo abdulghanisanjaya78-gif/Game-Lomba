@@ -9,6 +9,7 @@ namespace ApiDiBawahTanah.Core
         public static event Action<GridCoord> OnCellIgnitedVisible;
         public static event Action<GridCoord, ProbeHeatTier, float> OnCellHeatRevealed;
         public static event Action<GridCoord> OnCellExtinguished;
+        public static event Action<GridCoord> OnScorchedWashedClean;
         public static event Action<GridCoord, CellType> OnProtectedCellLost;
         public static event Action<GridCoord> OnTrenchCreated;
         public static event Action<GridCoord, float> OnCellDoused;
@@ -20,6 +21,9 @@ namespace ApiDiBawahTanah.Core
         public static event Action<int> OnToolChanged;
         public static event Action<int> OnTrenchesLeftChanged;
         public static event Action<int, int, float> OnTrenchChargesChanged; // current, max, regenProgress
+        public static event Action OnWaterTankFilled;
+        public static event Action<int> OnTrenchChargeRegenerated;
+        public static event Action OnWaterUltimateReady;
 
         // Session & Village events (GDD 10.4, 10.5, 10.10, 10.11)
         public static event Action<float, float> OnVillageIntegrityChanged; // current, max (0..100)
@@ -51,10 +55,32 @@ namespace ApiDiBawahTanah.Core
         public static event Action<string> OnActionFailed;        // failure reason message
         public static event Action<bool> OnCanalRefillStatusChanged;
 
+        // Buff Cards & Item Pickups events
+        public static event Action OnBuffsChanged;
+        public static event Action<Buffs.BuffCardData[]> OnCardDraftOpened;
+        public static event Action OnCardDraftClosed;
+        public static event Action<Buffs.BuffItemData> OnItemPickedUp;
+
+        // Water Ultimate (Bom Air Raksasa) events
+        public static event Action<float, float> OnWaterUltimateChargeChanged; // current, max
+        public static event Action<UnityEngine.Vector3, UnityEngine.Vector3, float> OnWaterUltimateLaunched;
+        public static event Action<UnityEngine.Vector3, int> OnWaterUltimateDetonated;
+
+        // Special Explosive Fire (Api Letup - Melompati Sungai & Parit) events
+        public static event Action<GridCoord, UnityEngine.Vector3, float> OnExplosiveFireArmed;
+        public static event Action<GridCoord> OnExplosiveFireDefused;
+        public static event Action<UnityEngine.Vector3, UnityEngine.Vector3[], float> OnExplosiveFireErupted;
+        public static event Action<GridCoord, UnityEngine.Vector3> OnExplosiveFireLanded;
+
+        // Interactive Tutorial events
+        public static event Action<bool> OnTutorialStateChanged;
+        public static event Action<int, int, string, string> OnTutorialStepChanged; // stepIdx, totalSteps, title, body
+
         // Trigger dispatchers
         public static void TriggerCellIgnitedVisible(GridCoord coord) => OnCellIgnitedVisible?.Invoke(coord);
         public static void TriggerCellHeatRevealed(GridCoord coord, ProbeHeatTier tier, float duration) => OnCellHeatRevealed?.Invoke(coord, tier, duration);
         public static void TriggerCellExtinguished(GridCoord coord) => OnCellExtinguished?.Invoke(coord);
+        public static void TriggerScorchedWashedClean(GridCoord coord) => OnScorchedWashedClean?.Invoke(coord);
         public static void TriggerCellDoused(GridCoord coord, float preHeat) => OnCellDoused?.Invoke(coord, preHeat);
         public static void TriggerWaterSprayed(UnityEngine.Vector3 fromPos, UnityEngine.Vector3 toPos) => OnWaterSprayed?.Invoke(fromPos, toPos);
         public static void TriggerProtectedCellLost(GridCoord coord, CellType type) => OnProtectedCellLost?.Invoke(coord, type);
@@ -66,6 +92,9 @@ namespace ApiDiBawahTanah.Core
         public static void TriggerToolChanged(int toolIndex) => OnToolChanged?.Invoke(toolIndex);
         public static void TriggerTrenchesLeftChanged(int remaining) => OnTrenchesLeftChanged?.Invoke(remaining);
         public static void TriggerTrenchChargesChanged(int current, int max, float regenProgress) => OnTrenchChargesChanged?.Invoke(current, max, regenProgress);
+        public static void TriggerWaterTankFilled() => OnWaterTankFilled?.Invoke();
+        public static void TriggerTrenchChargeRegenerated(int current) => OnTrenchChargeRegenerated?.Invoke(current);
+        public static void TriggerWaterUltimateReady() => OnWaterUltimateReady?.Invoke();
 
         public static void TriggerVillageIntegrityChanged(float current, float max) => OnVillageIntegrityChanged?.Invoke(current, max);
         public static void TriggerDrynessRateChanged(float rate, float percent) => OnDrynessRateChanged?.Invoke(rate, percent);
@@ -91,5 +120,22 @@ namespace ApiDiBawahTanah.Core
         public static void TriggerActionFailed(string reason) => OnActionFailed?.Invoke(reason);
         public static void TriggerWarningToast(string message) => OnActionFailed?.Invoke(message);
         public static void TriggerCanalRefillStatusChanged(bool isRefilling) => OnCanalRefillStatusChanged?.Invoke(isRefilling);
+
+        public static void TriggerBuffsChanged() => OnBuffsChanged?.Invoke();
+        public static void TriggerCardDraftOpened(Buffs.BuffCardData[] choices) => OnCardDraftOpened?.Invoke(choices);
+        public static void TriggerCardDraftClosed() => OnCardDraftClosed?.Invoke();
+        public static void TriggerItemPickedUp(Buffs.BuffItemData item) => OnItemPickedUp?.Invoke(item);
+
+        public static void TriggerWaterUltimateChargeChanged(float current, float max) => OnWaterUltimateChargeChanged?.Invoke(current, max);
+        public static void TriggerWaterUltimateLaunched(UnityEngine.Vector3 origin, UnityEngine.Vector3 target, float duration) => OnWaterUltimateLaunched?.Invoke(origin, target, duration);
+        public static void TriggerWaterUltimateDetonated(UnityEngine.Vector3 impactWorld, int radiusCells) => OnWaterUltimateDetonated?.Invoke(impactWorld, radiusCells);
+
+        public static void TriggerExplosiveFireArmed(GridCoord coord, UnityEngine.Vector3 worldPos, float fuseDuration) => OnExplosiveFireArmed?.Invoke(coord, worldPos, fuseDuration);
+        public static void TriggerExplosiveFireDefused(GridCoord coord) => OnExplosiveFireDefused?.Invoke(coord);
+        public static void TriggerExplosiveFireErupted(UnityEngine.Vector3 originWorld, UnityEngine.Vector3[] landingWorlds, float flightDuration) => OnExplosiveFireErupted?.Invoke(originWorld, landingWorlds, flightDuration);
+        public static void TriggerExplosiveFireLanded(GridCoord coord, UnityEngine.Vector3 worldPos) => OnExplosiveFireLanded?.Invoke(coord, worldPos);
+
+        public static void TriggerTutorialStateChanged(bool isActive) => OnTutorialStateChanged?.Invoke(isActive);
+        public static void TriggerTutorialStepChanged(int stepIdx, int totalSteps, string title, string body) => OnTutorialStepChanged?.Invoke(stepIdx, totalSteps, title, body);
     }
 }

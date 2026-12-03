@@ -15,13 +15,37 @@ namespace ApiDiBawahTanah.UI
         [SerializeField] private ToolController.ToolType[] slotToolTypes = new ToolController.ToolType[] { ToolController.ToolType.Water, ToolController.ToolType.Trench };
 
         [Header("Polish")]
-        [SerializeField] private float selectedScale = 1.06f;
+        [SerializeField] private float selectedScale = 1.12f;
+        [SerializeField] private float selectedLiftY = 10f;
 
         private ToolController.ToolType _currentTool = ToolController.ToolType.Water;
+        private float[] _baseSlotY;
+        private RectTransform[] _buttonRects;
+        private ToolController _cachedToolController;
+        private int _lastDisplayedRemaining = int.MinValue;
+        private int _lastDisplayedMax = int.MinValue;
+        private bool _lastDisplayedTrenchAllowed = true;
 
         private void Awake()
         {
             AutoBindReferencesIfMissing();
+            CacheBasePositions();
+        }
+
+        private void CacheBasePositions()
+        {
+            if (toolButtons == null) return;
+            _baseSlotY = new float[toolButtons.Length];
+            _buttonRects = new RectTransform[toolButtons.Length];
+            for (int i = 0; i < toolButtons.Length; i++)
+            {
+                if (toolButtons[i] != null)
+                {
+                    var rt = toolButtons[i].GetComponent<RectTransform>();
+                    _buttonRects[i] = rt;
+                    _baseSlotY[i] = rt != null ? rt.anchoredPosition.y : 0f;
+                }
+            }
         }
 
         private void OnEnable()
@@ -29,6 +53,7 @@ namespace ApiDiBawahTanah.UI
             GameEvents.OnLevelStarted += HandleLevelStarted;
             GameEvents.OnToolChanged += HandleToolChanged;
             GameEvents.OnTrenchesLeftChanged += HandleTrenchesLeftChanged;
+            GameEvents.OnTrenchChargesChanged += HandleTrenchChargesChanged;
         }
 
         private void OnDisable()
@@ -36,11 +61,21 @@ namespace ApiDiBawahTanah.UI
             GameEvents.OnLevelStarted -= HandleLevelStarted;
             GameEvents.OnToolChanged -= HandleToolChanged;
             GameEvents.OnTrenchesLeftChanged -= HandleTrenchesLeftChanged;
+            GameEvents.OnTrenchChargesChanged -= HandleTrenchChargesChanged;
+        }
+
+        private ToolController GetToolController()
+        {
+            if (_cachedToolController == null)
+            {
+                _cachedToolController = Object.FindAnyObjectByType<ToolController>();
+            }
+            return _cachedToolController;
         }
 
         private void Start()
         {
-            var tc = Object.FindAnyObjectByType<ToolController>();
+            var tc = GetToolController();
             if (tc != null)
             {
                 _currentTool = tc.CurrentTool;
@@ -51,7 +86,9 @@ namespace ApiDiBawahTanah.UI
 
         private void HandleLevelStarted()
         {
-            var tc = Object.FindAnyObjectByType<ToolController>();
+            _lastDisplayedRemaining = int.MinValue;
+            _lastDisplayedMax = int.MinValue;
+            var tc = GetToolController();
             if (tc != null)
             {
                 _currentTool = tc.CurrentTool;
@@ -73,19 +110,39 @@ namespace ApiDiBawahTanah.UI
             UpdateSlotsVisual();
         }
 
+        private void HandleTrenchChargesChanged(int current, int max, float regen)
+        {
+            HandleTrenchesLeftChanged(current);
+        }
+
         public void HandleTrenchesLeftChanged(int remaining)
         {
             if (trenchCountText == null) return;
 
             var gm = GameManager.Instance;
-            if (gm != null && gm.CurrentLevelData != null && !gm.CurrentLevelData.allowTrench)
+            bool trenchAllowed = (gm == null || gm.CurrentLevelData == null || gm.CurrentLevelData.allowTrench);
+            if (!trenchAllowed)
             {
-                trenchCountText.text = "KUNCI";
-                trenchCountText.color = new Color(0.7f, 0.7f, 0.7f, 0.8f);
+                if (_lastDisplayedTrenchAllowed || _lastDisplayedRemaining == int.MinValue)
+                {
+                    _lastDisplayedTrenchAllowed = false;
+                    _lastDisplayedRemaining = -1;
+                    _lastDisplayedMax = -1;
+                    trenchCountText.text = "KUNCI";
+                    trenchCountText.color = new Color(0.7f, 0.7f, 0.7f, 0.8f);
+                }
             }
             else
             {
-                int max = (gm != null && gm.CurrentLevelData != null) ? gm.CurrentLevelData.maxTrenches : 5;
+                var tc = GetToolController();
+                int max = tc != null ? tc.MaxTrenchCharges : ((gm != null && gm.CurrentLevelData != null) ? gm.CurrentLevelData.maxTrenches : 5);
+                if (_lastDisplayedTrenchAllowed && _lastDisplayedRemaining == remaining && _lastDisplayedMax == max)
+                {
+                    return;
+                }
+                _lastDisplayedTrenchAllowed = true;
+                _lastDisplayedRemaining = remaining;
+                _lastDisplayedMax = max;
                 trenchCountText.text = $"{remaining}/{max}";
                 trenchCountText.color = remaining > 0 ? Color.white : new Color(1f, 0.35f, 0.35f, 1f);
             }
@@ -132,9 +189,35 @@ namespace ApiDiBawahTanah.UI
             }
         }
 
+        private void Update()
+        {
+            if (toolButtons == null) return;
+            float dt = Time.unscaledDeltaTime;
+            for (int i = 0; i < toolButtons.Length; i++)
+            {
+                var btn = toolButtons[i];
+                if (btn == null) continue;
+                ToolController.ToolType assignedType = (slotToolTypes != null && i < slotToolTypes.Length) ? slotToolTypes[i] : (ToolController.ToolType)i;
+                bool isSelected = (assignedType == _currentTool);
+
+                Vector3 targetScale = isSelected ? Vector3.one * selectedScale : Vector3.one * 0.96f;
+                btn.transform.localScale = Vector3.Lerp(btn.transform.localScale, targetScale, dt * 14f);
+
+                if (_baseSlotY != null && i < _baseSlotY.Length && _buttonRects != null && i < _buttonRects.Length)
+                {
+                    var rt = _buttonRects[i];
+                    if (rt != null)
+                    {
+                        float targetY = _baseSlotY[i] + (isSelected ? selectedLiftY : 0f);
+                        rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, Mathf.Lerp(rt.anchoredPosition.y, targetY, dt * 14f));
+                    }
+                }
+            }
+        }
+
         public void OnSlotClicked(int slotIndex)
         {
-            var tc = Object.FindAnyObjectByType<ToolController>();
+            var tc = GetToolController();
             if (tc != null)
             {
                 ToolController.ToolType targetTool = (slotToolTypes != null && slotIndex < slotToolTypes.Length) ? slotToolTypes[slotIndex] : (ToolController.ToolType)slotIndex;

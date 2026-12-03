@@ -21,6 +21,13 @@ namespace ApiDiBawahTanah.Companion
         private MeshFilter _discFilter;
         private Material _lineMat;
         private Material _discMat;
+        private bool _lineHasBaseColor;
+        private bool _lineHasColor;
+        private bool _discHasBaseColor;
+        private bool _discHasColor;
+
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
 
         private float _activeTimer = 0f;
         private float _duration = 10f;
@@ -54,6 +61,8 @@ namespace ApiDiBawahTanah.Companion
             _lineRenderer.endWidth = lineWidth;
 
             _lineMat = CreateTransparentMaterial(shader, ringColor);
+            _lineHasBaseColor = _lineMat.HasProperty(BaseColorId);
+            _lineHasColor = _lineMat.HasProperty(ColorId);
             _lineRenderer.material = _lineMat;
             _lineRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             _lineRenderer.receiveShadows = false;
@@ -68,6 +77,8 @@ namespace ApiDiBawahTanah.Companion
 
             _discRenderer = discObj.AddComponent<MeshRenderer>();
             _discMat = CreateTransparentMaterial(shader, discColor);
+            _discHasBaseColor = _discMat.HasProperty(BaseColorId);
+            _discHasColor = _discMat.HasProperty(ColorId);
             _discRenderer.material = _discMat;
             _discRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             _discRenderer.receiveShadows = false;
@@ -177,20 +188,20 @@ namespace ApiDiBawahTanah.Companion
             // Fade out in last 2 seconds
             float alphaMod = _activeTimer < 2.0f ? (_activeTimer / 2.0f) : 1.0f;
 
-            if (_lineRenderer != null && _lineRenderer.material != null)
+            if (_lineMat != null)
             {
                 Color c = ringColor;
                 c.a = ringColor.a * alphaMod * (0.80f + 0.20f * Mathf.Sin(Time.time * (pulseSpeed * 1.5f)));
-                if (_lineRenderer.material.HasProperty("_BaseColor")) _lineRenderer.material.SetColor("_BaseColor", c);
-                if (_lineRenderer.material.HasProperty("_Color")) _lineRenderer.material.SetColor("_Color", c);
+                if (_lineHasBaseColor) _lineMat.SetColor(BaseColorId, c);
+                if (_lineHasColor) _lineMat.SetColor(ColorId, c);
             }
 
-            if (_discRenderer != null && _discRenderer.material != null)
+            if (_discMat != null)
             {
                 Color c = discColor;
                 c.a = discColor.a * alphaMod;
-                if (_discRenderer.material.HasProperty("_BaseColor")) _discRenderer.material.SetColor("_BaseColor", c);
-                if (_discRenderer.material.HasProperty("_Color")) _discRenderer.material.SetColor("_Color", c);
+                if (_discHasBaseColor) _discMat.SetColor(BaseColorId, c);
+                if (_discHasColor) _discMat.SetColor(ColorId, c);
             }
         }
 

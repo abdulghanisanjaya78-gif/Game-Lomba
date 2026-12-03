@@ -28,7 +28,11 @@ namespace ApiDiBawahTanah.UI
 
         public void ShowCredits()
         {
-            if (creditsPanel != null) creditsPanel.SetActive(true);
+            if (creditsPanel != null)
+            {
+                creditsPanel.transform.SetAsLastSibling();
+                creditsPanel.SetActive(true);
+            }
         }
 
         public void HideCredits()

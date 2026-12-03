@@ -1,0 +1,5 @@
+Icons sourced from https://game-icons.net/ (100% hand-crafted SVG icons, Zero Generative AI).
+License: Creative Commons Attribution 3.0 Unported (CC BY 3.0) - https://creativecommons.org/licenses/by/3.0/
+Authors:
+- Delapouite: water-tank, rubber-boot, sitting-dog, jerrycan, coffee-cup, tap
+- Lorc: water-splash, spade (water-splash used for Hydro Bomb ultimate), wave-crest, water-bolt, tornado, sprint, lightning-trio

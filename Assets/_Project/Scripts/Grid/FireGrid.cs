@@ -17,6 +17,7 @@ namespace ApiDiBawahTanah.Grid
         private bool[] _protectedCells;
         private float[] _probeTimers;
         private bool[] _wasBurning;
+        private float[] _scorchWashProgress;
 
         public FireGrid(int width, int height)
         {
@@ -31,6 +32,7 @@ namespace ApiDiBawahTanah.Grid
             _protectedCells = new bool[size];
             _probeTimers = new float[size];
             _wasBurning = new bool[size];
+            _scorchWashProgress = new float[size];
         }
 
         public int GetIndex(int x, int z) => z * Width + x;
@@ -50,8 +52,19 @@ namespace ApiDiBawahTanah.Grid
             float clamped = Mathf.Clamp01(value);
             _heatCurrent[idx] = clamped;
             _heatNext[idx] = clamped;
+            if (clamped < 1.0f) _scorchWashProgress[idx] = 0f;
         }
         public void SetHeat(GridCoord coord, float value) => SetHeat(coord.x, coord.z, value);
+
+        public float GetScorchWashProgress(int x, int z) => _scorchWashProgress[GetIndex(x, z)];
+        public float GetScorchWashProgress(GridCoord coord) => _scorchWashProgress[GetIndex(coord)];
+        public float AddScorchWashProgress(int x, int z, float delta)
+        {
+            int idx = GetIndex(x, z);
+            _scorchWashProgress[idx] = Mathf.Clamp01(_scorchWashProgress[idx] + Mathf.Max(0f, delta));
+            return _scorchWashProgress[idx];
+        }
+        public void ResetScorchWashProgress(int x, int z) => _scorchWashProgress[GetIndex(x, z)] = 0f;
 
         // Next buffer write (used during tick simulation)
         public float GetNextHeat(int x, int z) => _heatNext[GetIndex(x, z)];

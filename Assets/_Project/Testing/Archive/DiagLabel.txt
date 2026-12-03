@@ -1,0 +1,9 @@
+Tool_Slot_0 children:
+  Slot_Label active=True
+    comp: UnityEngine.RectTransform
+    comp: UnityEngine.CanvasRenderer
+    comp: TMPro.TextMeshProUGUI
+  Highlight_Frame active=True
+    comp: UnityEngine.RectTransform
+    comp: UnityEngine.CanvasRenderer
+    comp: UnityEngine.UI.Image

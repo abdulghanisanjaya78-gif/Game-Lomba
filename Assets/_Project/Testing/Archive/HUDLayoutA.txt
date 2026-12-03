@@ -1,0 +1,14 @@
+pause ok
+water ok
+stamina ok
+tools panel ok
+slot0 ok
+slot1 ok
+dog ok
+trench ok
+timer ok
+timertext ok
+header hidden
+zones ok
+village ok
+sanctuary ok

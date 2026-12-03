@@ -13,6 +13,11 @@ namespace ApiDiBawahTanah.Fire
         public bool IsRunning { get; set; } = true;
         public bool IsRaining { get; set; } = false;
 
+        public void DevAdvanceTimer(float deltaSeconds)
+        {
+            _sessionTimer = Mathf.Max(0f, _sessionTimer + deltaSeconds);
+        }
+
         private float _tickTimer = 0f;
         private float _sessionTimer = 0f;
 
@@ -20,9 +25,14 @@ namespace ApiDiBawahTanah.Fire
         {
             Grid = grid;
             tuning = fireTuning;
+            ResetTimersForFreshMission();
+            IsRunning = true;
+        }
+
+        public void ResetTimersForFreshMission()
+        {
             _tickTimer = 0f;
             _sessionTimer = 0f;
-            IsRunning = true;
             IsRaining = false;
         }
 
@@ -30,10 +40,16 @@ namespace ApiDiBawahTanah.Fire
         {
             if (Grid == null || tuning == null || !IsRunning) return;
 
-            _sessionTimer += Time.deltaTime;
-
             // Update probe reveal timers continuously
             UpdateProbeTimers(Time.deltaTime);
+
+            // Freeze passive fire growth, spreading, soil drying, and session escalation during cutscene or interactive tutorial
+            if (Cutscenes.CutsceneState.IsActive || (TutorialDirector.Instance != null && TutorialDirector.Instance.ShouldPauseEscalation))
+            {
+                return;
+            }
+
+            _sessionTimer += Time.deltaTime;
 
             // If raining, apply continuous rain cooldown (GDD 10.11)
             if (IsRaining)
@@ -59,8 +75,11 @@ namespace ApiDiBawahTanah.Fire
 
             int width = Grid.Width;
             int height = Grid.Height;
+            float escalationMult = tuning.GetFireEscalationMultiplier(_sessionTimer);
+            float effectiveSelfGrowth = tuning.selfGrowth * escalationMult;
+            float effectiveSpreadRate = tuning.spreadRate * escalationMult;
 
-            // 2. Fire growth & 4-way spread calculation (GDD 10.3 & 16.4)
+            // 2. Fire growth & 4-way spread calculation (GDD 10.3 & 16.4 + 3-phase escalation)
             for (int x = 0; x < width; x++)
             {
                 for (int z = 0; z < height; z++)
@@ -74,8 +93,10 @@ namespace ApiDiBawahTanah.Fire
                     // Sumber panas: sel yang 0.2 <= heat < 1.0 (Membara/Terbakar), bukan hangus!
                     if (currentHeat >= tuning.smolderingThreshold && currentHeat < tuning.scorchedThreshold)
                     {
-                        // S.heat += selfGrowth * (1 - S.moisture) * dt
-                        float growthDelta = tuning.selfGrowth * (1.0f - currentMoisture) * dt;
+                        // Burning surface cells burn steadily (~20s) before scorching: threatening yet satisfying to chase
+                        float burnOutFactor = currentHeat >= tuning.burningThreshold ? 0.75f : 1.0f;
+                        // S.heat += effectiveSelfGrowth * (1 - S.moisture) * burnOutFactor * dt
+                        float growthDelta = effectiveSelfGrowth * (1.0f - currentMoisture) * burnOutFactor * dt;
                         Grid.AddNextHeat(x, z, growthDelta);
 
                         // Merambat ke 4 tetangga (atas, bawah, kiri, kanan)
@@ -89,8 +110,8 @@ namespace ApiDiBawahTanah.Fire
                             if (Grid.GetHeat(neighborCoord) >= tuning.scorchedThreshold) continue;
 
                             float neighborMoisture = Grid.GetMoisture(neighborCoord);
-                            // N.heat += spreadRate * (1 - N.moisture) * S.heat * dt
-                            float spreadDelta = tuning.spreadRate * (1.0f - neighborMoisture) * currentHeat * dt;
+                            // N.heat += effectiveSpreadRate * (1 - N.moisture) * S.heat * dt
+                            float spreadDelta = effectiveSpreadRate * (1.0f - neighborMoisture) * currentHeat * dt;
                             Grid.AddNextHeat(neighborCoord.x, neighborCoord.z, spreadDelta);
                         }
                     }
@@ -131,11 +152,6 @@ namespace ApiDiBawahTanah.Fire
                         Grid.SetWasBurning(x, z, true);
                         GridCoord coord = new GridCoord(x, z);
                         GameEvents.TriggerCellIgnitedVisible(coord);
-
-                        if (Grid.IsProtected(coord))
-                        {
-                            GameEvents.TriggerProtectedCellLost(coord, Grid.GetCellType(coord));
-                        }
                     }
                     else if (!isBurning && wasBurning)
                     {

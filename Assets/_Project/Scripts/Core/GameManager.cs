@@ -7,6 +7,7 @@ using ApiDiBawahTanah.Player;
 using ApiDiBawahTanah.Village;
 using ApiDiBawahTanah.Session;
 using ApiDiBawahTanah.Wildlife;
+using ApiDiBawahTanah.Clues;
 
 namespace ApiDiBawahTanah.Core
 {
@@ -41,14 +42,20 @@ namespace ApiDiBawahTanah.Core
         public bool HasWon { get; private set; }
         public bool HasLost { get; private set; }
 
+        [Header("Session Variation")]
+        [SerializeField] private bool randomizeSeedPerRun = true;
+
         public FireGrid Grid => _grid;
         public FireSimulator Simulator => simulator;
         public int ExtinguishedCount => _extinguishedByPlayer;
+        public int CurrentSessionSeed => _sessionSeed;
+        public bool LastRunWasNewBestScore { get; private set; }
 
         private FireGrid _grid;
         private int _extinguishedByPlayer = 0;
         private int _totalForestCells = 0;
         private int _sessionSeed = 1337;
+        private int _runCounter = 0;
 
         private void Awake()
         {
@@ -95,11 +102,21 @@ namespace ApiDiBawahTanah.Core
             int height = fireTuning.gridHeight;
             float duration = fireTuning.sessionDuration;
 
-            if (levelData != null)
+            _runCounter++;
+            if (randomizeSeedPerRun)
+            {
+                int tickMix = System.Environment.TickCount & 0x7FFFF;
+                int randMix = Random.Range(1000, 999999);
+                _sessionSeed = Mathf.Abs((_runCounter * 7919) ^ tickMix ^ randMix);
+                if (_sessionSeed == 0) _sessionSeed = 1337 + _runCounter;
+            }
+            else if (levelData != null)
             {
                 _sessionSeed = levelData.seed;
             }
 
+            LastRunWasNewBestScore = false;
+            Cutscenes.EndingCutsceneDirector.Instance?.ResetForNewRun();
             SessionTime = 0f;
             TimeRemaining = duration;
             IsGameActive = true;
@@ -159,6 +176,42 @@ namespace ApiDiBawahTanah.Core
                 WildlifeManager.Instance.RefreshAnimals();
             }
 
+            // 9. Ensure Environmental Destruction & Atmosphere VFX Managers
+            if (GetComponent<TreeFireVisualManager>() == null && Object.FindAnyObjectByType<TreeFireVisualManager>() == null)
+            {
+                gameObject.AddComponent<TreeFireVisualManager>();
+            }
+            if (GetComponent<AmbientAshVFX>() == null && Object.FindAnyObjectByType<AmbientAshVFX>() == null)
+            {
+                gameObject.AddComponent<AmbientAshVFX>();
+            }
+
+            var fireLightPool = Object.FindAnyObjectByType<FireLightPoolManager>();
+            if (fireLightPool == null) fireLightPool = gameObject.AddComponent<FireLightPoolManager>();
+            fireLightPool.Initialize(simulator, fireTuning);
+
+            var fenceFireVFX = Object.FindAnyObjectByType<VillageFenceFireVFX>();
+            if (fenceFireVFX == null) fenceFireVFX = gameObject.AddComponent<VillageFenceFireVFX>();
+            fenceFireVFX.Initialize(simulator);
+
+            var outerVFX = Object.FindAnyObjectByType<OuterAtmosphereVFX>();
+            if (outerVFX == null) outerVFX = gameObject.AddComponent<OuterAtmosphereVFX>();
+            outerVFX.Initialize(simulator, rainEvent, fireTuning);
+
+            var ppDirector = Object.FindAnyObjectByType<PostProcessingDirector>();
+            if (ppDirector == null) ppDirector = gameObject.AddComponent<PostProcessingDirector>();
+            ppDirector.Initialize(simulator, rainEvent, villageIntegrity);
+
+            if (Object.FindAnyObjectByType<RainVisualDirector>() == null)
+            {
+                gameObject.AddComponent<RainVisualDirector>();
+            }
+
+            if (player != null && player.GetComponent<PlayerFootstepVFX>() == null)
+            {
+                player.gameObject.AddComponent<PlayerFootstepVFX>();
+            }
+
             Debug.Log($"<color=green>[GameManager] Single 8-Minute Session Started! Grid: {width}x{height}, Duration: {duration}s, Seed: {_sessionSeed}</color>");
             GameEvents.TriggerLevelStarted();
         }
@@ -173,9 +226,34 @@ namespace ApiDiBawahTanah.Core
             StartLevel();
         }
 
+        public void DevAdvanceTime(float deltaSeconds)
+        {
+            if (!IsGameActive || fireTuning == null) return;
+            SessionTime = Mathf.Max(0f, SessionTime + deltaSeconds);
+            TimeRemaining = Mathf.Max(0f, fireTuning.sessionDuration - SessionTime);
+            if (simulator != null) simulator.DevAdvanceTimer(deltaSeconds);
+            if (ignitionDirector != null) ignitionDirector.DevAdvanceTimer(deltaSeconds);
+            if (rainEvent != null) rainEvent.UpdateRainProgression(SessionTime);
+            Buffs.CardDraftDirector.Instance?.DevSyncToTime(SessionTime);
+            Buffs.ItemPickupSpawner.Instance?.DevSyncToTime(SessionTime);
+        }
+
+        public void DevJumpToTime(float targetSessionTime)
+        {
+            if (!IsGameActive || fireTuning == null) return;
+            float delta = targetSessionTime - SessionTime;
+            DevAdvanceTime(delta);
+        }
+
         private void Update()
         {
             if (!IsGameActive) return;
+
+            // Jeda penghitung waktu misi 8 menit & cek kekalahan selama Cutscene Intro atau Tutorial Lapangan
+            if (Cutscenes.CutsceneState.IsActive || (TutorialDirector.Instance != null && TutorialDirector.Instance.IsTutorialActive))
+            {
+                return;
+            }
 
             SessionTime += Time.deltaTime;
             TimeRemaining = Mathf.Max(0f, fireTuning.sessionDuration - SessionTime);
@@ -214,7 +292,7 @@ namespace ApiDiBawahTanah.Core
                 for (int z = 0; z < h; z++)
                 {
                     grid.SetCellType(x, z, CellType.Ground);
-                    float m = Random.Range(0.25f, 0.45f);
+                    float m = Random.Range(0.32f, 0.52f);
                     grid.SetMoisture(x, z, m);
                     grid.SetHeat(x, z, 0f);
                 }
@@ -249,6 +327,7 @@ namespace ApiDiBawahTanah.Core
                     {
                         grid.SetCellType(x, z, CellType.Village);
                         grid.SetProtected(x, z, true);
+                        grid.SetMoisture(x, z, Random.Range(0.60f, 0.75f)); // Tanah desa lebih lembap & bersih
                     }
                 }
             }
@@ -261,6 +340,8 @@ namespace ApiDiBawahTanah.Core
                     if (grid.IsValidCoord(x, z) && !MapLayoutData.IsCanal(x, z) && !MapLayoutData.IsBridge(x, z))
                     {
                         grid.SetCellType(x, z, CellType.Forest);
+                        // Living tropical forest retains moderate baseline soil moisture (0.45..0.60)
+                        grid.SetMoisture(x, z, Random.Range(0.45f, 0.60f));
                         _totalForestCells++;
                     }
                 }
@@ -323,9 +404,10 @@ namespace ApiDiBawahTanah.Core
         {
             if (!IsGameActive) return;
 
-            if (type == CellType.Village)
+            // Hanya kalah jika Integritas Desa benar-benar runtuh mencapai 0 (GDD 10.10 & 10.13)
+            if (type == CellType.Village && (villageIntegrity == null || villageIntegrity.CurrentIntegrity <= 0f))
             {
-                TriggerLose("Desa runtuh! Api melalap pemukiman warga.");
+                TriggerLose("Desa runtuh! Api melalap habis pemukiman warga.");
             }
         }
 
@@ -342,13 +424,15 @@ namespace ApiDiBawahTanah.Core
 
             if (simulator != null) simulator.IsRunning = false;
             if (ignitionDirector != null) ignitionDirector.IsActive = false;
+            if (rainEvent != null) rainEvent.ForceStartRain();
 
             Debug.Log("<color=green>[GameManager] MENANG! Hujan turun, desa dan cagar alam berhasil dilestarikan!</color>");
 
-            var result = ScoreCalculator.CalculateScore(_grid, villageIntegrity, WildlifeManager.Instance, _extinguishedByPlayer, true, "Hujan turun. Desa dan cagar alam selamat!");
+            const string winReason = "Hujan turun. Desa dan cagar alam selamat!";
+            var result = ScoreCalculator.CalculateScore(_grid, villageIntegrity, WildlifeManager.Instance, _extinguishedByPlayer, true, winReason);
             SaveBestScore(result.totalScore, result.stars);
 
-            GameEvents.TriggerLevelEnded(true, "Hujan turun. Desa dan cagar alam selamat!");
+            DispatchEndingFlow(true, winReason);
         }
 
         public void TriggerLose(string reason)
@@ -362,15 +446,46 @@ namespace ApiDiBawahTanah.Core
 
             Debug.Log("<color=red>[GameManager] KALAH: " + reason + "</color>");
 
-            var result = ScoreCalculator.CalculateScore(_grid, villageIntegrity, WildlifeManager.Instance, _extinguishedByPlayer, false, reason);
+            ScoreCalculator.CalculateScore(_grid, villageIntegrity, WildlifeManager.Instance, _extinguishedByPlayer, false, reason);
 
-            GameEvents.TriggerLevelEnded(false, reason);
+            DispatchEndingFlow(false, reason);
+        }
+
+        private void DispatchEndingFlow(bool won, string reason)
+        {
+            Audio.AudioManager.Instance?.BeginEndingAudio(won);
+
+            var endingDirector = Cutscenes.EndingCutsceneDirector.Instance;
+            if (endingDirector != null && !IsPlaytestBotActive())
+            {
+                endingDirector.PlayEnding(won, reason, () => GameEvents.TriggerLevelEnded(won, reason));
+            }
+            else
+            {
+                GameEvents.TriggerLevelEnded(won, reason);
+            }
+        }
+
+        private static bool IsPlaytestBotActive()
+        {
+            if (Testing.PlaytestBotController.Instance != null &&
+                Testing.PlaytestBotController.Instance.IsBotActive)
+            {
+                return true;
+            }
+            var behaviours = Object.FindObjectsByType<MonoBehaviour>();
+            for (int i = 0; i < behaviours.Length; i++)
+            {
+                if (behaviours[i] != null && behaviours[i].GetType().Name == "AutoPlaytestBot") return true;
+            }
+            return false;
         }
 
         private void SaveBestScore(int score, int stars)
         {
             int bestScore = PlayerPrefs.GetInt("BestScore", 0);
-            if (score > bestScore)
+            LastRunWasNewBestScore = score > bestScore;
+            if (LastRunWasNewBestScore)
             {
                 PlayerPrefs.SetInt("BestScore", score);
             }

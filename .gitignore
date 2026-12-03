@@ -11,8 +11,13 @@
 [Mm]emoryCaptures/
 # Recordings & Screenshots
 [Rr]ecordings/
+Screenshots_Archive/
+Exports/
+/Data/
 Assets/Screenshots/
 Assets/Screenshots.meta
+Assets/_Recovery/
+Assets/_Recovery.meta
 
 # Asset origin tracking
 sysinfo.txt

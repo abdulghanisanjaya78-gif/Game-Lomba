@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55c8edd06b0f89c469dccf4ee1183baf, type: 3}
+  m_Name: RuntimeAssetRegistry
+  m_EditorClassIdentifier: Assembly-CSharp::ApiDiBawahTanah.Core.RuntimeAssetRegistry
+  rainScreenShader: {fileID: 4800000, guid: da57f1c2d9724ac4d82aa26a1d8de218, type: 3}
+  stylizedWaterShader: {fileID: 4800000, guid: 939b8303368f40748ba7c56573778c92, type: 3}
+  matWaterSplash: {fileID: 2100000, guid: 5ad6f7c8dc809e540a8d3ecd44c4c758, type: 2}
+  matWaterRipple: {fileID: 2100000, guid: e48a299d14c4457ea73c163717421082, type: 2}
+  matSmokeParticle: {fileID: 2100000, guid: ab60b5e47e444e348bc4633631d24e96, type: 2}
+  matFlameParticle: {fileID: 2100000, guid: 71fb2f77458cfaf4e93d05a7eb32e59c, type: 2}
+  matSteamParticle: {fileID: 2100000, guid: 83388a93b1fd7f143a5055ee43a1e6a2, type: 2}
+  matEmberGlow: {fileID: 2100000, guid: c143e30abbca27b44869d914d9279df5, type: 2}
+  matEmberSpark: {fileID: 2100000, guid: 75097389e0424a02ab7bb9177d38981c, type: 2}
+  matDirtParticle: {fileID: 2100000, guid: 828ee6a23a3b4af0acac0a08d570a299, type: 2}
+  matCharredPeat: {fileID: 2100000, guid: f9164c66c4b13c94c8df298c3ae1a804, type: 2}
+  matDryPeat: {fileID: 2100000, guid: b10d527dfccf8314eabe3bb0e7b7ade9, type: 2}
+  matAlertBadge: {fileID: 2100000, guid: 5004352e52abc494eb1252aa8caf549f, type: 2}
+  matCrackDecal: {fileID: 2100000, guid: 1eb6a97c8b3b21a499b42fc0f299df14, type: 2}
+  stumpOldPrefab: {fileID: 919132149155446097, guid: cf8f1d152b1ebce4b9413a2b384feb15, type: 3}
+  trenchSinglePrefab: {fileID: 1390026890966445649, guid: 0935ae8bde7c75b4ba2dcced35567711, type: 3}
+  trenchEndPrefab: {fileID: 7757687669900584424, guid: 92a9a5ee9d1f6d046b9fac00d1b98396, type: 3}
+  trenchStraightPrefab: {fileID: 5281639670972454236, guid: ed7a2297f380e7c4a8412fc550e32855, type: 3}
+  trenchCornerPrefab: {fileID: 5122198479629459688, guid: 1de3f1c1ca7c69e44abbf41ac24d1da4, type: 3}
+  trenchTeePrefab: {fileID: 1910849290215734966, guid: 7efaf7ee1977f4949b234c732545c1ad, type: 3}
+  trenchCrossPrefab: {fileID: 6201428235022832705, guid: 41cb9138a99187c47930ca5dfd9804a1, type: 3}
+  panelGrey: {fileID: 0}
+  panelBlue: {fileID: 0}
+  btnYellowFlat: {fileID: 21300000, guid: 5e922b2f6fd5bdd4585b4cf0033e9eb2, type: 3}
+  btnBlueFlat: {fileID: 21300000, guid: 2ed0b044a41e779479afe533b2a3b8ef, type: 3}
+  btnGreyFlat: {fileID: 21300000, guid: f7f69c4f2e2edb84684d3be3ca8e6014, type: 3}
+  btnYellowBorder: {fileID: 21300000, guid: dde3effa67006f64ba6ccd48b9954d7f, type: 3}
+  btnBlueBorder: {fileID: 21300000, guid: 352535a86f3e92c408c0da5aa5a58175, type: 3}
+  whiteSquare: {fileID: 21300000, guid: 4b53b9dbf38aa7a4fb94e5ece2faa006, type: 3}
+  circleWhite: {fileID: 21300000, guid: 682f1137f2e850b4cb074dcb7c47b445, type: 3}
+  ringWhite: {fileID: 21300000, guid: 06ba0db5b4c4ef24e8c08fe8e70c36e9, type: 3}
+  fantasyPanelBg: {fileID: 21300000, guid: 48a84f8cd7235154e8382621489cf180, type: 3}
+  fantasyBorderSimple: {fileID: 21300000, guid: 00bd314009543b641a6f9328f7dda34c, type: 3}
+  fantasyBorderDouble: {fileID: 21300000, guid: ff888cd63ef80d447b66a45f3a89ee48, type: 3}
+  fantasyBorderOrnate: {fileID: 21300000, guid: 09e3c083cf66d51479bb5b822a4f0f37, type: 3}
+  fantasyDividerFade: {fileID: 21300000, guid: 309f19910c212404eb470d1501f554ff, type: 3}
+  kenneySquareSlot: {fileID: 21300000, guid: 4c633fdd9753bd24a94df45a814b7dc8, type: 3}
+  kenneyBarGlossWhite: {fileID: 21300000, guid: 5beb9ef45fb0392498d17eff8a3eca9a, type: 3}
+  kenneySquareBorderYellow: {fileID: 21300000, guid: bebb2666cdf09c7468603af871bddf0d, type: 3}
+  kenneySquareBorderBlue: {fileID: 21300000, guid: 58207ef0d1bca424f94a9bde996b44d8, type: 3}
+  kenneyRectDepthFlat: {fileID: 21300000, guid: a8ac8b073d4a6794fad0c88903164c6d, type: 3}
+  kenneyRoundDepthFlat: {fileID: 21300000, guid: c08d242ac02d20c4c894d3361cd9ea0b, type: 3}
+  iconSectorVillage: {fileID: 21300000, guid: ce225a18d9a9e26409508a1d8cbd9821, type: 3}
+  iconSectorForest: {fileID: 21300000, guid: fb79dd19e3012434890c7ab1e39e502e, type: 3}
+  iconSectorDeer: {fileID: 21300000, guid: e92b77030c1a17e45952ac0d9e16fd85, type: 3}
+  iconSectorCard: {fileID: 21300000, guid: cef1a71ea44202742903220ae52f90d3, type: 3}
+  iconWeatherSun: {fileID: 21300000, guid: e0a20e05156335a4b8884639e6f58105, type: 3}
+  iconWeatherRain: {fileID: 21300000, guid: 21a99c4096d4a74488219775041e955b, type: 3}
+  iconHose: {fileID: 21300000, guid: 00600ea81895a694aaa758610c99d36e, type: 3}
+  iconShovel: {fileID: 21300000, guid: d2c1e8c92ffedc14380bd14770828b9a, type: 3}
+  iconDog: {fileID: 21300000, guid: f6473cd0883420a488f6a72fe9838421, type: 3}
+  iconHydroBomb: {fileID: 21300000, guid: 96ee964e5d5aaf7408a28ad4e908c883, type: 3}
+  iconBuffOverdrive: {fileID: 21300000, guid: 891f67dfee7669a4ca42c5dc896df5f5, type: 3}
+  iconItemCoffee: {fileID: 21300000, guid: d57342bf97874104199f1978ee2e42ed, type: 3}
+  iconBuffCannon: {fileID: 21300000, guid: ded79eb21eea5274483149ff6b87b690, type: 3}
+  waterDroplet: {fileID: 21300000, guid: a2f753649baa8da45801134c2a3c79b0, type: 3}
+  iconStamina: {fileID: 21300000, guid: 3f1746ad400bf2d40b165dcf5bb27f1b, type: 3}
+  iconTank: {fileID: 21300000, guid: 6d1e943921935ec4ca01a5a9bf30f30a, type: 3}
+  kalamBoldFont: {fileID: 11400000, guid: 93aecec6c146bee4cb5f39e6cadd1c28, type: 2}
+  kalamRegularFont: {fileID: 11400000, guid: d8eccf68827931142b71a7e4be191bbd, type: 2}
+  mainMenuLogo: {fileID: 0}
+  mainMenuBoardTools: {fileID: 0}
+  mainMenuBoardGears: {fileID: 0}
+  bgmMenuCalm: {fileID: 8300000, guid: 8204883d2fef1334c854326bf14239b8, type: 3}
+  bgmGameplayLoop: {fileID: 8300000, guid: 03e0938ad1ca9e34a9ed0c4b0d523a49, type: 3}
+  bgmGameplayUrgent: {fileID: 8300000, guid: ffa6d1a32fced914892aa0992f9c16b3, type: 3}
+  bgmEndingVictory: {fileID: 8300000, guid: 314d215fbe38d0044b6afe6fc422af0e, type: 3}
+  bgmEndingDefeat: {fileID: 8300000, guid: 4392c02e3217e764fa55cb13eff8c263, type: 3}
+  ambiencePeatSwamp: {fileID: 8300000, guid: 28bfb114d964e674fa1b8c4f4e612f9b, type: 3}
+  rainLoopClip: {fileID: 8300000, guid: 55becc0bbd86a294587717d79b6be1fc, type: 3}
+  fireCrackleLoopClip: {fileID: 8300000, guid: 233ddb5d28777984893b7b5b2c5a1499, type: 3}
+  thunderClip: {fileID: 8300000, guid: a7f297dc00b6ef0478d16f02bfe33bbb, type: 3}
+  blowoutBangClip: {fileID: 8300000, guid: 2a01b456986944d49b03f91c293ccde9, type: 3}
+  woodCollapseClips:
+  - {fileID: 8300000, guid: 7427d7fa1837f3c4f8858270a6b870c5, type: 3}
+  - {fileID: 8300000, guid: e5edda1e61dd31d4887387d16ddf1636, type: 3}
+  - {fileID: 8300000, guid: 5826e827103b4b74b827b5f000f02301, type: 3}
+  - {fileID: 8300000, guid: f2fd99f1f56910f48bec4af7bc81375d, type: 3}
+  - {fileID: 8300000, guid: a28882be05ef7c34a82cbf3da45c2b7c, type: 3}
+  heavyThudClips:
+  - {fileID: 8300000, guid: eda37f435010b7042bf5859a7f1b4e08, type: 3}
+  - {fileID: 8300000, guid: 556f2c59a6944484fb6dd7e3537ff5e7, type: 3}
+  - {fileID: 8300000, guid: e2db930e7a042b044990f3b73467663a, type: 3}
+  - {fileID: 8300000, guid: 85f8e280f4289c84a93e5024be6ecf86, type: 3}
+  - {fileID: 8300000, guid: 3262506cbc2f21b41ae6f0d2fa458425, type: 3}

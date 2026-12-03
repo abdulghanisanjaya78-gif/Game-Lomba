@@ -1,0 +1,693 @@
+HUD_Canvas children:
+Water_Gauge_Panel | active=True | RectTransform,WaterGaugeUI,
+Water_Frame | active=True | RectTransform,CanvasRenderer,Image,
+Bar_Fill | active=True | RectTransform,CanvasRenderer,Image,
+Water_Droplet | active=True | RectTransform,CanvasRenderer,Image,
+Readout_Text | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Refill_Badge | active=False | RectTransform,
+Refill_Text | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Stamina_Bar_Panel | active=True | RectTransform,CanvasRenderer,Image,StaminaBarUI,
+Stamina_Track | active=True | RectTransform,CanvasRenderer,Image,
+Stamina_Fill | active=True | RectTransform,CanvasRenderer,Image,
+Stamina_Label | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Stamina_Percent | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Tool_Selector_Panel | active=True | RectTransform,CanvasRenderer,Image,ToolSelectorUI,
+Tool_Slot_0 | active=True | RectTransform,CanvasRenderer,Image,Button,
+Slot_Label | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Highlight_Frame | active=True | RectTransform,CanvasRenderer,Image,
+Tool_Slot_1 | active=True | RectTransform,CanvasRenderer,Image,Button,
+Slot_Label | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Highlight_Frame | active=False | RectTransform,CanvasRenderer,Image,
+Trench_Badge | active=True | RectTransform,CanvasRenderer,Image,
+Count_Text | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Dog_Companion_Slot | active=True | RectTransform,CanvasRenderer,Image,Button,DogCooldownUI,
+Dog_Label | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Ready_Glow | active=True | RectTransform,CanvasRenderer,Image,
+Cooldown_Overlay | active=False | RectTransform,CanvasRenderer,Image,
+CD_Text | active=False | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Mission_Timer_Banner | active=True | RectTransform,CanvasRenderer,Image,MissionTimerUI,
+Header_Label | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Timer_Text | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Protected_Zones_Panel | active=True | RectTransform,CanvasRenderer,Image,
+Village_Status_Text | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Sanctuary_Status_Text | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+HUD_Pause_Button | active=True | RectTransform,CanvasRenderer,Image,Button,
+Label | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Floating_Toast_Banner | active=True | RectTransform,CanvasRenderer,Image,CanvasGroup,FloatingToastUI,
+Toast_Text | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Result_Screen_Overlay | active=False | RectTransform,CanvasRenderer,Image,
+Dialog_Panel | active=True | RectTransform,CanvasRenderer,Image,
+Result_Title | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Result_Reason | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Stars_Row | active=True | RectTransform,
+Star_0 | active=True | RectTransform,CanvasRenderer,Image,
+Star_1 | active=True | RectTransform,CanvasRenderer,Image,
+Star_2 | active=True | RectTransform,CanvasRenderer,Image,
+Stats_Box | active=True | RectTransform,CanvasRenderer,Image,
+Land_Saved_Text | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Wildlife_Saved_Text | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Time_Remaining_Text | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Best_Record_Text | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Buttons_Container | active=True | RectTransform,
+Retry_Button | active=True | RectTransform,CanvasRenderer,Image,Button,
+Label | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Next_Button | active=True | RectTransform,CanvasRenderer,Image,Button,
+Label | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Menu_Button | active=True | RectTransform,CanvasRenderer,Image,Button,
+Label | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Pause_Menu_Overlay | active=False | RectTransform,CanvasRenderer,Image,
+Pause_Dialog | active=True | RectTransform,CanvasRenderer,Image,
+Pause_Title | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Volume_Box | active=True | RectTransform,
+Vol_Label | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Volume_Slider | active=True | RectTransform,Slider,CanvasRenderer,Image,
+Fill Area | active=True | RectTransform,
+Fill | active=True | RectTransform,CanvasRenderer,Image,
+Resume_Button | active=True | RectTransform,CanvasRenderer,Image,Button,
+Label | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Retry_Button | active=True | RectTransform,CanvasRenderer,Image,Button,
+Label | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Tutorial_Button | active=True | RectTransform,CanvasRenderer,Image,Button,
+Label | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Menu_Button | active=True | RectTransform,CanvasRenderer,Image,Button,
+Label | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Tutorial_Modal_Overlay | active=False | RectTransform,CanvasRenderer,Image,
+Tutorial_Dialog | active=True | RectTransform,CanvasRenderer,Image,
+Tutorial_Title | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Tutorial_Content | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Close_Button | active=True | RectTransform,CanvasRenderer,Image,Button,
+Label | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Credits_Modal_Overlay | active=False | RectTransform,CanvasRenderer,Image,
+Credits_Dialog | active=True | RectTransform,CanvasRenderer,Image,
+Credits_Title | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Credits_Content | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Close_Button | active=True | RectTransform,CanvasRenderer,Image,Button,
+Label | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Main_Menu_Overlay | active=False | RectTransform,CanvasRenderer,Image,
+Main_Title | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Main_Subtitle | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Main_Tagline | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Record_Display | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Play_Button | active=True | RectTransform,CanvasRenderer,Image,Button,
+Label | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Tutorial_Button | active=True | RectTransform,CanvasRenderer,Image,Button,
+Label | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Credits_Button | active=True | RectTransform,CanvasRenderer,Image,Button,
+Label | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Quit_Button | active=True | RectTransform,CanvasRenderer,Image,Button,
+Label | active=True | RectTransform,CanvasRenderer,TextMeshProUGUI,
+Sprite assets count=1095
+SPRITE: Assets/_Project/Textures/UI/ui_hose_bar_bg.png
+SPRITE: Assets/_Project/Textures/UI/ui_hose_bar_fill.png
+SPRITE: Assets/_Project/Textures/UI/ui_stamina_bar_bg.png
+SPRITE: Assets/_Project/Textures/UI/ui_stamina_bar_fill.png
+SPRITE: Assets/_Project/Textures/UI/ui_stamina_icon.png
+SPRITE: Assets/_Project/Textures/UI/ui_tank_backpack.png
+SPRITE: Assets/_Project/Textures/UI/WaterBar_HD_Droplet.png
+SPRITE: Assets/_Project/Textures/UI/WaterBar_HD_Fill.png
+SPRITE: Assets/_Project/Textures/UI/WaterBar_HD_Frame.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_rectangle_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_rectangle_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_rectangle_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_rectangle_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_rectangle_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_rectangle_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_rectangle_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_rectangle_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_rectangle_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_rectangle_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_round_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_round_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_round_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_round_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_round_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_round_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_round_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_round_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_round_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_round_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_square_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_square_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_square_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_square_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_square_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_square_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_square_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_square_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_square_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/button_square_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/icon_checkmark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/icon_circle.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/icon_cross.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/icon_outline_checkmark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/icon_outline_circle.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/icon_outline_cross.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/icon_outline_square.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Default/icon_square.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_rectangle_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_rectangle_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_rectangle_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_rectangle_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_rectangle_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_rectangle_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_rectangle_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_rectangle_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_rectangle_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_rectangle_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_round_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_round_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_round_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_round_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_round_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_round_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_round_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_round_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_round_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_round_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_square_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_square_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_square_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_square_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_square_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_square_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_square_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_square_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_square_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/button_square_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/icon_checkmark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/icon_circle.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/icon_cross.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/icon_outline_checkmark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/icon_outline_circle.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/icon_outline_cross.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/icon_outline_square.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Blue/Double/icon_square.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Default/button_rectangle_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Default/button_rectangle_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Default/button_round_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Default/button_round_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Default/button_square_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Default/button_square_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Default/icon_arrow_down_dark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Default/icon_arrow_down_light.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Default/icon_arrow_down_outline.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Default/icon_arrow_up_dark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Default/icon_arrow_up_light.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Default/icon_arrow_up_outline.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Default/icon_play_dark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Default/icon_play_light.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Default/icon_play_outline.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Default/icon_repeat_dark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Default/icon_repeat_light.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Default/icon_repeat_outline.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Double/button_rectangle_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Double/button_rectangle_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Double/button_round_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Double/button_round_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Double/button_square_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Double/button_square_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Double/icon_arrow_down_dark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Double/icon_arrow_down_light.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Double/icon_arrow_down_outline.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Double/icon_arrow_up_dark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Double/icon_arrow_up_light.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Double/icon_arrow_up_outline.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Double/icon_play_dark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Double/icon_play_light.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Double/icon_play_outline.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Double/icon_repeat_dark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Double/icon_repeat_light.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Extra/Double/icon_repeat_outline.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_rectangle_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_rectangle_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_rectangle_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_rectangle_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_rectangle_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_rectangle_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_rectangle_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_rectangle_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_rectangle_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_rectangle_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_round_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_round_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_round_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_round_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_round_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_round_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_round_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_round_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_round_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_round_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_square_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_square_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_square_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_square_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_square_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_square_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_square_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_square_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_square_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/button_square_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/icon_checkmark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/icon_circle.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/icon_cross.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/icon_outline_checkmark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/icon_outline_circle.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/icon_outline_cross.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/icon_outline_square.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Default/icon_square.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_rectangle_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_rectangle_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_rectangle_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_rectangle_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_rectangle_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_rectangle_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_rectangle_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_rectangle_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_rectangle_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_rectangle_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_round_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_round_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_round_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_round_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_round_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_round_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_round_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_round_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_round_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_round_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_square_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_square_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_square_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_square_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_square_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_square_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_square_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_square_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_square_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/button_square_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/icon_checkmark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/icon_circle.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/icon_cross.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/icon_outline_checkmark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/icon_outline_circle.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/icon_outline_cross.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/icon_outline_square.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Green/Double/icon_square.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_rectangle_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_round_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_round_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_round_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_round_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_round_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_round_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_round_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_round_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_round_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_round_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_square_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_square_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_square_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_square_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_square_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_square_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_square_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_square_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_square_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/button_square_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/icon_checkmark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/icon_circle.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/icon_cross.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/icon_outline_checkmark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/icon_outline_circle.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/icon_outline_cross.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/icon_outline_square.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Default/icon_square.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_rectangle_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_rectangle_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_rectangle_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_rectangle_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_rectangle_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_rectangle_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_rectangle_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_rectangle_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_rectangle_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_rectangle_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_round_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_round_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_round_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_round_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_round_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_round_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_round_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_round_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_round_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_round_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_square_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_square_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_square_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_square_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_square_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_square_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_square_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_square_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_square_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/button_square_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/icon_checkmark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/icon_circle.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/icon_cross.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/icon_outline_checkmark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/icon_outline_circle.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/icon_outline_cross.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/icon_outline_square.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Grey/Double/icon_square.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_rectangle_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_rectangle_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_rectangle_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_rectangle_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_rectangle_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_rectangle_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_rectangle_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_rectangle_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_rectangle_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_rectangle_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_round_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_round_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_round_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_round_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_round_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_round_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_round_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_round_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_round_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_round_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_square_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_square_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_square_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_square_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_square_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_square_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_square_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_square_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_square_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/button_square_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/icon_checkmark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/icon_circle.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/icon_cross.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/icon_outline_checkmark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/icon_outline_circle.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/icon_outline_cross.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/icon_outline_square.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Default/icon_square.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_rectangle_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_rectangle_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_rectangle_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_rectangle_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_rectangle_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_rectangle_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_rectangle_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_rectangle_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_rectangle_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_rectangle_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_round_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_round_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_round_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_round_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_round_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_round_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_round_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_round_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_round_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_round_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_square_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_square_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_square_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_square_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_square_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_square_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_square_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_square_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_square_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/button_square_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/icon_checkmark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/icon_circle.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/icon_cross.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/icon_outline_checkmark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/icon_outline_circle.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/icon_outline_cross.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/icon_outline_square.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Red/Double/icon_square.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_rectangle_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_rectangle_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_rectangle_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_rectangle_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_rectangle_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_rectangle_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_rectangle_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_rectangle_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_rectangle_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_rectangle_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_round_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_round_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_round_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_round_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_round_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_round_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_round_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_round_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_round_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_round_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_square_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_square_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_square_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_square_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_square_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_square_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_square_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_square_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_square_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/button_square_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/icon_checkmark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/icon_circle.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/icon_cross.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/icon_outline_checkmark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/icon_outline_circle.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/icon_outline_cross.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/icon_outline_square.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Default/icon_square.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_rectangle_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_rectangle_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_rectangle_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_rectangle_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_rectangle_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_rectangle_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_rectangle_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_rectangle_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_rectangle_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_rectangle_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_round_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_round_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_round_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_round_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_round_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_round_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_round_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_round_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_round_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_round_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_square_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_square_depth_border.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_square_depth_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_square_depth_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_square_depth_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_square_depth_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_square_flat.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_square_gloss.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_square_gradient.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/button_square_line.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/icon_checkmark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/icon_circle.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/icon_cross.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/icon_outline_checkmark.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/icon_outline_circle.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/icon_outline_cross.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/icon_outline_square.png
+SPRITE: Assets/ThirdParty/Kenney/UI/PNG/Yellow/Double/icon_square.png
+SPRITE: Packages/com.unity.render-pipelines.core/Editor/Icons/RenderGraphViewer/d_MultipleUsage.png
+SPRITE: Packages/com.unity.render-pipelines.core/Editor/Icons/RenderGraphViewer/MultipleUsage.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/buttonhome.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/buttonhome@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/buttonssosigninunity@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_buttonhome.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_buttonhome@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconadd.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconadd@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconarrowdown.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconarrowdown@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconbranch.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconbranch@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconbrex.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconbrex@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconchangesets.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconchangesets@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconcheckmark@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconclipboard.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconclipboard@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconclouddriveview.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconclouddriveview@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconcurrentbranch.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconcurrentbranch@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_icondiff.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_icondiff@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconedit.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconedit@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconfirst.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconfirst@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconheckmark.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconhistory.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconhistory@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconignoredoverlay.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconignoredoverlay@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconincomingchangesview.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconincomingchangesview@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconinfobellnotification.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconinfobellnotification@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconinviteusers.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconinviteusers@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconlabel.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconlabel@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconlast.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconlast@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconlock.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconlock@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconlockretained.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconlockretained@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconmergeview.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconmergeview@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconmovedoverlay.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconmovedoverlay@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconnext.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconnext@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconoriginalsize.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconoriginalsize@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconpackageupdateavailable.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconpackageupdateavailable@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconpendingchanges.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconpendingchanges@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconpendingchangesview.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconpendingchangesview@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconplasticnotifypendingchanges.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconplasticnotifypendingchanges@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconplasticnotifypendingchangesandincoming.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconplasticnotifypendingchangesandincoming@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconprev.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconprev@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconprivateoverlay.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconprivateoverlay@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconrepository.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconrepository@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconretainedoverlay.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconretainedoverlay@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconshelve.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconshelve@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconzoomin.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconzoomin@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconzoomout.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconzoomout@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconzoomtofit.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/d_iconzoomtofit@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconadd.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconadd@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconaddedoverlay.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconarrowdown.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconarrowdown@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconbranch.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconbranch@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconbrex.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconbrex@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconchangesets.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconchangesets@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconcheckedoutlocaloverlay.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconcheckmark@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconclipboard.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconclipboard@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconclosebutton@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconclouddriveview.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconclouddriveview@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconconflictedoverlay.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconconflictresolvedoverlay.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconcurrentbranch.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconcurrentbranch@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/icondeletedlocaloverlay.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/icondeletedremoteoverlay.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/icondiff.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/icondiff@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconedit.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconedit@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconfirst.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconfirst@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconheckmark.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconhistory.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconhistory@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconignoredoverlay.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconignoredoverlay@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconincomingchangesview.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconincomingchangesview@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconinfobellnotification.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconinfobellnotification@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconinviteusers.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconinviteusers@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconlabel.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconlabel@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconlast.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconlock.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconlock@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconlockedlocaloverlay.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconlockedremoteoverlay.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconlockretained.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconlockretained@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconmergeview.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconmergeview@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconmovedoverlay.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconmovedoverlay@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconnext.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconnext@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconoriginalsize.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconoriginalsize@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconoutofsyncoverlay.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconpackageupdateavailable.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconpackageupdateavailable@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconpendingchanges.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconpendingchanges@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconpendingchangesview.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconpendingchangesview@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconplasticnotifypendingchanges.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconplasticnotifypendingchanges@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconplasticnotifypendingchangesandincoming.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconplasticnotifypendingchangesandincoming@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconprev.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconprev@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconprivateoverlay.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconprivateoverlay@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconrepository@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconretainedoverlay.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconretainedoverlay@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconshelve.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconshelve@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconzoomin.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconzoomin@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconzoomout.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconzoomout@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconzoomtofit.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconzoomtofit@2x.png
+SPRITE: Packages/com.unity.collab-proxy/Editor/Assets/Images/iconçlast@2x.png
+SPRITE: Packages/com.unity.render-pipelines.universal/Editor/2D/Resources/InspectorIcons/PointLight.png

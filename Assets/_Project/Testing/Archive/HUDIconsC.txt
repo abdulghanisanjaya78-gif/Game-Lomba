@@ -1,0 +1,3 @@
+tank null=False stamina null=False
+tank icon created
+stamina icon created

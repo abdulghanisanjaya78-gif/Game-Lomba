@@ -1,0 +1,7 @@
+files=65
+Assets/_Project/Scripts\Editor\EnvironmentPrototypeBuilder.cs : 152 : var existingPlayer = GameObject.Find("Firefighter_Player");
+Assets/_Project/Scripts\Editor\HUDBuilder.cs : 448 : var playerGo = GameObject.Find("Firefighter_Player");
+Assets/_Project/Scripts\Player\CameraFollow.cs : 160 : var p = GameObject.Find("Firefighter_Player");
+Assets/_Project/Scripts\Player\CameraFollow.cs : 164 : public void SetTarget(Transform newTarget)
+Assets/_Project/Scripts\Player\PlayerFootstepVFX.cs : 8 : /// Clean, micro-scale contextual terrain footstep & stamina exhaustion VFX on Firefighter_Player:
+Assets/_Project/Scripts\UI\ActionCastBarUI.cs : 90 : var player = GameObject.Find("Firefighter_Player");

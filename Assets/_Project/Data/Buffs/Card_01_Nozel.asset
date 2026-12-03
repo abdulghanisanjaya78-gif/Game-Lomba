@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3a6601e4abc4214e88c6394388b3268, type: 3}
+  m_Name: Card_01_Nozel
+  m_EditorClassIdentifier: Assembly-CSharp::ApiDiBawahTanah.Buffs.BuffCardData
+  id: nozel_tekanan_tinggi
+  title: Nozel Tekanan Tinggi
+  shortLabel: Nozel +
+  description: "<color=#66ffaa>\u2022 Jangkauan selang +1 petak\n\u2022 Daya padam
+    selang \xD71.3</color>"
+  isTradeOff: 0
+  accentColor: {r: 0.24, g: 0.82, b: 0.96, a: 1}
+  icon: {fileID: 21300000, guid: 04521fe28f4e742449db0d1e43a2d6d9, type: 3}
+  modifiers:
+  - stat: 0
+    multiplier: 1
+    additive: 1
+  - stat: 1
+    multiplier: 1.3
+    additive: 0

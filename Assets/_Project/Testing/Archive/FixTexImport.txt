@@ -1,0 +1,7 @@
+Assets/_Project/Textures/UI/circle_white.png tex null=False
+  importer type=Sprite
+Assets/_Project/Textures/UI/ring_white.png tex null=False
+  importer type=Sprite
+Assets/_Project/Textures/UI/white_square.png tex null=False
+  importer type=Sprite
+after refresh: circle null=True ring null=True square null=True

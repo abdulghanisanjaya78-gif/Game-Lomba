@@ -1,0 +1,10 @@
+files=65
+Assets/_Project/Scripts\Audio\AudioManager.cs : 217 : if (isRefilling && !_canalSource.isPlaying)
+Assets/_Project/Scripts\Audio\AudioManager.cs : 229 : if (_canalSource.volume <= 0.001f && !_isRefillingCanal && _canalSource.isPlaying)
+Assets/_Project/Scripts\Player\CanalRefillVFX.cs : 155 : if (_isRefilling && !_refillDropletsPS.isPlaying) _refillDropletsPS.Play();
+Assets/_Project/Scripts\Player\CanalRefillVFX.cs : 156 : else if (!_isRefilling && _refillDropletsPS.isPlaying) _refillDropletsPS.Stop();
+Assets/_Project/Scripts\Player\CanalRefillVFX.cs : 163 : if (_isRefilling && !_canalRipplePS.isPlaying) _canalRipplePS.Play();
+Assets/_Project/Scripts\Player\CanalRefillVFX.cs : 164 : else if (!_isRefilling && _canalRipplePS.isPlaying) _canalRipplePS.Stop();
+Assets/_Project/Scripts\Testing\AutoPlaytestBot.cs : 959 : UnityEditor.EditorApplication.isPlaying = false;
+Assets/_Project/Scripts\UI\MainMenuUI.cs : 94 : UnityEditor.EditorApplication.isPlaying = false;
+Assets/_Project/Scripts\UI\MainMenuUI.cs : 96 : Application.Quit();

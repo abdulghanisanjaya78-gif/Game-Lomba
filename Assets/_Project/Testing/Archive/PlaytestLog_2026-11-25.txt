@@ -1,0 +1,32 @@
+=== AutoPlaytestBot — Api Di Bawah Tanah ===
+Tanggal: 2026-11-25 WIB. TimeScale: 4. Sesi: 3 (seed 1337, +1338, +1339).
+Tuning (dari DefaultFireTuning.asset): selfGrowth=0.02 spreadRate=0.03 ignitionEnd=30 dryRate0=0.002 minMoisture=0.2 tank=150 dogCd=12 hose=0.75/0.375 desaDmg=2.5 cap desa, protect=240 dtk, sesi=480 dtk
+Model info: info pemain saja — sel terbakar via OnCellIgnitedVisible, bara via tanda anjing (OnDogAreaMarked) + probe 0,3 dtk/sel. TIDAK pakai OnEmberSpawned, TIDAK scan grid untuk bara. Gerakan BFS (kanal/obstacle diblokir). Stamina virtual (drain 15, regen 20, delay 0,8, min 15). TIDAK gali parit. Bot memakai API game yang sama (TrySprayHose, CallDog, isi ulang kanal).
+
+[Sesi 1] seed 1337 — bot bergabung di t=12.4 dtk (sesi sudah jalan).
+[t=22] Bot memanggil anjing (ke-1).
+[t=23] Anjing menandai zona di (23, 24) (radius 2 sel, 10 dtk).
+[t=30] sisa 450 dtk | terbakar 0 sel | desa 100 | air 118 | padam 9 | anjing cd 4 dtk
+[t=31] Nyangkut di (19, 29) — sidestep.
+[t=35] Nyangkut di (18, 27) — sidestep.
+[t=37] Nyangkut di (18, 22) — sidestep.
+[t=56] Nyangkut di (25, 20) — sidestep.
+[t=60] sisa 420 dtk | terbakar 11 sel | desa 100 | air 98 | padam 12 | anjing cd 0 dtk
+[t=90] sisa 390 dtk | terbakar 27 sel | desa 100 | air 35 | padam 18 | anjing cd 0 dtk
+[t=96] Nyangkut di (19, 29) — sidestep.
+[t=120] sisa 360 dtk | terbakar 56 sel | desa 100 | air 47 | padam 19 | anjing cd 0 dtk
+[t=150] sisa 330 dtk | terbakar 56 sel | desa 100 | air 82 | padam 29 | anjing cd 0 dtk
+[t=180] sisa 300 dtk | terbakar 67 sel | desa 94 | air 53 | padam 35 | anjing cd 0 dtk
+[t=185] Nyangkut di (16, 16) — sidestep.
+HASIL Sesi 1: KALAH | Hutan habitat hilang! Lebih dari 60% cagar alam hangus terbakar. | t=196 dtk (sisa 284 dtk) | desa 45/100 | hutan hangus 61.3% (76/124) | sel hangus 549 | sel terbakar akhir 49 | sel dipadamkan bot (pra-hujan) 35 | sel terbakar dipadamkan 13 | isi ulang 0x | panggil anjing 1x | zona ketemu 1 / gagal 0 | target tak terjangkau 0x | peak burning 69 sel (t=180) | pertama >=5 sel terbakar t=36.81366
+Sesi 2 berikutnya dalam 1 dtk...
+--- Sesi 2 (seed 1338) ---
+[Sesi 2] Mulai. Seed 1338.
+[t=0] Bot memanggil anjing (ke-1).
+[t=1] Anjing menandai zona di (17, 9) (radius 2 sel, 10 dtk).
+[t=12] Nyangkut di (16, 16) — sidestep.
+[t=15] Nyangkut di (15, 16) — sidestep.
+[t=18] Nyangkut 3x menuju (24, 23) — target dilepas.
+[t=20] Bot memanggil anjing (ke-2).
+[t=20] Anjing menandai zona di (17, 13) (radius 2 sel, 10 dtk).
+[t=30] sisa 450 dtk | terbakar 0 sel | desa 100 | air 94 | padam 0 | anjing cd 2 dtk

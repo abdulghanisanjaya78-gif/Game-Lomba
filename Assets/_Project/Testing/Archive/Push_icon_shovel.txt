@@ -1,0 +1,1 @@
+icon_shovel sprite null=False

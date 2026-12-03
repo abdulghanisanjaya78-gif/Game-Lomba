@@ -33,10 +33,10 @@ ModelImporter:
     clipAnimations:
     - serializedVersion: 16
       name: Idle_Sprayer
-      takeName: Idle_Sprayer
+      takeName: root|IdleW
       internalID: -6507282952853132577
-      firstFrame: 1
-      lastFrame: 72
+      firstFrame: 0
+      lastFrame: 52
       wrapMode: 2
       orientationOffsetY: 0
       level: 0
@@ -62,10 +62,10 @@ ModelImporter:
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
       name: Walk_Sprayer
-      takeName: Walk_Sprayer
+      takeName: root|WalkW
       internalID: -5399833373408956700
-      firstFrame: 1
-      lastFrame: 47
+      firstFrame: 0
+      lastFrame: 46
       wrapMode: 2
       orientationOffsetY: 0
       level: 0

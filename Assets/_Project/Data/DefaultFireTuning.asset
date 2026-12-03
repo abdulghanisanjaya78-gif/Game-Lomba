@@ -20,38 +20,91 @@ MonoBehaviour:
   rainDuration: 10
   resultDelay: 10
   tickInterval: 0.5
-  selfGrowth: 0.015
-  spreadRate: 0.025
+  selfGrowth: 0.014
+  spreadRate: 0.02
   dryRate0: 0.003
-  dryGrowth: 0.8
-  minMoisture: 0.05
+  dryGrowth: 0.65
+  minMoisture: 0.22
   smolderingThreshold: 0.2
   burningThreshold: 0.7
   scorchedThreshold: 1
-  ignitionIntervalStart: 40
-  ignitionIntervalEnd: 15
+  ignitionIntervalStart: 36
+  ignitionIntervalEnd: 18
   ignitionHeat: 0.3
   ignitionMinDistancePlayer: 8
   ignitionMinDistanceEmber: 6
-  villageProtectTime: 120
-  playerSpeed: 4
+  villageProtectTime: 240
+  playerSpeed: 4.8
   toolRange: 3
   probeCastTime: 1
   probeRevealDuration: 8
+  hoseRange: 4
+  lowPressureThreshold: 25
+  lowPressureRange: 2.5
+  hoseCostPerSecond: 8
+  hoseHeatCenter: 0.65
+  hoseMoistureCenter: 0.4
+  hoseHeatNeighbor: 0.28
+  hoseMoistureNeighbor: 0.2
+  spraySpeedFactor: 0.6
   waterCostPerDouse: 15
   douseCooldown: 0.3
   centerDouseHeat: 0.5
   centerAddMoisture: 0.4
   neighborDouseHeat: 0.25
   neighborAddMoisture: 0.2
-  trenchDigTime: 2
+  trenchDigTime: 1.55
   trenchStartCharges: 3
   trenchMaxCharges: 5
-  trenchRegenTime: 25
-  maxWaterCapacity: 100
+  trenchRegenTime: 20
+  maxWaterCapacity: 125
   waterRefillRate: 30
-  villageDamagePerCell: 4
+  villageDamagePerCell: 1.5
   villageWarnThreshold: 0.45
   habitatLossLimit: 0.6
   rainHeatDrop: 0.08
   rainMoistureGain: 0.08
+  dogSpeed: 5
+  dogFollowDistance: 4.5
+  dogSenseRadius: 12
+  dogCallCooldown: 12
+  dogEmptyCooldown: 10
+  dogAreaRadius: 2
+  dogHighlightDuration: 10
+  dogBarkDuration: 3.5
+  surfaceIgniteTrauma: 0.24
+  treeCollapseTrauma: 0.45
+  vfxShakeMaxDistance: 24
+  treeSwayAngle: 7.5
+  treeFallDuration: 1.05
+  maxSimultaneousTreeFalls: 4
+  peatSubsidenceDepth: 0.042
+  activeFireLightCount: 5
+  outerWindSwayDegrees: 2.8
+  outerStormSwayMultiplier: 1.65
+  outerFireThermalSwayMultiplier: 2
+  outerLeafEmissionRate: 4.5
+  outerFireflyEmissionRate: 2.5
+  outerHorizonHazeRate: 2.5
+  outerWildfireSmokeWallRate: 5.5
+  outerMaxFogWildfirePull: 0.38
+  waterUltimateMaxCharge: 100
+  waterUltimatePassiveChargePerSec: 0.7
+  waterUltimateChargePerExtinguish: 2.8
+  waterUltimateChargePerTrench: 2.5
+  waterUltimateRangeCells: 10
+  waterUltimateRadiusCells: 2
+  waterUltimateCenterHeatDrop: 1.25
+  waterUltimateEdgeHeatDrop: 0.9
+  waterUltimateEdgeMoistureAdd: 0.75
+  waterUltimateFlightDuration: 0.36
+  lateFireEscalationBonus: 0.3
+  explosiveFireFirstDelay: 125
+  explosiveFireIntervalMin: 90
+  explosiveFireIntervalMax: 120
+  explosiveFireFuseDuration: 5.5
+  explosiveFireDefuseHeat: 0.45
+  explosiveFireFlightDuration: 1.15
+  explosiveFireMinJumpCells: 4
+  explosiveFireMaxJumpCells: 9
+  explosiveFireProjectileCount: 1

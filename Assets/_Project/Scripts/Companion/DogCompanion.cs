@@ -5,6 +5,7 @@ using ApiDiBawahTanah.Fire;
 using ApiDiBawahTanah.Core;
 using ApiDiBawahTanah.Audio;
 using ApiDiBawahTanah.UI;
+using ApiDiBawahTanah.Buffs;
 
 namespace ApiDiBawahTanah.Companion
 {
@@ -29,11 +30,49 @@ namespace ApiDiBawahTanah.Companion
 
         [Header("VFX & Feedback")]
         [SerializeField] private ParticleSystem scratchDustPS;
+        [SerializeField] private ParticleSystem barkShockwavePS;
+        [SerializeField] private Material dirtMaterial;
+        [SerializeField] private Material shockwaveMaterial;
+
+        private Mesh _runtimeBarkWaveMesh;
+        private Material _runtimeBarkWaveMat;
+        private Texture2D _runtimeBarkWaveTex;
 
         public DogState CurrentState { get; private set; } = DogState.FollowingPlayer;
         public float CooldownRemaining => _cooldownTimer;
-        public float CooldownMax => tuning != null ? tuning.dogCallCooldown : 20.0f;
+        public float CooldownMax => Mathf.Max(2f, StatBuffs.Mod(BuffStat.DogCooldown, tuning != null ? tuning.dogCallCooldown : 20.0f));
         public bool IsReady => _cooldownTimer <= 0f && CurrentState == DogState.FollowingPlayer;
+
+        public void DevResetCooldown()
+        {
+            _cooldownTimer = 0f;
+            GameEvents.TriggerDogCooldownChanged(0f, CooldownMax);
+        }
+
+        public void PlayCutsceneBarkWave()
+        {
+            TriggerBarkWavePulse();
+        }
+
+        private void TriggerBarkWavePulse()
+        {
+            if (barkShockwavePS == null) CreateBarkShockwaveEffect();
+            if (barkShockwavePS == null) return;
+            barkShockwavePS.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            barkShockwavePS.Play();
+        }
+
+        public void ResetFromCutscene(Vector3 worldPos, Quaternion worldRot)
+        {
+            transform.SetPositionAndRotation(worldPos, worldRot);
+            CurrentState = DogState.FollowingPlayer;
+            SetAnimatorSpeed(0f);
+            if (dogAnimator != null)
+            {
+                dogAnimator.SetBool("IsBarking", false);
+                dogAnimator.SetBool("IsAlert", false);
+            }
+        }
 
         private FireSimulator _simulator;
         private FireGrid _grid;
@@ -66,7 +105,10 @@ namespace ApiDiBawahTanah.Companion
         private GridCoord _targetGridCoord;
 
         // Cell highlight cooldown memory (GDD 10.6: bara yang belum disorot dalam 30 detik)
-        private Dictionary<GridCoord, float> _cellHighlightCooldowns = new Dictionary<GridCoord, float>();
+        private readonly Dictionary<GridCoord, float> _cellHighlightCooldowns = new Dictionary<GridCoord, float>();
+        private readonly List<GridCoord> _tempCooldownKeys = new List<GridCoord>();
+        private Vector3 _spawnPosition;
+        private Quaternion _spawnRotation;
 
         private void Awake()
         {
@@ -76,10 +118,54 @@ namespace ApiDiBawahTanah.Companion
                 return;
             }
             Instance = this;
+            _spawnPosition = transform.position;
+            _spawnRotation = transform.rotation;
 
             if (dogAnimator == null) dogAnimator = GetComponentInChildren<Animator>();
             if (pathfinder == null) pathfinder = GetComponent<DogPathfinder>();
             if (areaMarker == null) areaMarker = GetComponentInChildren<DogAreaMarker>();
+        }
+
+        private void OnEnable()
+        {
+            GameEvents.OnLevelStarted += HandleLevelStarted;
+        }
+
+        private void OnDisable()
+        {
+            GameEvents.OnLevelStarted -= HandleLevelStarted;
+        }
+
+        private void OnDestroy()
+        {
+            if (_runtimeBarkWaveMesh != null) Destroy(_runtimeBarkWaveMesh);
+            if (_runtimeBarkWaveMat != null) Destroy(_runtimeBarkWaveMat);
+            if (_runtimeBarkWaveTex != null) Destroy(_runtimeBarkWaveTex);
+        }
+
+        private void HandleLevelStarted()
+        {
+            _grid = null;
+            _cooldownTimer = 0f;
+            _barkTimer = 0f;
+            _passiveScanTimer = 0f;
+            _currentPath = null;
+            _currentPathIndex = 0;
+            _cellHighlightCooldowns.Clear();
+            CurrentState = DogState.FollowingPlayer;
+            transform.position = _spawnPosition;
+            transform.rotation = _spawnRotation;
+            SetAnimatorSpeed(0f);
+            if (dogAnimator != null)
+            {
+                dogAnimator.SetBool("IsBarking", false);
+                dogAnimator.SetBool("IsAlert", false);
+            }
+            if (areaMarker != null)
+            {
+                areaMarker.Hide();
+            }
+            GameEvents.TriggerDogCooldownChanged(0f, CooldownMax);
         }
 
         private void Start()
@@ -113,7 +199,168 @@ namespace ApiDiBawahTanah.Companion
             }
 
             CreateScratchDustEffect();
+            CreateBarkShockwaveEffect();
             GameEvents.TriggerDogCooldownChanged(0f, CooldownMax);
+        }
+
+        private void CreateBarkShockwaveEffect()
+        {
+            if (barkShockwavePS != null) return;
+
+            var waveObj = new GameObject("VFX_Dog_Bark_Wave");
+            waveObj.transform.SetParent(transform, false);
+            waveObj.transform.localPosition = new Vector3(0f, 0.70f, 0.62f);
+            waveObj.transform.localRotation = Quaternion.identity;
+
+            barkShockwavePS = waveObj.AddComponent<ParticleSystem>();
+            barkShockwavePS.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = barkShockwavePS.main;
+            main.playOnAwake = false;
+            main.duration = 0.25f;
+            main.loop = false;
+            main.simulationSpace = ParticleSystemSimulationSpace.Local;
+            main.startLifetime = 0.26f;
+            main.startSpeed = 1.9f;
+            main.startSize = 0.28f;
+            main.startColor = new Color(1.0f, 0.96f, 0.84f, 0.85f);
+            main.gravityModifier = 0f;
+
+            var emission = barkShockwavePS.emission;
+            emission.enabled = true;
+            emission.rateOverTime = 0f;
+            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 1, 1, 2, 0.11f) });
+
+            var shape = barkShockwavePS.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 0.5f;
+            shape.radius = 0.01f;
+
+            var sizeOverLifetime = barkShockwavePS.sizeOverLifetime;
+            sizeOverLifetime.enabled = true;
+            sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.55f, 1f, 1.65f));
+
+            var colorOverLifetime = barkShockwavePS.colorOverLifetime;
+            colorOverLifetime.enabled = true;
+            Gradient grad = new Gradient();
+            grad.SetKeys(
+                new GradientColorKey[] { new GradientColorKey(new Color(1f, 0.98f, 0.90f), 0f), new GradientColorKey(new Color(1f, 0.86f, 0.45f), 1f) },
+                new GradientAlphaKey[] { new GradientAlphaKey(0.85f, 0f), new GradientAlphaKey(0.50f, 0.5f), new GradientAlphaKey(0f, 1f) }
+            );
+            colorOverLifetime.color = grad;
+
+            EnsureBarkVisualAssets();
+
+            var psRenderer = barkShockwavePS.GetComponent<ParticleSystemRenderer>();
+            psRenderer.renderMode = ParticleSystemRenderMode.Mesh;
+            psRenderer.alignment = ParticleSystemRenderSpace.Local;
+            psRenderer.mesh = _runtimeBarkWaveMesh;
+            psRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            psRenderer.receiveShadows = false;
+            if (_runtimeBarkWaveMat != null) psRenderer.sharedMaterial = _runtimeBarkWaveMat;
+        }
+
+        private void EnsureBarkVisualAssets()
+        {
+            if (_runtimeBarkWaveTex == null)
+            {
+                const int w = 16, h = 16;
+                _runtimeBarkWaveTex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                _runtimeBarkWaveTex.wrapMode = TextureWrapMode.Clamp;
+                var pixels = new Color[w * h];
+                for (int y = 0; y < h; y++)
+                {
+                    float v = (y + 0.5f) / h;
+                    float edgeV = Mathf.Pow(Mathf.Sin(v * Mathf.PI), 0.8f); // Soft smooth ring thickness
+                    for (int x = 0; x < w; x++)
+                    {
+                        float u = (x + 0.5f) / w;
+                        float edgeU = Mathf.Pow(Mathf.Sin(u * Mathf.PI), 0.35f);
+                        pixels[y * w + x] = new Color(1f, 1f, 1f, edgeV * edgeU);
+                    }
+                }
+                _runtimeBarkWaveTex.SetPixels(pixels);
+                _runtimeBarkWaveTex.Apply(false, true);
+            }
+
+            if (_runtimeBarkWaveMat == null)
+            {
+                Shader sh = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Particles/Standard Unlit") ?? Shader.Find("Unlit/Transparent");
+                _runtimeBarkWaveMat = new Material(sh);
+                _runtimeBarkWaveMat.name = "Mat_DogBark_Wave_Runtime";
+                _runtimeBarkWaveMat.SetColor("_BaseColor", Color.white);
+                _runtimeBarkWaveMat.SetColor("_Color", Color.white);
+                _runtimeBarkWaveMat.SetTexture("_BaseMap", _runtimeBarkWaveTex);
+                _runtimeBarkWaveMat.SetTexture("_MainTex", _runtimeBarkWaveTex);
+                if (_runtimeBarkWaveMat.HasProperty("_Surface")) _runtimeBarkWaveMat.SetFloat("_Surface", 1f);
+                if (_runtimeBarkWaveMat.HasProperty("_Blend")) _runtimeBarkWaveMat.SetFloat("_Blend", 0f); // Alpha blend
+                if (_runtimeBarkWaveMat.HasProperty("_Cull")) _runtimeBarkWaveMat.SetFloat("_Cull", 0f); // Double-sided
+                if (_runtimeBarkWaveMat.HasProperty("_SrcBlend")) _runtimeBarkWaveMat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                if (_runtimeBarkWaveMat.HasProperty("_DstBlend")) _runtimeBarkWaveMat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                if (_runtimeBarkWaveMat.HasProperty("_ZWrite")) _runtimeBarkWaveMat.SetInt("_ZWrite", 0);
+                _runtimeBarkWaveMat.SetOverrideTag("RenderType", "Transparent");
+                _runtimeBarkWaveMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                _runtimeBarkWaveMat.renderQueue = 3000;
+            }
+
+            if (_runtimeBarkWaveMesh == null)
+            {
+                _runtimeBarkWaveMesh = BuildBarkCrescentMesh();
+            }
+        }
+
+        private static Mesh BuildBarkCrescentMesh()
+        {
+            // Open hollow circular sonic ring in XY plane (snout stays completely visible through the center)
+            // plus 3 subtle angled outer acoustic ticks around top-left/top/top-right.
+            var verts = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var tris = new List<int>();
+
+            const int ringSegs = 24;
+            const float rInner = 0.42f;
+            const float rOuter = 0.50f;
+            for (int i = 0; i <= ringSegs; i++)
+            {
+                float t = (float)i / ringSegs;
+                float a = t * Mathf.PI * 2f;
+                float ca = Mathf.Cos(a), sa = Mathf.Sin(a);
+                verts.Add(new Vector3(ca * rInner, sa * rInner, 0f));
+                verts.Add(new Vector3(ca * rOuter, sa * rOuter, 0.04f));
+                uvs.Add(new Vector2(0.5f, 0f));
+                uvs.Add(new Vector2(0.5f, 1f));
+            }
+            for (int i = 0; i < ringSegs; i++)
+            {
+                int b = i * 2;
+                tris.Add(b); tris.Add(b + 1); tris.Add(b + 2);
+                tris.Add(b + 1); tris.Add(b + 3); tris.Add(b + 2);
+            }
+
+            // 3 sleek radiating sonic accent dashes above upper rim (not blocking snout)
+            float[] dashAnglesDeg = { 48f, 90f, 132f };
+            foreach (float deg in dashAnglesDeg)
+            {
+                float a = deg * Mathf.Deg2Rad;
+                Vector3 dir = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
+                Vector3 perp = new Vector3(-dir.y, dir.x, 0f) * 0.025f;
+                Vector3 p0 = dir * 0.58f;
+                Vector3 p1 = dir * 0.78f + new Vector3(0f, 0f, 0.04f);
+                int b = verts.Count;
+                verts.Add(p0 - perp); verts.Add(p0 + perp);
+                verts.Add(p1 - perp * 0.6f); verts.Add(p1 + perp * 0.6f);
+                uvs.Add(new Vector2(0f, 0f)); uvs.Add(new Vector2(0f, 1f));
+                uvs.Add(new Vector2(1f, 0f)); uvs.Add(new Vector2(1f, 1f));
+                tris.Add(b); tris.Add(b + 1); tris.Add(b + 2);
+                tris.Add(b + 1); tris.Add(b + 3); tris.Add(b + 2);
+            }
+
+            var mesh = new Mesh { name = "DogBarkSonicRingMesh" };
+            mesh.SetVertices(verts);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         private void CreateScratchDustEffect()
@@ -144,16 +391,20 @@ namespace ApiDiBawahTanah.Companion
             shape.radius = 0.2f;
 
             var renderer = scratchDustPS.GetComponent<ParticleSystemRenderer>();
-            Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-            if (shader == null) shader = Shader.Find("Particles/Standard Unlit");
-            if (shader != null)
-            {
-                renderer.material = new Material(shader);
-            }
+            renderer.renderMode = ParticleSystemRenderMode.Billboard;
+            if (dirtMaterial == null && RuntimeAssetRegistry.Instance != null)
+                dirtMaterial = RuntimeAssetRegistry.Instance.matDirtParticle;
+#if UNITY_EDITOR
+            if (dirtMaterial == null)
+                dirtMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Data/Mat_DirtParticle.mat");
+#endif
+            if (dirtMaterial != null) renderer.sharedMaterial = dirtMaterial;
         }
 
         private void Update()
         {
+            if (Cutscenes.CutsceneState.IsActive) return;
+
             // Cooldown ticking
             if (_cooldownTimer > 0f)
             {
@@ -162,12 +413,14 @@ namespace ApiDiBawahTanah.Companion
                 GameEvents.TriggerDogCooldownChanged(_cooldownTimer, CooldownMax);
             }
 
-            // Cell cooldown memory decay
+            // Cell cooldown memory decay (zero GC alloc)
             if (_cellHighlightCooldowns.Count > 0)
             {
-                List<GridCoord> keys = new List<GridCoord>(_cellHighlightCooldowns.Keys);
-                foreach (var k in keys)
+                _tempCooldownKeys.Clear();
+                foreach (var k in _cellHighlightCooldowns.Keys) _tempCooldownKeys.Add(k);
+                for (int i = 0; i < _tempCooldownKeys.Count; i++)
                 {
+                    GridCoord k = _tempCooldownKeys[i];
                     _cellHighlightCooldowns[k] -= Time.deltaTime;
                     if (_cellHighlightCooldowns[k] <= 0f)
                     {
@@ -241,7 +494,7 @@ namespace ApiDiBawahTanah.Companion
             if (_passiveScanTimer < 1.0f) return;
             _passiveScanTimer = 0f;
 
-            float senseRadius = tuning != null ? tuning.dogSenseRadius : 12.0f; // 6 cells
+            float senseRadius = StatBuffs.Mod(BuffStat.DogSenseRadius, tuning != null ? tuning.dogSenseRadius : 12.0f); // 6 cells
             int cellRadius = Mathf.RoundToInt(senseRadius / _cellSize);
 
             GridCoord pCoord = new GridCoord(
@@ -355,6 +608,28 @@ namespace ApiDiBawahTanah.Companion
                 }
             }
 
+            // Pass 3: If no hidden embers, guide player to nearest burning active fire
+            if (bestCoord.x < 0)
+            {
+                for (int z = 0; z < grid.Height; z++)
+                {
+                    for (int x = 0; x < grid.Width; x++)
+                    {
+                        GridCoord c = new GridCoord(x, z);
+                        float heat = grid.GetHeat(c);
+                        if (heat >= 0.70f && heat < 1.0f)
+                        {
+                            float dist = Mathf.Abs(x - pCoord.x) + Mathf.Abs(z - pCoord.z);
+                            if (dist < bestDistance)
+                            {
+                                bestDistance = dist;
+                                bestCoord = c;
+                            }
+                        }
+                    }
+                }
+            }
+
             // If absolutely NO smoldering cells exist on the map (GDD 10.6)
             if (bestCoord.x < 0)
             {
@@ -362,7 +637,7 @@ namespace ApiDiBawahTanah.Companion
                 GameEvents.TriggerActionFailed("Anjing tidak mengendus bara di sekitar...");
                 AudioManager.Instance?.PlayDogWhimper();
 
-                float emptyCd = tuning != null ? tuning.dogEmptyCooldown : 10.0f;
+                float emptyCd = Mathf.Max(2f, StatBuffs.Mod(BuffStat.DogCooldown, tuning != null ? tuning.dogEmptyCooldown : 10.0f));
                 _cooldownTimer = emptyCd;
                 GameEvents.TriggerDogCooldownChanged(_cooldownTimer, CooldownMax);
                 return;
@@ -371,7 +646,7 @@ namespace ApiDiBawahTanah.Companion
             // Target found!
             _targetGridCoord = bestCoord;
             _targetCellWorldPos = new Vector3(bestCoord.x * _cellSize, 0.05f, bestCoord.z * _cellSize);
-            _cellHighlightCooldowns[bestCoord] = 30.0f; // 30s cell memory cooldown
+
 
             // Calculate path
             GridCoord dogCoord = new GridCoord(
@@ -395,6 +670,11 @@ namespace ApiDiBawahTanah.Companion
             GameEvents.TriggerActionFailed("Anjing mengendus jejak bara!");
             AudioManager.Instance?.PlayDogBark();
             GameEvents.TriggerDogCalled();
+
+            // Cooldown dihitung sejak dipanggil (bukan sejak sampai), supaya F tidak bisa di-spam selagi anjing berlari
+            float callCd = Mathf.Max(2f, StatBuffs.Mod(BuffStat.DogCooldown, tuning != null ? tuning.dogCallCooldown : 20.0f));
+            _cooldownTimer = callCd;
+            GameEvents.TriggerDogCooldownChanged(_cooldownTimer, CooldownMax);
         }
 
         private void UpdateMovingToTarget()
@@ -453,12 +733,13 @@ namespace ApiDiBawahTanah.Companion
                 transform.rotation = Quaternion.LookRotation(lookDir);
             }
 
-            // Audio & Scratch dust
+            // Audio & Scratch dust & Bark soundwave pulse
             AudioManager.Instance?.PlayDogBark();
             if (scratchDustPS != null)
             {
                 scratchDustPS.Emit(16);
             }
+            TriggerBarkWavePulse();
 
             // Spawn Area Sorot 5x5 sel with random jitter (GDD 10.6: jitter +- 1 sel)
             int jitterX = Random.Range(-1, 2);
@@ -474,11 +755,9 @@ namespace ApiDiBawahTanah.Companion
             }
 
             GameEvents.TriggerDogAreaMarked(_targetGridCoord, areaRadius, highlightDur);
+            _cellHighlightCooldowns[_targetGridCoord] = 30.0f; // 30s cell memory cooldown, dihitung sejak area ditampilkan
 
-            // Put call on cooldown (GDD 10.6: 20s)
-            float callCd = tuning != null ? tuning.dogCallCooldown : 20.0f;
-            _cooldownTimer = callCd;
-            GameEvents.TriggerDogCooldownChanged(_cooldownTimer, CooldownMax);
+
         }
 
         private void UpdateBarkingAtTarget()
@@ -490,6 +769,7 @@ namespace ApiDiBawahTanah.Companion
             {
                 AudioManager.Instance?.PlayDogBark();
                 if (scratchDustPS != null) scratchDustPS.Emit(8);
+                TriggerBarkWavePulse();
             }
 
             if (_barkTimer <= 0f)

@@ -11,6 +11,26 @@ namespace ApiDiBawahTanah.Fire
 
         public bool IsActive { get; set; } = true;
 
+        public void DevAdvanceTimer(float deltaSeconds)
+        {
+            _sessionTimer = Mathf.Max(0f, _sessionTimer + deltaSeconds);
+            _nextIgnitionTime = _sessionTimer + GetNextInterval(_sessionTimer);
+        }
+
+        public bool DevSpawnRandomEmber()
+        {
+            if (_grid == null || tuning == null) return false;
+            GridCoord playerCoord = GetPlayerGridCoord();
+            GridCoord candidate = FindCandidateCell(playerCoord, 3, 25, checkExistingEmbers: false, checkVillageSafe: false);
+            if (_grid.IsValidCoord(candidate))
+            {
+                IgniteCellCluster(candidate, 0.45f, 2);
+                GameEvents.TriggerEmberSpawned(candidate);
+                return true;
+            }
+            return false;
+        }
+
         private FireGrid _grid;
         private System.Random _rng;
         private float _sessionTimer = 0f;
@@ -26,16 +46,18 @@ namespace ApiDiBawahTanah.Fire
             _sessionTimer = 0f;
             IsActive = true;
 
-            // 1. Spawn 2 initial hidden embers at t = 0 (GDD 10.4)
+            // 1. Spawn initial ember clusters at t = 0
             SpawnInitialEmbers();
 
-            // 2. Schedule first subsequent ignition
+            // 2. Schedule next ember smoothly on the ignition curve (no abrupt 15s spike)
             _nextIgnitionTime = GetNextInterval(0f);
         }
 
         private void Update()
         {
             if (!IsActive || _grid == null || tuning == null) return;
+            if (Cutscenes.CutsceneState.IsActive) return;
+            if (TutorialDirector.Instance != null && TutorialDirector.Instance.ShouldPauseEscalation) return;
 
             _sessionTimer += Time.deltaTime;
 
@@ -64,44 +86,49 @@ namespace ApiDiBawahTanah.Fire
         {
             if (_grid == null) return;
 
-            // Target the two distinct smoldering peat zones from the concept map:
-            // Ember 1: Southwest Smoldering Zone (5, 5)
-            GridCoord ember1 = new GridCoord(5, 5);
-            if (!_grid.IsValidCoord(ember1) || !_grid.IsFlammable(ember1))
+            // Front 1 (Readable NE Patrol Zone ~8 cells from spawn): starts smoldering visibly on approach, breaches surface ~10-14s in
+            GridCoord neEmber = new GridCoord(20, 20);
+            if (!_grid.IsValidCoord(neEmber) || !_grid.IsFlammable(neEmber))
             {
                 GridCoord playerCoord = GetPlayerGridCoord();
-                ember1 = FindCandidateCell(playerCoord, 8, 12, checkExistingEmbers: false, checkVillageSafe: true);
+                neEmber = FindCandidateCell(playerCoord, 7, 13, checkExistingEmbers: false, checkVillageSafe: true);
             }
-            if (_grid.IsValidCoord(ember1))
+            if (_grid.IsValidCoord(neEmber))
             {
-                IgniteCellCluster(ember1, 0.35f, 2);
+                IgniteCellCluster(neEmber, 0.50f, 3);
             }
 
-            // Ember 2: Northeast Smoldering Zone (24, 24)
-            GridCoord ember2 = new GridCoord(24, 24);
-            if (!_grid.IsValidCoord(ember2) || !_grid.IsFlammable(ember2))
+            // Front 2 (SW Secondary Zone across river): staggered cooler start so threats escalate sequentially
+            GridCoord swEmber = new GridCoord(6, 6);
+            if (!_grid.IsValidCoord(swEmber) || !_grid.IsFlammable(swEmber))
             {
                 GridCoord playerCoord = GetPlayerGridCoord();
-                ember2 = FindCandidateCell(playerCoord, 15, 30, checkExistingEmbers: true, checkVillageSafe: true);
+                swEmber = FindCandidateCell(playerCoord, 8, 18, checkExistingEmbers: true, checkVillageSafe: true);
             }
-            if (_grid.IsValidCoord(ember2))
+            if (_grid.IsValidCoord(swEmber))
             {
-                IgniteCellCluster(ember2, 0.35f, 3);
+                IgniteCellCluster(swEmber, 0.36f, 2);
             }
 
-            Debug.Log($"<color=orange>[IgnitionDirector] Initial embers ignited: {ember1} (SW Zone) and {ember2} (NE Zone)</color>");
+            Debug.Log($"<color=orange>[IgnitionDirector] Initial ember clusters ignited at {neEmber} (NE) and {swEmber} (SW)</color>");
         }
 
         private void SpawnSubsequentEmber()
         {
             GridCoord playerCoord = GetPlayerGridCoord();
             bool checkVillageSafe = (_sessionTimer < tuning.villageProtectTime);
+            int maxDist = (_sessionTimer < 120f) ? 16 : 35;
 
-            GridCoord candidate = FindCandidateCell(playerCoord, tuning.ignitionMinDistancePlayer, 35, checkExistingEmbers: true, checkVillageSafe: checkVillageSafe);
+            GridCoord candidate = FindCandidateCell(playerCoord, tuning.ignitionMinDistancePlayer, maxDist, checkExistingEmbers: true, checkVillageSafe: checkVillageSafe);
+            if (!_grid.IsValidCoord(candidate) && maxDist < 35)
+            {
+                candidate = FindCandidateCell(playerCoord, tuning.ignitionMinDistancePlayer, 35, checkExistingEmbers: true, checkVillageSafe: checkVillageSafe);
+            }
 
             if (_grid.IsValidCoord(candidate))
             {
-                int clusterSize = _rng.Next(1, 4); // 1 to 3 cells
+                // Late-game escalation (t >= 270s / Menit 4:30+): larger ember clusters (2 to 4 cells)
+                int clusterSize = (_sessionTimer >= 270f) ? _rng.Next(2, 5) : _rng.Next(1, 4);
                 IgniteCellCluster(candidate, tuning.ignitionHeat, clusterSize);
                 Debug.Log($"<color=orange>[IgnitionDirector] New ember cluster spawned at {candidate} (t={_sessionTimer:F1}s, cluster={clusterSize})</color>");
                 GameEvents.TriggerEmberSpawned(candidate);
@@ -109,6 +136,16 @@ namespace ApiDiBawahTanah.Fire
         }
 
         private GridCoord FindCandidateCell(GridCoord playerCoord, int minPlayerDist, int maxPlayerDist, bool checkExistingEmbers, bool checkVillageSafe)
+        {
+            // First pass: spawn new embers only on open peat Ground (so fires must spread into Forest naturally)
+            GridCoord pick = SearchCandidates(playerCoord, minPlayerDist, maxPlayerDist, checkExistingEmbers, checkVillageSafe, allowForest: false);
+            if (_grid.IsValidCoord(pick)) return pick;
+
+            // Emergency fallback if all dry open ground is unavailable
+            return SearchCandidates(playerCoord, minPlayerDist, maxPlayerDist, checkExistingEmbers, checkVillageSafe, allowForest: true);
+        }
+
+        private GridCoord SearchCandidates(GridCoord playerCoord, int minPlayerDist, int maxPlayerDist, bool checkExistingEmbers, bool checkVillageSafe, bool allowForest)
         {
             List<GridCoord> candidates = new List<GridCoord>();
 
@@ -118,8 +155,13 @@ namespace ApiDiBawahTanah.Fire
                 {
                     GridCoord c = new GridCoord(x, z);
 
-                    // Must be flammable (Ground or Forest)
+                    // Must be flammable
                     if (!_grid.IsFlammable(c)) continue;
+
+                    // Do not materialize embers inside protected Village or (on primary pass) directly inside Forest sanctuary
+                    CellType ct = _grid.GetCellType(c);
+                    if (ct == CellType.Village) continue;
+                    if (!allowForest && ct == CellType.Forest) continue;
 
                     // Must not already be smoldering or burnt
                     if (_grid.GetHeat(c) >= tuning.smolderingThreshold) continue;
@@ -131,11 +173,9 @@ namespace ApiDiBawahTanah.Fire
                     float pDist = c.DistanceTo(playerCoord);
                     if (pDist < minPlayerDist || pDist > maxPlayerDist) continue;
 
-                    // Distance to village during protection period
-                    if (checkVillageSafe)
-                    {
-                        if (IsNearVillage(c, 4)) continue;
-                    }
+                    // Safe distance from village: 7 cells early session (0-2m), 6 cells mid, minimum 5 cells afterwards
+                    int villageBuffer = checkVillageSafe ? (_sessionTimer < 120f ? 7 : 6) : 5;
+                    if (IsNearVillage(c, villageBuffer)) continue;
 
                     // Distance to other active embers (>= 6)
                     if (checkExistingEmbers)

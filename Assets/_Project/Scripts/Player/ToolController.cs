@@ -2,6 +2,7 @@ using UnityEngine;
 using ApiDiBawahTanah.Fire;
 using ApiDiBawahTanah.Grid;
 using ApiDiBawahTanah.Core;
+using ApiDiBawahTanah.Buffs;
 
 namespace ApiDiBawahTanah.Player
 {
@@ -21,25 +22,58 @@ namespace ApiDiBawahTanah.Player
         
         // Trench Charges (GDD 10.6: Mulai 3, Maksimal 5, Pulih 1 per 25 detik)
         public int TrenchCharges { get; private set; } = 3;
-        public int MaxTrenchCharges => tuning != null ? tuning.trenchMaxCharges : 5;
+        public int MaxTrenchCharges => tuning != null ? Mathf.Max(1, Mathf.RoundToInt(StatBuffs.Mod(BuffStat.TrenchMaxCharges, tuning.trenchMaxCharges))) : 5;
         public int RemainingTrenches => TrenchCharges; // Backwards compatible property
 
         public bool IsActionInProgress { get; private set; }
         public float ActionProgress { get; private set; } // 0 to 1
+        public bool IsSpraying { get; private set; }
+        public GridCoord ActionTargetCoord => _actionTargetCoord;
+        public bool DevInstantDig { get; set; }
+
+        public void DevRefillTrenches()
+        {
+            TrenchCharges = MaxTrenchCharges;
+            _trenchRegenTimer = 0f;
+            GameEvents.TriggerTrenchesLeftChanged(TrenchCharges);
+            GameEvents.TriggerTrenchChargesChanged(TrenchCharges, MaxTrenchCharges, 0f);
+        }
 
         private float _actionTimer = 0f;
         private float _requiredActionTime = 0f;
         private GridCoord _actionTargetCoord;
         private float _douseCooldownTimer = 0f;
         private float _trenchRegenTimer = 0f;
+        private float _lastSentRegenProgress = -1f;
+        private float _sprayVfxTimer = 0f;
+        private float _steamVfxTimer = 0f;
+        private float _emptyWaterToastTimer = 0f;
+        private FireSimulator _simulator;
+        private PlayerToolVisuals _toolVisuals;
+
+        private PlayerToolVisuals GetToolVisuals()
+        {
+            if (_toolVisuals == null)
+            {
+                _toolVisuals = GetComponent<PlayerToolVisuals>() ?? GetComponentInChildren<PlayerToolVisuals>();
+            }
+            return _toolVisuals;
+        }
 
         public void Initialize(FireTuning fireTuning, WaterTank tank)
         {
             tuning = fireTuning;
             waterTank = tank;
+            if (_simulator == null) _simulator = Object.FindAnyObjectByType<FireSimulator>();
 
             TrenchCharges = tuning != null ? tuning.trenchStartCharges : 3;
             _trenchRegenTimer = 0f;
+            _lastSentRegenProgress = 0f;
+            _emptyWaterToastTimer = 0f;
+            IsActionInProgress = false;
+            _actionTimer = 0f;
+            ActionProgress = 0f;
+            IsSpraying = false;
             CurrentTool = ToolType.Water;
 
             GameEvents.TriggerToolChanged((int)CurrentTool);
@@ -53,23 +87,39 @@ namespace ApiDiBawahTanah.Player
             {
                 _douseCooldownTimer -= Time.deltaTime;
             }
+            if (_emptyWaterToastTimer > 0f)
+            {
+                _emptyWaterToastTimer -= Time.deltaTime;
+            }
 
             // Trench charge passive regeneration (GDD 10.6)
             if (tuning != null && TrenchCharges < MaxTrenchCharges)
             {
+                float regenTime = Mathf.Max(1f, StatBuffs.Mod(BuffStat.TrenchRegenTime, tuning.trenchRegenTime));
                 _trenchRegenTimer += Time.deltaTime;
-                if (_trenchRegenTimer >= tuning.trenchRegenTime)
+                bool chargeGained = false;
+                if (_trenchRegenTimer >= regenTime)
                 {
                     _trenchRegenTimer = 0f;
                     TrenchCharges++;
+                    chargeGained = true;
                     Debug.Log($"<color=green>[ToolController] Trench charge regenerated! Now: {TrenchCharges}/{MaxTrenchCharges}</color>");
                     GameEvents.TriggerTrenchesLeftChanged(TrenchCharges);
+                    GameEvents.TriggerTrenchChargeRegenerated(TrenchCharges);
                 }
-                float regenProgress = Mathf.Clamp01(_trenchRegenTimer / tuning.trenchRegenTime);
-                GameEvents.TriggerTrenchChargesChanged(TrenchCharges, MaxTrenchCharges, regenProgress);
+                float regenProgress = Mathf.Clamp01(_trenchRegenTimer / regenTime);
+                if (chargeGained || Mathf.Abs(regenProgress - _lastSentRegenProgress) >= 0.01f)
+                {
+                    _lastSentRegenProgress = regenProgress;
+                    GameEvents.TriggerTrenchChargesChanged(TrenchCharges, MaxTrenchCharges, regenProgress);
+                }
             }
             else
             {
+                if (_lastSentRegenProgress > 0f)
+                {
+                    _lastSentRegenProgress = 0f;
+                }
                 _trenchRegenTimer = 0f;
             }
 
@@ -85,6 +135,13 @@ namespace ApiDiBawahTanah.Player
                     CompleteAction();
                 }
             }
+        }
+
+        public void NotifyBuffUpdated()
+        {
+            float regenTime = tuning != null ? Mathf.Max(1f, StatBuffs.Mod(BuffStat.TrenchRegenTime, tuning.trenchRegenTime)) : 25f;
+            float regenProgress = TrenchCharges < MaxTrenchCharges ? Mathf.Clamp01(_trenchRegenTimer / regenTime) : 0f;
+            GameEvents.TriggerTrenchChargesChanged(TrenchCharges, MaxTrenchCharges, regenProgress);
         }
 
         public void SelectTool(ToolType newTool)
@@ -145,7 +202,7 @@ namespace ApiDiBawahTanah.Player
                     // GDD 3: Probe dihapus, dialihkan ke Parit / Shovel
                     CurrentTool = ToolType.Trench;
                     GameEvents.TriggerToolChanged((int)CurrentTool);
-                    StartTimedAction("Menggali Parit...", targetCoord, tuning.trenchDigTime);
+                    StartTimedAction("Menggali Parit...", targetCoord, Mathf.Max(0.25f, StatBuffs.Mod(BuffStat.TrenchDigTime, tuning.trenchDigTime)));
                     return true;
 
                 case ToolType.Water:
@@ -181,7 +238,7 @@ namespace ApiDiBawahTanah.Player
                         return false;
                     }
 
-                    StartTimedAction("Menggali Parit...", targetCoord, tuning.trenchDigTime);
+                    StartTimedAction("Menggali Parit...", targetCoord, Mathf.Max(0.25f, StatBuffs.Mod(BuffStat.TrenchDigTime, tuning.trenchDigTime)));
                     return true;
             }
 
@@ -201,6 +258,7 @@ namespace ApiDiBawahTanah.Player
 
         private void StartTimedAction(string actionName, GridCoord targetCoord, float duration)
         {
+            if (DevInstantDig) duration = 0.05f;
             _actionTargetCoord = targetCoord;
             _requiredActionTime = duration;
             _actionTimer = 0f;
@@ -216,9 +274,9 @@ namespace ApiDiBawahTanah.Player
             ActionProgress = 0f;
             GameEvents.TriggerActionCompleted();
 
-            var sim = Object.FindAnyObjectByType<FireSimulator>();
-            if (sim == null || sim.Grid == null) return;
-            var grid = sim.Grid;
+            if (_simulator == null) _simulator = Object.FindAnyObjectByType<FireSimulator>();
+            if (_simulator == null || _simulator.Grid == null) return;
+            var grid = _simulator.Grid;
 
             if (CurrentTool == ToolType.Probe)
             {
@@ -244,57 +302,183 @@ namespace ApiDiBawahTanah.Player
             }
         }
 
-        private bool TryDouse(GridCoord targetCoord, FireGrid grid, Vector3 playerWorldPos, float cellSize)
+        public float GetCurrentHoseRange()
         {
-            if (_douseCooldownTimer > 0f) return false;
-            if (waterTank == null || !waterTank.ConsumeWater(tuning.waterCostPerDouse))
+            if (tuning == null) return 4.0f;
+            float water = waterTank != null ? waterTank.CurrentWater : 0f;
+            if (water <= 0.05f && !StatBuffs.FreeWater) return 0f;
+
+            float lowThresh = tuning.lowPressureThreshold > 0f ? tuning.lowPressureThreshold : 25f;
+            float baseLowRange = tuning.lowPressureRange > 0f ? tuning.lowPressureRange : 2.5f;
+            float baseNormalRange = tuning.hoseRange > 0f ? tuning.hoseRange : 4.0f;
+            float normalRange = StatBuffs.Mod(BuffStat.HoseRange, baseNormalRange);
+            float lowRange = StatBuffs.Mod(BuffStat.HoseRange, baseLowRange);
+
+            if (water < lowThresh && !StatBuffs.FreeWater)
             {
-                GameEvents.TriggerActionFailed("Air tangki habis! Isi ulang di kanal.");
+                return Mathf.Lerp(lowRange, normalRange, water / lowThresh);
+            }
+            return normalRange;
+        }
+
+        public bool TrySprayHose(GridCoord targetCoord, FireGrid grid, Vector3 playerWorldPos, float cellSize, float dt)
+        {
+            Vector3 rawAim = new Vector3(targetCoord.x * cellSize, 0.1f, targetCoord.z * cellSize);
+            return TrySprayHose(targetCoord, grid, playerWorldPos, cellSize, dt, rawAim);
+        }
+
+        public bool TrySprayHose(GridCoord targetCoord, FireGrid grid, Vector3 playerWorldPos, float cellSize, float dt, Vector3 rawAimWorldPos)
+        {
+            if (tuning == null || grid == null)
+            {
+                IsSpraying = false;
                 return false;
             }
 
-            _douseCooldownTimer = tuning.douseCooldown;
-
-            // Efek semburan air dari pemain ke petak sasaran
-            Vector3 targetWorldPos = new Vector3(targetCoord.x * cellSize, 0.1f, targetCoord.z * cellSize);
-            GameEvents.TriggerWaterSprayed(playerWorldPos, targetWorldPos);
-
-            // Sel target: heat -= 0.50, moisture += 0.40 (GDD 10.6)
-            float currentHeat = grid.GetHeat(targetCoord);
-            float newHeat = Mathf.Max(0f, currentHeat - tuning.centerDouseHeat);
-            grid.SetHeat(targetCoord, newHeat);
-
-            float currentMoisture = grid.GetMoisture(targetCoord);
-            grid.SetMoisture(targetCoord, Mathf.Min(1.0f, currentMoisture + tuning.centerAddMoisture));
-
-            GameEvents.TriggerCellDoused(targetCoord, currentHeat);
-
-            if (currentHeat >= tuning.smolderingThreshold && newHeat < tuning.smolderingThreshold)
+            bool freeWater = StatBuffs.FreeWater;
+            if (!freeWater && (waterTank == null || waterTank.CurrentWater <= 0.05f))
             {
-                GameEvents.TriggerCellExtinguished(targetCoord);
+                IsSpraying = false;
+                if (_emptyWaterToastTimer <= 0f)
+                {
+                    _emptyWaterToastTimer = 1.5f;
+                    GameEvents.TriggerActionFailed("Air tangki habis! Dekati kanal untuk isi ulang.");
+                }
+                return false;
             }
 
-            // 4 tetangga: heat -= 0.25, moisture += 0.20 (GDD 10.6)
-            for (int i = 0; i < GridCoord.Cardinals.Length; i++)
+            // Konsumsi air kontinu: 8 L per detik (GDD 10.6)
+            if (!freeWater)
             {
-                GridCoord neighbor = targetCoord + GridCoord.Cardinals[i];
-                if (grid.IsValidCoord(neighbor) && grid.GetCellType(neighbor) != CellType.Canal && grid.GetCellType(neighbor) != CellType.Bridge)
+                float baseWaterRate = tuning.hoseCostPerSecond > 0f ? tuning.hoseCostPerSecond : 8.0f;
+                float waterRate = Mathf.Max(0.1f, StatBuffs.Mod(BuffStat.HoseWaterCost, baseWaterRate));
+                if (!waterTank.ConsumeWater(waterRate * dt))
                 {
-                    float nHeat = grid.GetHeat(neighbor);
-                    float nNewHeat = Mathf.Max(0f, nHeat - tuning.neighborDouseHeat);
-                    grid.SetHeat(neighbor, nNewHeat);
-
-                    float nMoisture = grid.GetMoisture(neighbor);
-                    grid.SetMoisture(neighbor, Mathf.Min(1.0f, nMoisture + tuning.neighborAddMoisture));
-
-                    if (nHeat >= tuning.smolderingThreshold && nNewHeat < tuning.smolderingThreshold)
-                    {
-                        GameEvents.TriggerCellExtinguished(neighbor);
-                    }
+                    IsSpraying = false;
+                    return false;
                 }
             }
 
+            IsSpraying = true;
+
+            float currentRange = GetCurrentHoseRange();
+
+            // Jika kursor diarahkan melebihi jarak jangkauan selang, semprotan TIDAK mati/nyangkut.
+            // Aliran air tetap menyembur lancar ke arah bidikan kursor, dan sel yang terkena air di-clamp pada jangkauan maksimum.
+            Vector3 aimOffset = rawAimWorldPos - playerWorldPos;
+            aimOffset.y = 0f;
+            float aimDistCells = aimOffset.magnitude / cellSize;
+
+            GridCoord effectiveCoord;
+            Vector3 streamTargetPos;
+
+            if (aimDistCells > currentRange && aimDistCells > 0.01f)
+            {
+                Vector3 clampedWorld = playerWorldPos + aimOffset.normalized * (currentRange * cellSize);
+                int cx = Mathf.Clamp(Mathf.RoundToInt(clampedWorld.x / cellSize), 0, grid.Width - 1);
+                int cz = Mathf.Clamp(Mathf.RoundToInt(clampedWorld.z / cellSize), 0, grid.Height - 1);
+                effectiveCoord = new GridCoord(cx, cz);
+                streamTargetPos = new Vector3(clampedWorld.x, 0.1f, clampedWorld.z);
+            }
+            else
+            {
+                int cx = Mathf.Clamp(targetCoord.x, 0, grid.Width - 1);
+                int cz = Mathf.Clamp(targetCoord.z, 0, grid.Height - 1);
+                effectiveCoord = new GridCoord(cx, cz);
+                streamTargetPos = new Vector3(rawAimWorldPos.x, 0.1f, rawAimWorldPos.z);
+            }
+
+            // Trigger semburan air kontinu lurus ke arah kursor tanpa patah-patah
+            _sprayVfxTimer += dt;
+            if (_sprayVfxTimer >= 0.04f)
+            {
+                _sprayVfxTimer = 0f;
+                Vector3 nozzlePos = (GetToolVisuals() != null) ? GetToolVisuals().GetNozzleWorldPosition() : (playerWorldPos + transform.forward * 0.45f + Vector3.up * 0.50f);
+                GameEvents.TriggerWaterSprayed(nozzlePos, streamTargetPos);
+            }
+
+            if (!grid.IsValidCoord(effectiveCoord)) return true;
+
+            if (_steamVfxTimer > 0f) _steamVfxTimer -= dt;
+
+            // Pemadaman kontinu di sel target (padam 1-1.5 detik; bekas hangus dicuci langsung ke 0 tanpa nyala ulang)
+            float centerHeatReduction = StatBuffs.Mod(BuffStat.HoseHeatPower, tuning.hoseHeatCenter > 0f ? tuning.hoseHeatCenter : 0.52f) * dt;
+            float centerMoistureAddition = (tuning.hoseMoistureCenter > 0f ? tuning.hoseMoistureCenter : 0.40f) * dt;
+            ApplySprayToCell(grid, effectiveCoord, centerHeatReduction, centerMoistureAddition, isCenterCell: true);
+
+            // 4 tetangga sekitar: reduksi panas & lembapkan
+            float neighborHeatReduction = StatBuffs.Mod(BuffStat.HoseHeatPower, tuning.hoseHeatNeighbor > 0f ? tuning.hoseHeatNeighbor : 0.26f) * dt;
+            float neighborMoistureAddition = (tuning.hoseMoistureNeighbor > 0f ? tuning.hoseMoistureNeighbor : 0.20f) * dt;
+
+            for (int i = 0; i < GridCoord.Cardinals.Length; i++)
+            {
+                GridCoord neighbor = effectiveCoord + GridCoord.Cardinals[i];
+                if (!grid.IsValidCoord(neighbor)) continue;
+                CellType nType = grid.GetCellType(neighbor);
+                if (nType == CellType.Canal || nType == CellType.Bridge) continue;
+
+                ApplySprayToCell(grid, neighbor, neighborHeatReduction, neighborMoistureAddition, isCenterCell: false);
+            }
+
             return true;
+        }
+
+        private void ApplySprayToCell(FireGrid grid, GridCoord coord, float heatReduction, float moistureAddition, bool isCenterCell)
+        {
+            float currentHeat = grid.GetHeat(coord);
+            float currentMoisture = grid.GetMoisture(coord);
+
+            // Kerak Arang Pecah (Peat Crust Purge):
+            // Semua petak hangus (Ground & Forest) bisa disiram untuk memecah kerak arang
+            // (pijar + uap tanpa menyalakan api/menyebar), lalu langsung bersih dingin ke 0.00 tanpa farming reward.
+            if (currentHeat >= tuning.scorchedThreshold)
+            {
+                float washProgress = grid.AddScorchWashProgress(coord.x, coord.z, heatReduction * 0.85f);
+                if (isCenterCell && _steamVfxTimer <= 0f)
+                {
+                    _steamVfxTimer = 0.12f;
+                    GameEvents.TriggerCellDoused(coord, 0.85f);
+                }
+
+                if (washProgress >= 1.0f)
+                {
+                    grid.SetHeat(coord, 0f);
+                    grid.SetWasBurning(coord.x, coord.z, false);
+                    grid.SetMoisture(coord, Mathf.Min(1.0f, Mathf.Max(currentMoisture, 0.45f) + moistureAddition));
+                    GameEvents.TriggerScorchedWashedClean(coord);
+                }
+                return;
+            }
+
+            float newHeat = Mathf.Max(0f, currentHeat - heatReduction);
+            grid.SetHeat(coord, newHeat);
+            if (newHeat < tuning.burningThreshold)
+            {
+                grid.SetWasBurning(coord.x, coord.z, false);
+            }
+
+            grid.SetMoisture(coord, Mathf.Min(1.0f, currentMoisture + moistureAddition));
+
+            if (isCenterCell && currentHeat >= tuning.smolderingThreshold && _steamVfxTimer <= 0f)
+            {
+                _steamVfxTimer = 0.12f;
+                GameEvents.TriggerCellDoused(coord, currentHeat);
+            }
+
+            if (currentHeat >= tuning.smolderingThreshold && newHeat < tuning.smolderingThreshold)
+            {
+                GameEvents.TriggerCellExtinguished(coord);
+            }
+        }
+
+        public void StopSpraying()
+        {
+            IsSpraying = false;
+        }
+
+        private bool TryDouse(GridCoord targetCoord, FireGrid grid, Vector3 playerWorldPos, float cellSize)
+        {
+            return TrySprayHose(targetCoord, grid, playerWorldPos, cellSize, 0.2f);
         }
     }
 }

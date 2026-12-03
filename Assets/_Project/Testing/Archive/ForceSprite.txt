@@ -1,0 +1,6 @@
+Assets/_Project/Textures/UI/circle_white.png forced reimport
+Assets/_Project/Textures/UI/ring_white.png forced reimport
+Assets/_Project/Textures/UI/white_square.png forced reimport
+Assets/_Project/Textures/UI/circle_white.png sprite null=False
+Assets/_Project/Textures/UI/ring_white.png sprite null=False
+Assets/_Project/Textures/UI/white_square.png sprite null=False

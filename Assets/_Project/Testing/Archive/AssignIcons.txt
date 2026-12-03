@@ -1,0 +1,5 @@
+hose null=False shovel null=False tank null=False runner null=False
+Slot0 -> hose icon
+Slot1 -> shovel icon
+Tank_Icon -> tank icon
+Stamina_Icon -> runner icon

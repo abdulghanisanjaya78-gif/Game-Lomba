@@ -56,6 +56,18 @@ namespace ApiDiBawahTanah.Wildlife
             Debug.Log($"<color=green>[WildlifeManager] Initialized with {_initialTotalCount} wildlife agents.</color>");
         }
 
+        public void KillAllForDefeatEnding()
+        {
+            if (trackedAnimals.Count == 0) RefreshAnimals();
+            for (int i = 0; i < trackedAnimals.Count; i++)
+            {
+                if (trackedAnimals[i] != null)
+                {
+                    trackedAnimals[i].ForceKillForDefeatEnding();
+                }
+            }
+        }
+
         private void Update()
         {
             // Update counts

@@ -1,0 +1,3 @@
+circle done
+ring done
+square done

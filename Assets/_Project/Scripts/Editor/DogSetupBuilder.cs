@@ -29,7 +29,7 @@ namespace ApiDiBawahTanah.Editor
             }
 
             // 1. Create DogAnimatorController.controller
-            string animControllerPath = "Assets/_Project/Prefabs/DogAnimatorController.controller";
+            string animControllerPath = "Assets/_Project/Animations/DogAnimatorController.controller";
             var controller = AnimatorController.CreateAnimatorControllerAtPath(animControllerPath);
 
             controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
@@ -180,7 +180,7 @@ namespace ApiDiBawahTanah.Editor
             if (audioMgr == null) return;
 
             var barkClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/sfx_dog_bark.wav");
-            var whimperClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/sfx_dog_whimper.wav");
+            var whimperClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/sfx_dog_whimper.ogg");
 
             SerializedObject so = new SerializedObject(audioMgr);
             var propBark = so.FindProperty("dogBarkClip");

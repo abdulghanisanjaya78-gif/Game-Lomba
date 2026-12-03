@@ -42,12 +42,12 @@ namespace ApiDiBawahTanah.Wildlife
         [SerializeField] private Vector2 sanctuaryMax = new Vector2(46f, 46f);
 
         [Header("Behaviors & Timing")]
-        [SerializeField] private float minIdleDuration = 2.5f;
-        [SerializeField] private float maxIdleDuration = 6.0f;
+        [SerializeField] private float minIdleDuration = 1.5f;
+        [SerializeField] private float maxIdleDuration = 3.5f;
         [SerializeField] private float minEatingDuration = 2.0f;
         [SerializeField] private float maxEatingDuration = 4.5f;
-        [SerializeField] private float wanderMinDist = 2.5f;
-        [SerializeField] private float wanderMaxDist = 6.0f;
+        [SerializeField] private float wanderMinDist = 4.0f;
+        [SerializeField] private float wanderMaxDist = 9.0f;
         [SerializeField] private float alertDuration = 0.75f;
         [SerializeField] private float fleeCalmDuration = 3.5f;
 
@@ -72,7 +72,11 @@ namespace ApiDiBawahTanah.Wildlife
         private float _currentSpeed = 0f;
 
         // Alert visual indicator
+        [SerializeField] private Material alertBadgeMaterial;
         private GameObject _alertIndicator;
+        private Vector3 _spawnPosition;
+        private Quaternion _spawnRotation;
+        private Camera _mainCam;
 
         // Animator hash caching
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
@@ -82,15 +86,48 @@ namespace ApiDiBawahTanah.Wildlife
 
         private void Awake()
         {
+            _spawnPosition = transform.position;
+            _spawnRotation = transform.rotation;
+            _mainCam = Camera.main;
             _animator = GetComponent<Animator>();
             _destination = transform.position;
             CreateAlertIndicator();
+        }
+
+        private void OnEnable()
+        {
+            GameEvents.OnLevelStarted += HandleLevelStarted;
+        }
+
+        private void OnDisable()
+        {
+            GameEvents.OnLevelStarted -= HandleLevelStarted;
+        }
+
+        private void HandleLevelStarted()
+        {
+            _grid = GameManager.Instance != null ? GameManager.Instance.Grid : null;
+            _threatDirection = Vector3.zero;
+            transform.position = _spawnPosition;
+            transform.rotation = _spawnRotation;
+            _destination = _spawnPosition;
+            _senseTimer = Random.Range(0f, senseInterval);
+            EnterState(WildlifeState.Idle);
+            if (_animator != null && gameObject.activeInHierarchy)
+            {
+                _animator.Play("Idle", 0, 0f);
+            }
+            _stateTimer = Random.Range(1.0f, 3.5f);
         }
 
         private void Start()
         {
             // Pick random initial idle duration so multiple animals aren't in sync
             EnterState(WildlifeState.Idle);
+            if (_animator != null && gameObject.activeInHierarchy)
+            {
+                _animator.Play("Idle", 0, 0f);
+            }
             _stateTimer = Random.Range(1.0f, 3.5f);
             _senseTimer = Random.Range(0f, senseInterval);
         }
@@ -128,8 +165,8 @@ namespace ApiDiBawahTanah.Wildlife
         {
             if (_grid == null) return;
 
-            int gx = Mathf.FloorToInt(transform.position.x / _cellSize);
-            int gz = Mathf.FloorToInt(transform.position.z / _cellSize);
+            int gx = Mathf.RoundToInt(transform.position.x / _cellSize);
+            int gz = Mathf.RoundToInt(transform.position.z / _cellSize);
 
             if (_grid.IsValidCoord(gx, gz))
             {
@@ -145,8 +182,8 @@ namespace ApiDiBawahTanah.Wildlife
         {
             if (_grid == null) return;
 
-            int animalGx = Mathf.FloorToInt(transform.position.x / _cellSize);
-            int animalGz = Mathf.FloorToInt(transform.position.z / _cellSize);
+            int animalGx = Mathf.RoundToInt(transform.position.x / _cellSize);
+            int animalGz = Mathf.RoundToInt(transform.position.z / _cellSize);
 
             Vector3 threatSum = Vector3.zero;
             float maxDetectedHeat = 0f;
@@ -164,7 +201,7 @@ namespace ApiDiBawahTanah.Wildlife
                     float heat = _grid.GetHeat(x, z);
                     if (heat >= heatAgitationThreshold)
                     {
-                        Vector3 cellCenter = new Vector3((x + 0.5f) * _cellSize, transform.position.y, (z + 0.5f) * _cellSize);
+                        Vector3 cellCenter = new Vector3(x * _cellSize, transform.position.y, z * _cellSize);
                         Vector3 diff = transform.position - cellCenter;
                         diff.y = 0;
 
@@ -273,8 +310,8 @@ namespace ApiDiBawahTanah.Wildlife
                     _stateTimer -= dt;
                     if (_stateTimer <= 0f)
                     {
-                        // Decide next calm action: 40% eating, 60% wander
-                        if (Random.value < 0.4f)
+                        // Decide next calm action: 20% eating, 80% wander
+                        if (Random.value < 0.2f)
                             EnterState(WildlifeState.Eating);
                         else
                             EnterState(WildlifeState.Wander);
@@ -404,6 +441,12 @@ namespace ApiDiBawahTanah.Wildlife
                 target.z = Mathf.Clamp(target.z, sanctuaryMin.y + 1.5f, sanctuaryMax.y - 1.5f);
             }
 
+            // Jitter acak supaya satwa yang kabur ke arah sama tidak numpuk di satu titik (pojok)
+            target.x += Random.Range(-2.0f, 2.0f);
+            target.z += Random.Range(-2.0f, 2.0f);
+            target.x = Mathf.Clamp(target.x, sanctuaryMin.x + 0.5f, sanctuaryMax.x - 0.5f);
+            target.z = Mathf.Clamp(target.z, sanctuaryMin.y + 0.5f, sanctuaryMax.y - 0.5f);
+
             target.y = 0.05f;
             return target;
         }
@@ -415,6 +458,16 @@ namespace ApiDiBawahTanah.Wildlife
             EnterState(WildlifeState.Dead);
             Debug.LogWarning($"<color=red>[Wildlife] {speciesName} ({gameObject.name}) gugur akibat panas api gambut!</color>");
             GameEvents.TriggerWildlifeLost(this);
+        }
+
+        public void ForceKillForDefeatEnding()
+        {
+            if (!gameObject.activeInHierarchy) return;
+            EnterState(WildlifeState.Dead);
+            if (_animator != null)
+            {
+                _animator.CrossFadeInFixedTime("Death", 0.15f, 0, 0.2f);
+            }
         }
 
         private void SetAnimatorParameters(float speed, bool isAlert, bool isEating, bool isDead)
@@ -446,10 +499,13 @@ namespace ApiDiBawahTanah.Wildlife
             _alertIndicator.transform.localPosition = new Vector3(0f, worldHeight * sy, 0f);
 
             var mr = _alertIndicator.GetComponent<MeshRenderer>();
+            if (alertBadgeMaterial == null && RuntimeAssetRegistry.Instance != null)
+                alertBadgeMaterial = RuntimeAssetRegistry.Instance.matAlertBadge;
 #if UNITY_EDITOR
-            var badgeMat = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Data/Mat_AlertBadge.mat");
-            if (badgeMat != null) mr.sharedMaterial = badgeMat;
+            if (alertBadgeMaterial == null)
+                alertBadgeMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Data/Mat_AlertBadge.mat");
 #endif
+            if (alertBadgeMaterial != null) mr.sharedMaterial = alertBadgeMaterial;
 
             _alertIndicator.SetActive(false);
         }
@@ -466,11 +522,11 @@ namespace ApiDiBawahTanah.Wildlife
         {
             if (_alertIndicator != null && _alertIndicator.activeSelf)
             {
-                // Billboard face main camera
-                Camera cam = Camera.main;
-                if (cam != null)
+                // Billboard face main camera (cached)
+                if (_mainCam == null) _mainCam = Camera.main;
+                if (_mainCam != null)
                 {
-                    _alertIndicator.transform.rotation = cam.transform.rotation;
+                    _alertIndicator.transform.rotation = _mainCam.transform.rotation;
                 }
 
                 // Slight floating pulse when agitated

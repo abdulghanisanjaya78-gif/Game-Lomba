@@ -1,0 +1,4 @@
+LoadAllAssets count=1
+  asset: UnityEngine.Texture2D name=circle_white
+LoadAssetAtPath<Sprite> null=True
+LoadAssetAtPath<Object> type=UnityEngine.Texture2D

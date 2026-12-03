@@ -16,7 +16,7 @@ Material:
   - _ALPHAPREMULTIPLY_ON
   - _SURFACE_TYPE_TRANSPARENT
   m_LightmapFlags: 4
-  m_EnableInstancingVariants: 0
+  m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap: {}
@@ -92,18 +92,18 @@ Material:
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1
-    - _CausticStrength: 0.22
+    - _CausticStrength: 0.28
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _Cull: 2
     - _Cutoff: 0.5
-    - _DepthDistance: 1.2
+    - _DepthDistance: 0.085
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
     - _DstBlend: 10
     - _DstBlendAlpha: 10
     - _EnvironmentReflections: 1
-    - _FoamAmount: 0.28
+    - _FoamAmount: 0.08
     - _FoamDistance: 0.35
     - _FoamNoiseScale: 2.2
     - _GlossMapScale: 0
@@ -114,29 +114,34 @@ Material:
     - _Parallax: 0.005
     - _QueueOffset: 0
     - _ReceiveShadows: 1
+    - _RefractionStrength: 0.008
     - _RippleIntensity: 0.45
-    - _Smoothness: 0.5
+    - _ShoreFoamCutoff: 0.42
+    - _ShoreFoamDistance: 0.03
+    - _ShoreOutlineWidth: 1.8
+    - _Smoothness: 0.95
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
-    - _SunGlintIntensity: 1.3
-    - _SunGlintPower: 80
+    - _SunGlintIntensity: 0.75
+    - _SunGlintPower: 110
     - _Surface: 1
-    - _WaveHeight: 0.012
-    - _WaveScale: 0.5
+    - _WaveHeight: 0.004
+    - _WaveScale: 1.05
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 0
     m_Colors:
-    - _BaseColor: {r: 0.18, g: 0.5, b: 0.56, a: 0.9}
-    - _Color: {r: 0.17999998, g: 0.5, b: 0.56, a: 0.9}
-    - _DeepColor: {r: 0.05, g: 0.2, b: 0.27, a: 0.97}
+    - _BaseColor: {r: 0.22, g: 0.52, b: 0.58, a: 0.9}
+    - _CausticColor: {r: 0.66, g: 0.84, b: 0.86, a: 1}
+    - _Color: {r: 0.22, g: 0.52, b: 0.58, a: 0.9}
+    - _DeepColor: {r: 0.1, g: 0.32, b: 0.4, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _FlowSpeed: {r: 0.015, g: -0.38, b: -0.02, a: -0.24}
-    - _FoamColor: {r: 0.85, g: 0.92, b: 0.95, a: 0.8}
+    - _FlowSpeed: {r: 0.12, g: -0.58, b: 0, a: 0}
+    - _FoamColor: {r: 0.62, g: 0.76, b: 0.78, a: 0.55}
     - _RippleSpeed: {r: -0.14, g: -0.26, b: 0, a: 0}
-    - _ShallowColor: {r: 0.14, g: 0.46, b: 0.52, a: 0.88}
+    - _ShallowColor: {r: 0.28, g: 0.6, b: 0.66, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

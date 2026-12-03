@@ -1,0 +1,7 @@
+CameraFollow on:Main Camera activeSelf=True enabled=True
+target null=False
+target name=Firefighter_Player pos=(18.00, 0.10, 24.00)
+allCameras count=1
+cam:Main Camera enabled=True tag=MainCamera depth=-1
+Firefighter_Player null=False
+player activeSelf=True pos=(18.00, 0.10, 24.00)

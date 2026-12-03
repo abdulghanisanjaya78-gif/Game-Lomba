@@ -1,0 +1,8 @@
+stamina normalColor=RGBA(1.000, 0.800, 0.200, 1.000)
+Stamina_Icon sprite=ui_stamina_icon pos=(-36.00, 0.00) size=(64.00, 64.00)
+Tank_Icon sprite=ui_tank_backpack pos=(-36.00, 0.00) size=(64.00, 64.00)
+Slot0 label="1" fs=20
+Slot0 highlight sprite=button_round_border size=(84.00, 84.00)
+Slot1 label="2" fs=20
+Dog label="F" fs=16
+Header_Label active=MISSING

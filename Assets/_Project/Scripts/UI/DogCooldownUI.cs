@@ -10,8 +10,9 @@ namespace ApiDiBawahTanah.UI
     {
         [Header("UI Elements")]
         [SerializeField] private Button callButton;
+        [SerializeField] private Image iconImage;
         [SerializeField] private Image cooldownOverlay;
-        [SerializeField] private Image readyGlow;
+        [SerializeField] private Graphic readyGlow;
         [SerializeField] private TextMeshProUGUI cooldownText;
         [SerializeField] private TextMeshProUGUI hotkeyText;
 
@@ -92,6 +93,13 @@ namespace ApiDiBawahTanah.UI
             if (readyGlow != null)
             {
                 readyGlow.gameObject.SetActive(_isReady);
+            }
+
+            if (iconImage != null)
+            {
+                iconImage.color = _isReady
+                    ? new Color(1.0f, 0.90f, 0.58f, 1f)
+                    : new Color(0.55f, 0.58f, 0.62f, 0.72f);
             }
 
             if (hotkeyText != null)
